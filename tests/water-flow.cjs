@@ -48,6 +48,9 @@ for(const v of [{width:390,height:844},{width:844,height:390}]){const q=await op
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pt(0)});for(let i=1;i<=10;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:pt(i*.08)});const mid=await q.evaluate(()=>battleAngle);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  const t=await q.evaluate(()=>{for(let i=0;i<10;i++)orbitTick(.05);const hd=document.querySelector('#battle-orbit').getBoundingClientRect();return{end:battleAngle,fits:hd.right<=innerWidth+1&&hd.left>=-1,wide:document.documentElement.scrollWidth<=innerWidth+1}});t.a0=c.a0;t.mid=mid;
  assert.ok(t.mid-t.a0>.5&&t.mid-t.a0<.8,'비틀면 회전 '+JSON.stringify(t));assert.ok(near(t.end,Q),'놓으면 45°에 붙음 '+t.end);assert.ok(t.fits&&t.wide,'시점 단추가 화면 안 '+JSON.stringify(v));await q.close()}
+// 모든 장: 3D·저수지 둘·물길 범위
+const all=await p.evaluate(()=>{const out=[];for(const r of ['qing','xuan']){setRoute(r);for(const c of SAGA){newRealm();showRealm();titleHide();R.saga.act=c.act;launchChapter(c);hideBattleVoice();flowEnsure();out.push([c.id,hasRelief(),dams.length,Math.min(...dams.map(d=>d.zone.deep.length))])}}return out});
+for(const [id,rel,n,deep] of all){assert.ok(rel,id+' 3D');assert.equal(n,2,id+' 저수지');assert.ok(deep>20,id+' 급류 '+deep)}assert.equal(all.length,26);
 // 동작 줄이기: 단추 회전은 즉시
 {const q=await open('',{width:1280,height:800},{reducedMotion:'reduce'});const a=await q.evaluate(()=>{orbitStep(1);return battleAngle});assert.ok(near(a,Q),'동작 줄이기면 바로');await q.close()}
 assert.deepEqual(errors,[]);console.log('water-flow ok',JSON.stringify({zone:r.zone,maxWet:r.maxWet,lost:+r.lost.toFixed(3),slowK:+r.slowK.toFixed(2)}));await b.close()})().catch(e=>{console.error(e);process.exit(1)});

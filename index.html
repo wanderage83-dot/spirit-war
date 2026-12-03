@@ -1229,7 +1229,7 @@ function setBattleAngle(angle){
  battleCos=Math.cos(battleAngle);battleSin=Math.sin(battleAngle);
 }
 const orbitControls=document.querySelector('#battle-orbit');
-let RELIEF_3D=!/[?&]relief=0/.test(location.search);function hasRelief(){return RELIEF_3D&&battleRegion==='beodeul'&&state!=='realm'&&state!=='village'}
+let RELIEF_3D=!/[?&]relief=0/.test(location.search);function hasRelief(){return RELIEF_3D&&!!battleRegion&&state!=='realm'&&state!=='village'}
 function reliefHeight(x,y){
  if(!hasRelief())return 0;
  let height=0;
@@ -1667,7 +1667,7 @@ let FLOW_ON=true;const FLOW={C:60,key:null,acc:0,fx:0,ai:0,src:[],live:false};le
 function flowReset(){FLOW.key=null;FLOW.src=[];FLOW.live=false;dams=[]}
 function flowOn(){return FLOW_ON&&hasRelief()}
 function flowEnsure(){if(!flowOn())return false;const key=battleRegion+'|'+WS+'|'+WW;if(FLOW.key===key)return true;const C=FLOW.C,nx=Math.ceil(WW/C),ny=Math.ceil(WH/C),n=nx*ny;Object.assign(FLOW,{key,nx,ny,H:new Float32Array(n),D:new Float32Array(n),F:new Float32Array(n*4),V:new Float32Array(n*2),blk:new Uint8Array(n),sink:new Uint8Array(n),src:[],live:false,acc:0});for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=i*C+C/2,y=j*C+C/2,t=terrainAt(x,y);FLOW.H[k]=reliefHeight(x,y);FLOW.blk[k]=t==='cliff'?1:0;FLOW.sink[k]=t==='water'||x<40||y<40||x>WW-40||y>WH-40?1:0}
- dams=HILLS.slice(0,2).map((h,i)=>({i,x:h.x,y:h.y,r:105,vol:1500,broken:false,at:0,by:null,zone:null}));for(const d of dams)d.zone=flowZone(d.x,d.y,d.vol);return true}
+ dams=HILLS.filter(h=>walkable(h.x,h.y)).slice(0,2).map((h,i)=>({i,x:h.x,y:h.y,r:105,vol:1500,broken:false,at:0,by:null,zone:null}));for(const d of dams)d.zone=flowZone(d.x,d.y,d.vol);return true}
 const FLOW_K=4,FLOW_DT=.05;
 function flowStep(D,F,V,live){const{nx,ny,H,blk,sink}=FLOW,dt=FLOW_DT,N=[-nx,1,nx,-1];let any=false;
  for(let k=0;k<nx*ny;k++){const b=k*4;if(blk[k]||D[k]<=1e-3){F[b]=F[b+1]=F[b+2]=F[b+3]=0;continue}const s=H[k]+D[k],i=k%nx;let out=0;for(let q=0;q<4;q++){const m=k+N[q];if((q===1&&i===nx-1)||(q===3&&i===0)||m<0||m>=nx*ny||blk[m]){F[b+q]=0;continue}const f=Math.max(0,F[b+q]*.985+dt*FLOW_K*(s-H[m]-D[m]));F[b+q]=f;out+=f}if(out*dt>D[k]){const sc=D[k]/(out*dt);for(let q=0;q<4;q++)F[b+q]*=sc}}

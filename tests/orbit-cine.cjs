@@ -12,8 +12,8 @@ await p.waitForTimeout(500);
 const r2=await p.evaluate(()=>{const o={again:!!sweep};
  // 화면을 누르면 즉시 끝나고 그 누름은 명령이 되지 않는다
  sweepSeen.clear();openSweep();o.reopen=!!sweep;const n=ap.plans.length;const r=canvas.getBoundingClientRect();canvas.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:7,button:0,pointerType:'touch'}));canvas.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:7,button:0,pointerType:'touch'}));o.tapEnds=!sweep&&battleAngle===0;o.noCmd=ap.plans.length===n;
- // 동작 줄이기·튜토리얼·평면 전장에서는 없음
- launchChapter(SAGA[1]);sweepSeen.clear();openSweep();o.flat=!sweep&&!hasRelief();return o});
+ // 동작 줄이기·튜토리얼·평면 전장(?relief=0)에서는 없음
+ RELIEF_3D=false;launchChapter(SAGA[1]);sweepSeen.clear();openSweep();o.flat=!sweep&&!hasRelief();RELIEF_3D=true;return o});
 // ②③ 실행 중 클로즈업
 const r3=await p.evaluate(()=>{launchChapter(SAGA[0]);hideBattleVoice();events=[];nextRaid=1e9;nextWave=null;sweep=null;while(apPending().length)apSkip();$('#apready-run').click();const o={state:state};const tick=n=>{for(let i=0;i<n;i++){cineTick(1/40)}};
  const L=units.find(u=>!u.side&&u.type==='hero'),a0=battleAngle,z0=zoom;
@@ -33,8 +33,8 @@ const r3=await p.evaluate(()=>{launchChapter(SAGA[0]);hideBattleVoice();events=[
  // 실제 호출부: 숨은 적의 기습은 공격한 쪽 방향을 넘긴다
  let got;const ce=cineEvent;cineEvent=(x,y,pr,l,t)=>{got=t};const e=units.find(u=>u.side&&u.hp>0&&u.type!=='boss'&&!u.structure&&['spear','shield','bow','horse'].includes(u.type)),a=units.find(u=>!u.side&&u.hp>0&&['spear','shield','bow','horse'].includes(u.type));e.hidT=time;surpriseMul(e,a,{total:1});cineEvent=ce;o.surpriseDir=typeof got==='number'&&Math.abs(yawWrap(got-Math.atan2(e.y-a.y,e.x-a.x)))<1e-9;
  return o});
-// 평면 전장: 각도 그대로
-const r4=await p.evaluate(()=>{launchChapter(SAGA[1]);hideBattleVoice();events=[];nextWave=null;while(apPending().length)apSkip();$('#apready-run').click();const L=units.find(u=>!u.side&&u.type==='hero');cine.last=-1e9;cine.user=-1e9;cine.cool=0;cineEvent(L.x,L.y,3,'f',Math.PI/2);for(let i=0;i<40;i++)cineTick(1/40);return{flatAngle:battleAngle,yaw:cine.yaw}});
+// 평면 전장(?relief=0): 각도 그대로
+const r4=await p.evaluate(()=>{RELIEF_3D=false;launchChapter(SAGA[1]);hideBattleVoice();events=[];nextWave=null;while(apPending().length)apSkip();$('#apready-run').click();const L=units.find(u=>!u.side&&u.type==='hero');cine.last=-1e9;cine.user=-1e9;cine.cool=0;cineEvent(L.x,L.y,3,'f',Math.PI/2);for(let i=0;i<40;i++)cineTick(1/40);const o={flatAngle:battleAngle,yaw:cine.yaw};RELIEF_3D=true;return o});
 // 동작 줄이기: 첫 장면 선회·기울기 없음
 const p2=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await p2.goto((process.argv[2]||'http://127.0.0.1:8782').replace(/\/?$/,'/')+'?relief=1',{waitUntil:'load'});await p2.waitForFunction(()=>typeof launchChapter==='function');
 const r5=await p2.evaluate(()=>{window.requestAnimationFrame=()=>0;CINE_OPEN=true;setRoute('qing');newRealm();showRealm();titleHide();launchChapter(SAGA[0]);openSweep();cine.a0=0;return{reduced:rReduced,sweep:!!sweep,yaw:cineYaw(3,Math.PI/2)}});
