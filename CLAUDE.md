@@ -782,3 +782,9 @@
 - 효과음 연결은 기존 함수를 고치지 않고 `wrap`(직접 eval로 전역 함수 바인딩 교체): apAdd(계획 수 증가 시 order-issued+move류 step-gravel·charge hoofbeat, 실패 denied), apUndo cancel, openRing menu-open, resumeCombat→playing turn-start, pfx(hit→impact-light/metal-clash·crit impact-heavy·blunt impact·parry shield-block·slam gate-thud·bolt magic-cast·heal·volley arrow-release, 화면 밖 제외), performAttack(보이는 활·망루 arrow-release, 그 밖 whoosh), hit charge→charge-pass, resolveSpell, gateDown/fortDown, goalBanner(turn-start)·powerBanner(reward/⚠ alert), vnNext/vnPlay page-turn, showResult(승 reward·패 gate-thud), buyItem/equipItem, chronSwap, launchRealmBattle, titleScreen(소리 단추). 단추는 document click 캡처: aria-disabled/.off→denied, 취소류→cancel, primary·실행류→confirm, 그 밖 ui-click(같은 클릭에서 다른 소리가 나면 생략), #ring·#vn 대사 단추는 제외. 마우스 hover는 고리·타이틀·메뉴에서 ui-hover. 질주 기병(run>90, 화면 안) hoofbeat.
 - 소리별 간격(gap)·동시 12개 상한·재생 속도 ±4% 흔들림(Math.random, 전투 rand 시드 불변). 설정 `spiritwar-sound`{bgm,sfx,bv,sv}, `#sndpanel`(타이틀 .snd-title·천하 메뉴 .snd-entry·전투 도구 #sndbtn). 저장 스키마·전투 판정 불변. `tests/audio.cjs`(62파일·해독·길이, 화면별 곡, 사건별 효과음, 설정 저장·복원, 3화면 무스크롤, 오디오 요청 차단 시 오류 없음).
 
+
+## 버들골 3D 시점 시험판 · 2026-12-03
+
+- 버들골에만 기존 `HILLS`를 바탕으로 지형 텍스처를 입힌 삼각형 높이 메시와 지도 가장자리 측면을 표시한다. 2D 장수·병사 그림은 화면을 향하고, 지면 표시와 구조물은 기존 전장 좌표를 사용한다.
+- 작전 단계에서 좌우 90도 회전, 기본 시점 복구. 전투 실행 중 각도를 유지하고 전투 초기화 시 기본 시점으로 돌아간다.
+- `project` / `unproject`는 회전과 고지 높이를 반영한다. 미니맵의 카메라 범위는 평면 좌표를 쓰며 이동·사거리·엄폐 판정은 기존 지형 데이터를 사용한다.
