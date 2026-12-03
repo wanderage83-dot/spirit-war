@@ -51,6 +51,7 @@
 - 게임 내 문구는 한국어로 쓴다.
 - 기능을 추가하거나 바꾸면 `README.md`에도 반영한다.
 - **자동 병합(사용자 지시 2026-11-13):** 작업을 마치면 따로 묻지 않고 작업 브랜치에 커밋·푸시한 뒤 `main`에 fast-forward 병합하고 `main`도 푸시한다. 검사가 실패하면 병합하지 않고 알린다.
+- **자동 공개 배포(사용자 지시 2026-12-03):** main에 병합한 뒤에는 따로 묻지 않고 공개 주소(https://spirit-war.vercel.app)에 배포한다. Vercel create_deployment(팀 team_gXAWgl10HndGUr4rw91Xii3P, 프로젝트 prj_MV1qCFLQ4e9ie5ER7CZro5XzxKsM, gitSource github wanderage83-dot/spirit-war ref main, target production) 후 READY를 확인한다.
 
 ## 확인 방법
 빌드가 없다. `python3 -m http.server`로 띄워 브라우저에서 연다(Playwright·Chromium 사용 가능). 수정 후 최소한 콘솔 오류가 없는지 확인한다.
