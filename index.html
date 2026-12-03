@@ -2373,4 +2373,83 @@ const ADMIN_TOOLS={enabled:true,previous:null,
 ADMIN_TOOLS.init();
 // ADMIN_TOOLS_END
 setupBattleHUD();prepareBattlefield('cheong');reset();loadUnitArt();loadCompanionArt();loadAnim();loadPfx();loadMapArt();loadHdArt();loadBattleGroundArt();bootRealm();requestAnimationFrame(loop);
+// AUDIO_BEGIN — 배경음악·효과음(audio/bgm·audio/sfx, OGG + 사파리용 M4A). 끄려면 SOUND.enabled=false
+const SOUND={enabled:true,key:'spiritwar-sound',
+ BGM_DUR:{title:25.263,town:21.818,exploration:23.415,planning:19.592,battle:15.238,tension:17.778,aftermath:28.657},
+ SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud'],
+ set:{bgm:true,sfx:true,bv:.5,sv:.8},ctx:null,ext:'ogg',buf:new Map(),loading:new Map(),failed:new Set(),pos:{},last:{},voices:0,played:0,log:[],cur:null,want:null,tense:0,seen:{},
+ init(){if(!this.enabled)return;try{Object.assign(this.set,JSON.parse(localStorage.getItem(this.key)||'{}'))}catch(e){}
+  try{const a=document.createElement('audio');if(!a.canPlayType('audio/ogg; codecs="vorbis"'))this.ext='m4a'}catch(e){}
+  const un=()=>this.unlock();addEventListener('pointerdown',un,true);addEventListener('keydown',un,true);addEventListener('touchend',un,true);
+  document.addEventListener('visibilitychange',()=>{if(!this.ctx)return;if(document.hidden)this.ctx.suspend?.();else this.ctx.resume?.()});
+  document.addEventListener('click',e=>this.onClick(e),true);
+  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('button,.tt-btn');if(!b||b===this.hov||b.disabled)return;this.hov=b;if(b.closest('#ring,#titlescreen,.mbtns,#apready,#sndpanel'))this.sfx('ui-hover',{vol:.35,gap:.05})},true);
+  this.hook();this.ui();setInterval(()=>this.tick(),250)},
+ save(){try{localStorage.setItem(this.key,JSON.stringify(this.set))}catch(e){}},
+ unlock(){if(!this.enabled)return;if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{this.ctx=new C()}catch(e){return}
+   this.gb=this.ctx.createGain();this.gs=this.ctx.createGain();this.gb.connect(this.ctx.destination);this.gs.connect(this.ctx.destination);this.vol();this.SFX.forEach(n=>this.get('sfx',n))}
+  if(this.ctx.state==='suspended'&&!document.hidden)this.ctx.resume?.();this.tick()},
+ ready(){return !!this.ctx&&this.ctx.state==='running'},
+ vol(){if(!this.ctx)return;this.gb.gain.value=this.set.bgm?this.set.bv:0;this.gs.gain.value=this.set.sfx?this.set.sv:0},
+ get(kind,name){const k=kind+'/'+name;if(this.buf.has(k))return Promise.resolve(this.buf.get(k));if(this.loading.has(k))return this.loading.get(k);
+  const p=fetch('audio/'+k+'.'+this.ext).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>this.ctx.decodeAudioData(a,ok,no))).then(b=>{this.buf.set(k,b);this.loading.delete(k);return b}).catch(e=>{this.failed.add(k);this.loading.delete(k);console.warn('소리를 불러오지 못했습니다',k,e&&e.message||e);return null});
+  this.loading.set(k,p);return p},
+ sfx(name,o={}){if(!this.enabled)return false;const now=performance.now()/1000,gap=o.gap??.06;if(now-(this.last[name]||-9)<gap)return false;this.last[name]=now;this.played++;this.log.push(name);if(this.log.length>80)this.log.shift();
+  if(!this.set.sfx||!this.ready()||this.voices>=12)return false;const b=this.buf.get('sfx/'+name);if(!b){this.get('sfx',name);return false}
+  const s=this.ctx.createBufferSource(),g=this.ctx.createGain();s.buffer=b;s.playbackRate.value=(o.rate||1)*(1+(Math.random()-.5)*(o.vary??.08));g.gain.value=o.vol??1;s.connect(g);g.connect(this.gs);this.voices++;s.onended=()=>{this.voices--;g.disconnect()};s.start(this.ctx.currentTime+(o.delay||0));return true},
+ music(name){if(!this.enabled||!this.ctx||name===this.want)return;this.want=name;this.get('bgm',name).then(b=>{if(!b||this.want!==name||this.cur?.name===name)return;this.swap(name,b)})},
+ swap(name,b){const c=this.ctx,t=c.currentTime,old=this.cur;if(old){this.pos[old.name]=(t-old.t0)%old.len;old.g.gain.cancelScheduledValues(t);old.g.gain.setValueAtTime(old.g.gain.value,t);old.g.gain.linearRampToValueAtTime(0,t+1.1);try{old.s.stop(t+1.2)}catch(e){}}
+  const s=c.createBufferSource(),g=c.createGain(),len=Math.min(b.duration,this.BGM_DUR[name]||b.duration);s.buffer=b;s.loop=true;s.loopStart=0;s.loopEnd=len;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(old?1.2:.8));s.connect(g);g.connect(this.gb);const off=(this.pos[name]||0)%len;s.start(t,off);
+  this.cur={name,s,g,t0:t-off,len};for(const k of [...this.buf.keys()])if(k.startsWith('bgm/')&&k!=='bgm/'+name&&k!=='bgm/'+(old?.name))this.buf.delete(k)},
+ vis(id){const e=document.getElementById(id);return !!e&&!e.hidden&&!e.classList.contains('hidden')},
+ pick(){if(typeof titleOn==='function'&&titleOn())return 'title';if(this.vis('prologue'))return 'title';if(this.vis('vn'))return 'town';
+  if(state==='ending'||state==='over')return 'aftermath';if(state==='realm')return document.querySelector('#rmodal.on .chapter-prep')?'planning':'exploration';
+  if(state==='paused'&&resumeState!=='playing'&&resumeState!=='planning')return this.want;
+  if(this.tense>performance.now())return 'tension';return state==='playing'||state==='paused'&&resumeState==='playing'?'battle':'planning'},
+ tick(){if(!this.enabled)return;const now=performance.now(),fight=['playing','planning','paused'].includes(state);
+  const bw=fight&&this.vis('basewarn'),bi=fight&&this.vis('battleimpact');if(bw&&!this.seen.bw){this.sfx('alert',{gap:4});this.tense=now+10000}if(bi&&!this.seen.bi){this.sfx('alert',{vol:.7,gap:2});if(battleImpacts.priority>=3)this.tense=now+10000}this.seen.bw=bw;this.seen.bi=bi;
+  if(bw)this.tense=Math.max(this.tense,now+6000);if(!fight)this.tense=0;
+  if(state==='playing'&&units.some(u=>u.type==='horse'&&u.hp>0&&(u.run||0)>90&&visibleUnit(u)&&onScreen(u.x,u.y)))this.sfx('hoofbeat',{vol:.45,gap:.32,vary:.15});
+  this.music(this.pick())},
+ onClick(e){const t=e.target.closest?.('button,[role=menuitem],.tt-btn,.pick');if(!t||t.closest('#vn')&&!t.closest('.vn-choices,.vn-choice'))return;if(t.closest('#ring')){if(t.getAttribute('aria-disabled')==='true')this.sfx('denied');return}
+  if(t.getAttribute('aria-disabled')==='true'||t.classList.contains('off')){this.sfx('denied');return}
+  const n=this.played,txt=(t.textContent||'')+' '+(t.getAttribute('aria-label')||''),k=t.id==='pro-next'?'page-turn':/취소|닫기|✕|←|뒤로|아니|그만/.test(txt)?'cancel':t.classList.contains('primary')||/실행|출진|확인|시작|이어하기|저장|선택/.test(txt)?'confirm':'ui-click';
+  setTimeout(()=>{if(this.played===n)this.sfx(k,{vol:k==='ui-click'?.7:.85})},0)},
+ wrap(name,f){let fn;try{fn=eval(name)}catch(e){return}if(typeof fn!=='function')return;const S=this;const w=function(...a){return f.call(S,fn,this,a)};try{eval(name+'=w')}catch(e){console.warn('소리 연결 실패',name)}},
+ hook(){const S=this,vis=u=>u&&visibleUnit(u)&&onScreen(u.x,u.y);
+  const after=(name,cb)=>this.wrap(name,(fn,me,a)=>{const pre=cb.pre?.(...a),r=fn.apply(me,a);cb.post(r,pre,...a);return r});
+  after('apAdd',{pre:()=>groups.reduce((n,_,g)=>n+apPlan(g).length,0),post:(r,n0,kind)=>{const n=groups.reduce((n,_,g)=>n+apPlan(g).length,0);if(n<=n0){if(state==='planning')S.sfx('denied',{gap:.3});return}S.sfx('order-issued');if(['move','retreat','sneak'].includes(kind))S.sfx('step-gravel',{delay:.08,vol:.8});if(kind==='charge')S.sfx('hoofbeat',{delay:.06})}});
+  after('apUndo',{post:()=>S.sfx('cancel')});
+  after('openRing',{pre:()=>S.vis('ring'),post:(r,was)=>{if(S.vis('ring'))S.sfx(was?'ui-hover':'menu-open',{vol:was?.5:.8})}});
+  after('resumeCombat',{pre:()=>state,post:(r,s0)=>{if(s0!=='playing'&&state==='playing')S.sfx('turn-start')}});
+  after('pfx',{pre:(k,x,y)=>!!PFX[k]&&onScreen(x,y),post:(r,ok,k)=>{if(!ok)return;const m={hit:Math.random()<.4?'metal-clash':'impact-light',crit:'impact-heavy',blunt:'impact',parry:'shield-block',slam:'gate-thud',bolt:'magic-cast',heal:'heal',volley:'arrow-release'}[k];if(m)S.sfx(m,{vol:k==='hit'?.55:.9,gap:k==='hit'?.07:.12})}});
+  after('performAttack',{post:(r,_,u)=>{if(!vis(u))return;if(u.type==='bow'||u.type==='tower')S.sfx('arrow-release',{vol:.45,gap:.09,vary:.2});else S.sfx('whoosh',{vol:.3,gap:.11,vary:.2})}});
+  after('hit',{post:(r,_,u,d,tag)=>{if(tag==='charge'&&d>0&&vis(u))S.sfx('charge-pass',{gap:.45})}});
+  after('resolveSpell',{post:(r,_,kind)=>S.sfx(kind==='heal'?'heal':'magic-cast',{gap:.2})});
+  after('gateDown',{post:()=>S.sfx('gate-thud',{gap:.3})});after('fortDown',{post:()=>S.sfx('gate-thud',{gap:.3})});
+  after('goalBanner',{pre:()=>S.quiet=true,post:()=>{S.quiet=false;S.sfx('turn-start',{delay:.15})}});
+  after('powerBanner',{post:(r,_,title)=>{if(!S.quiet)S.sfx(/⚠/.test(title||'')?'alert':'reward',{gap:.8})}});
+  after('vnNext',{pre:()=>VN&&VN.i,post:(r,i0)=>{if(VN&&VN.i!==i0)S.sfx('page-turn',{vol:.3,gap:.15})}});
+  after('vnPlay',{post:()=>S.sfx('page-turn',{vol:.45})});
+  after('showResult',{post:(r,_,win)=>S.sfx(win?'reward':'gate-thud',{delay:.1})});
+  after('buyItem',{post:()=>S.sfx('reward',{vol:.7})});after('equipItem',{post:()=>S.sfx('confirm')});
+  after('chronSwap',{post:()=>S.sfx('page-turn')});
+  after('launchRealmBattle',{post:()=>S.sfx('turn-start',{delay:.3})});
+  after('titleScreen',{post:()=>S.titleBtn()});
+  const m=$('#rmenu');if(m){const old=m.onclick;m.onclick=function(...a){const r=old&&old.apply(this,a);const box=$('#rmodal.on .mbtns');if(box&&!box.querySelector('.snd-entry')){const b=document.createElement('button');b.className='rbtn snd-entry';b.textContent='♪ 소리 설정';b.onclick=()=>{closeModal();S.panel()};box.insertBefore(b,box.lastElementChild)}return r}}},
+ titleBtn(){const el=$('#titlescreen');if(!el||el.querySelector('.snd-title'))return;const b=document.createElement('button');b.type='button';b.className='snd-title';b.textContent='♪ 소리';b.setAttribute('aria-label','소리 설정');b.onclick=e=>{e.stopPropagation();this.panel()};el.append(b)},
+ ui(){const st=document.createElement('style');st.textContent=`#sndbtn{min-width:0}.snd-title{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));z-index:3;background:#0009;color:#f3e7cc;border:1px solid #f3e7cc55;border-radius:16px;padding:6px 12px;font:13px/1.2 inherit;cursor:pointer}#sndpanel{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:#0008;padding:16px}#sndpanel.hidden{display:none}#sndpanel .sp{width:min(340px,100%);background:#141820;color:#f3e7cc;border:1px solid #c9a96b88;border-radius:12px;padding:16px;box-shadow:0 10px 40px #000a;font-family:'Nanum Myeongjo',serif}#sndpanel h3{margin:0 0 12px;font-size:18px}#sndpanel .row{display:grid;grid-template-columns:64px 64px 1fr;align-items:center;gap:8px;margin:10px 0}#sndpanel .row b{font-size:14px}#sndpanel .tg{padding:6px 0;border-radius:8px;border:1px solid #c9a96b88;background:#2a2f3a;color:#f3e7cc;font-size:13px;cursor:pointer}#sndpanel .tg.on{background:#c9a96b;color:#141820;font-weight:700}#sndpanel input{width:100%;accent-color:#c9a96b}#sndpanel .close{margin-top:8px;width:100%;padding:9px;border-radius:8px;border:0;background:#c9a96b;color:#141820;font-weight:700;font-size:14px;cursor:pointer}#sndpanel small{display:block;opacity:.7;font-size:12px;margin-top:4px}`;document.head.append(st);
+  const p=document.createElement('div');p.id='sndpanel';p.className='hidden';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-label','소리 설정');
+  p.innerHTML=`<div class="sp"><h3>♪ 소리</h3><div class="row"><b>음악</b><button type="button" class="tg" data-k="bgm"></button><input type="range" min="0" max="100" data-v="bv" aria-label="음악 크기"></div><div class="row"><b>효과음</b><button type="button" class="tg" data-k="sfx"></button><input type="range" min="0" max="100" data-v="sv" aria-label="효과음 크기"></div><small>휴대폰은 화면을 한 번 누른 뒤부터 소리가 납니다.</small><button type="button" class="close">닫기</button></div>`;document.body.append(p);
+  p.addEventListener('click',e=>{if(e.target===p)this.panelClose()});p.querySelector('.close').onclick=()=>this.panelClose();p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();this.panelClose()}});
+  p.querySelectorAll('.tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;this.set[k]=!this.set[k];this.vol();this.save();this.panelSync();if(k==='sfx'&&this.set.sfx)this.sfx('confirm')});
+  p.querySelectorAll('input').forEach(i=>{i.oninput=()=>{this.set[i.dataset.v]=i.value/100;this.vol();this.save()};i.onchange=()=>{if(i.dataset.v==='sv')this.sfx('ui-click',{gap:0})}});
+  const h=$('#hd2dbtn');if(h){const b=document.createElement('button');b.id='sndbtn';b.textContent='♪ 소리';b.setAttribute('aria-label','소리 설정');b.onclick=()=>this.panel();h.parentNode.insertBefore(b,h)}
+  if(typeof titleOn==='function'&&$('#titlescreen'))this.titleBtn()},
+ panelSync(){const p=$('#sndpanel');p.querySelectorAll('.tg').forEach(b=>{const on=this.set[b.dataset.k];b.classList.toggle('on',on);b.textContent=on?'켬':'끔';b.setAttribute('aria-pressed',on)});p.querySelectorAll('input').forEach(i=>i.value=Math.round(this.set[i.dataset.v]*100))},
+ panel(){this.unlock();this.panelSync();const p=$('#sndpanel');p.classList.remove('hidden');p.querySelector('.tg').focus()},
+ panelClose(){$('#sndpanel').classList.add('hidden')}
+};
+SOUND.init();
+// AUDIO_END
 </script></html>
