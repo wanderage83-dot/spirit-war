@@ -13,7 +13,7 @@ let r=await p.evaluate(()=>({st:SOUND.ctx.state,cur:SOUND.cur?.name,sfx:SOUND.SF
 assert.equal(r.st,'running');assert.equal(r.cur,'title');assert.equal(r.sfx,24,'효과음 24개 해독');assert.deepEqual(r.failed,[]);
 const dec=await p.evaluate(async BGM=>{const o={};for(const n of BGM){const b=await SOUND.get('bgm',n);o[n]=b?+b.duration.toFixed(2):0}return o},BGM);for(const n of BGM)assert.ok(Math.abs(dec[n]-await p.evaluate(n=>SOUND.BGM_DUR[n],n))<.1,n+' 길이 '+dec[n]);
 // 화면별 음악
-const flow=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t)),now=async()=>{await wait(700);return SOUND.cur?.name},o={},log=()=>SOUND.log.splice(0);
+const flow=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t)),now=async()=>{await wait(350);for(let i=0;i<50&&SOUND.cur?.name!==SOUND.want;i++)await wait(100);return SOUND.cur?.name},o={},log=()=>SOUND.log.splice(0);
  titleHide();setRoute('qing');newRealm();showRealm();await wait(500);o.realm=await now();
  openChapter('c1');o.prep=await now();closeModal();
  vnPlay([[null,'시험 서술'],['o_hero','시험 대사'],['o_muk','둘째 대사']],{});o.vn=await now();log();vnNext();vnNext();await wait(50);o.vnSfx=log();vnStop(true);
