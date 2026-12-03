@@ -1,7 +1,7 @@
 // 입체 전장(버들골) 카메라 연출: ① 첫 장면 반 바퀴 선회 ② 클로즈업 기울기 ③ 위협 방향을 화면 위로. 모두 끝나면 원래 각도·배율·위치로 돌아온다.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),assert=require('node:assert/strict');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium'}),p=await b.newPage({viewport:{width:390,height:844}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errors.push(m.text())});
-await p.goto(process.argv[2]||'http://127.0.0.1:8782',{waitUntil:'load'});await p.waitForFunction(()=>typeof launchChapter==='function');
+await p.goto((process.argv[2]||'http://127.0.0.1:8782').replace(/\/?$/,'/')+'?relief=1',{waitUntil:'load'});await p.waitForFunction(()=>typeof launchChapter==='function');
 // ① 첫 장면: 실제 setTimeout(goalBanner)으로 시작
 await p.evaluate(()=>{window.requestAnimationFrame=()=>0;CINE_OPEN=true;setRoute('qing');newRealm();showRealm();titleHide();launchChapter(SAGA[0]);hideBattleVoice()});
 await p.waitForFunction(()=>!!sweep,null,{timeout:3000});
@@ -36,7 +36,7 @@ const r3=await p.evaluate(()=>{launchChapter(SAGA[0]);hideBattleVoice();events=[
 // 평면 전장: 각도 그대로
 const r4=await p.evaluate(()=>{launchChapter(SAGA[1]);hideBattleVoice();events=[];nextWave=null;while(apPending().length)apSkip();$('#apready-run').click();const L=units.find(u=>!u.side&&u.type==='hero');cine.last=-1e9;cine.user=-1e9;cine.cool=0;cineEvent(L.x,L.y,3,'f',Math.PI/2);for(let i=0;i<40;i++)cineTick(1/40);return{flatAngle:battleAngle,yaw:cine.yaw}});
 // 동작 줄이기: 첫 장면 선회·기울기 없음
-const p2=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await p2.goto(process.argv[2]||'http://127.0.0.1:8782',{waitUntil:'load'});await p2.waitForFunction(()=>typeof launchChapter==='function');
+const p2=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await p2.goto((process.argv[2]||'http://127.0.0.1:8782').replace(/\/?$/,'/')+'?relief=1',{waitUntil:'load'});await p2.waitForFunction(()=>typeof launchChapter==='function');
 const r5=await p2.evaluate(()=>{window.requestAnimationFrame=()=>0;CINE_OPEN=true;setRoute('qing');newRealm();showRealm();titleHide();launchChapter(SAGA[0]);openSweep();cine.a0=0;return{reduced:rReduced,sweep:!!sweep,yaw:cineYaw(3,Math.PI/2)}});
 console.log(JSON.stringify({r1,r2,r3,r4,r5}));assert.ok(r5.reduced&&!r5.sweep&&r5.yaw===0,'reduced');
 assert.equal(r1.region,'beodeul');assert.ok(r1.startOff>2.5,'start angle '+r1.startOff);assert.ok(r1.ringClosed);assert.ok(r1.steps>=130&&r1.steps<=150,'steps '+r1.steps);assert.ok(r1.mid>.6&&r1.mid<2.2);assert.ok(r1.mono);assert.ok(r1.endAngle&&r1.endZoom);assert.ok(r1.endCentre<2,'centre '+r1.endCentre);assert.ok(r1.ringBack,'ring reopened');

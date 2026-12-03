@@ -1227,7 +1227,7 @@ function setBattleAngle(angle){
  battleCos=Math.cos(battleAngle);battleSin=Math.sin(battleAngle);
 }
 const orbitControls=document.querySelector('#battle-orbit');
-function hasRelief(){return battleRegion==='beodeul'&&state!=='realm'&&state!=='village'}
+let RELIEF_3D=/[?&]relief=1/.test(location.search);function hasRelief(){return RELIEF_3D&&battleRegion==='beodeul'&&state!=='realm'&&state!=='village'}
 function reliefHeight(x,y){
  if(!hasRelief())return 0;
  let height=0;

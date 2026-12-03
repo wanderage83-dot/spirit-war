@@ -795,3 +795,6 @@
 - ① `openSweep()`(formInit의 goalBanner 타이머에서): 계획 단계·장(`battleCfg.campaign.saga`)마다 한 번(`sweepSeen`)·튜토리얼 제외. 적장(없으면 아무 적) 위치·각도 +.85π·배율 ×.72에서 .55초 머문 뒤 3초 easeInOut으로 원래 각도·배율·화면 가운데(`to`)로. `sweepTick`(loop, cineTick 뒤)·`sweepEnd`(정확히 원래 값, 원형 메뉴 다시 열기). 아무 pointerdown/keydown이 끝내고 캔버스 누름은 명령으로 넘기지 않는다. `CINE_OPEN=!navigator.webdriver`(자동 검사 브라우저에서는 꺼짐, 검사가 직접 켠다).
 - ②③ cine에 `a0`(시작 각도)·`yaw`·`aBack`. `cineEvent(x,y,pri,label,th)`: `cineYaw`가 th(위협이 오는 월드 각도)를 받으면 그 방향이 화면 위(-3π/4 회전 좌표)로 오도록 `yawWrap(-.75π-th-a0)`(|d|>.3일 때, 유지 +1초), 아니면 번갈아 ±.28(pri<3)/±.4. hold 중 `turnAbout(a,x,y)`로 사건 지점을 화면에 고정한 채 회전, 복귀 때 화면 가운데 기준으로 a0로, 끝 조건에 각도 포함. cineUser는 `aBack`으로 부드럽게 되돌림, 계획 등으로 바뀌면 즉시 a0. th를 넘기는 곳: 적 증원 launch(본진→증원), 적 매복(ambushTick, 당한 부대→매복), 숨은 적 기습(surpriseMul, 맞은 쪽→공격자). `CINE_YAW=false`면 ②③ 끔. `tests/orbit-cine.cjs`.
 
+
+## 3D 전장 기본 끔 · 2026-12-03
+- 사용자 「회전하는 구도가 보기 힘들다, 3D 맵은 가리고」: `RELIEF_3D`(주소 `?relief=1`일 때만 참)가 거짓이면 `hasRelief()`가 거짓이라 버들골도 기존 2D HD 전장·벽 그림으로 그리고, 회전 단추·첫 장면 선회·클로즈업 기울기·위협 방향 회전이 모두 꺼진다. 코드는 남겨 둠. hd-terrain 다시 통과, orbit-cine은 `?relief=1`로 연다.
