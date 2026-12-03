@@ -1035,6 +1035,73 @@ function drawCliffSlice(e){const C=hdGui()?HD_CLIFF_GUI:HD_CLIFF,img=e.v?hdArt.g
 const HD_PALISADE={k:'palisade',u0:344,u1:680,mid:[512,375],slope:.679,piece:110},HD_GATE={k:'pass-gate',u0:184,u1:840,mid:[512,572],slope:.70,s:.4};
 function drawHdStrip(u,C){const {x,y}=u,vert=u.h>u.w,G=(dx,dy)=>[ISO*(dx-dy),.5*(dx+dy)],span=C.u1-C.u0,L=C.s?span*C.s/ISO:vert?u.h:u.w;let S,t,img;if(vert){const b=G(0,L/2);S=[x+b[0],y+b[1]];t=[-2*b[0],-2*b[1]];img=hdArt.get(C.k)}else{const a=G(-L/2,0);S=[x+a[0],y+a[1]];t=[-2*a[0],-2*a[1]];img=hdTile(C.k+'-m')}if(!img)return;const n=C.s?1:Math.max(1,Math.round(Math.abs(t[0])/C.piece)),tx=t[0]/n,ty=t[1]/n,s=tx/span,a=s,b=ty/span+(vert?1:-1)*C.slope*s,[mu,mw]=C.mid;upright(x,y,()=>{for(let i=0;i<n;i++){const cx=S[0]+(i+.5)*tx,cy=S[1]+(i+.5)*ty;ctx.save();ctx.imageSmoothingEnabled=false;ctx.transform(a,b,0,s,cx-a*mu,cy-b*mu-s*mw);ctx.drawImage(img,0,0);ctx.restore()}})}
 function drawHdWall(u){const {x,y}=u,vert=u.h>u.w,L=vert?u.h:u.w,G=(dx,dy)=>[ISO*(dx-dy),.5*(dx+dy)];let S,t,img;if(vert){const b=G(0,L/2);S=[x+b[0],y+b[1]];t=[-2*b[0],-2*b[1]];img=hdArt.get('ally-wall')}else{const a=G(-L/2,0);S=[x+a[0],y+a[1]];t=[-2*a[0],-2*a[1]];img=hdTile('ally-wall-m')}if(!img)return;const span=HD_WALL.u1-HD_WALL.u0,n=Math.max(1,Math.round(Math.abs(t[0])/HD_WALL.piece)),tx=t[0]/n,ty=t[1]/n,s=tx/span,a=s,b=ty/span+(vert?1:-1)*HD_WALL.slope*s,[mu,mw]=HD_WALL.mid;upright(x,y,()=>{for(let i=0;i<n;i++){const cx=S[0]+(i+.5)*tx,cy=S[1]+(i+.5)*ty;ctx.save();ctx.imageSmoothingEnabled=false;ctx.transform(a,b,0,s,cx-a*mu,cy-b*mu-s*mw);ctx.drawImage(img,0,0);ctx.restore()}});if(u.hp<u.max)upright(x,y,()=>text(Math.ceil(u.hp/u.max*100)+'%',x,y-85,'#ffe2ad',14))}
+// 버들골: 성벽의 실제 발자국 위에 높이를 올려 모든 시점에서 연결한다.
+function wallPoint(x,y,z){
+ const h=z+reliefHeight(x,y);
+ return [x-(battleCos+battleSin)*h,y-(battleCos-battleSin)*h];
+}
+function wallPrism(x0,y0,x1,y1,bottom,top,colors,masonry=false,ends=[true,true,true,true]){
+ const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+ const depth=(x,y)=>(battleCos+battleSin)*x+(battleCos-battleSin)*y;
+ const center=depth((x0+x1)/2,(y0+y1)/2);
+ for(let i=0;i<4;i++){
+  const [ax,ay]=corners[i],[bx,by]=corners[(i+1)%4];
+  if(!ends[i]||depth((ax+bx)/2,(ay+by)/2)<=center+1e-7)continue;
+  const face=(f,z)=>wallPoint(ax+(bx-ax)*f,ay+(by-ay)*f,z);
+  const color=colors[i%2];
+  poly([face(0,bottom),face(1,bottom),face(1,top),face(0,top)],color);
+  if(masonry){
+   const columns=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/28));
+   const seam=(a,z,b,w)=>{const p=face(a,z),q=face(b,w);line(...p,...q,'#34403e78',1.8)};
+   for(let row=0;row<4;row++){
+    const low=bottom+(top-bottom)*row/4,high=bottom+(top-bottom)*(row+1)/4;
+    if(row)seam(0,low,1,low);
+    for(let j=0;j<columns;j++){
+     const f=(j+(row%2?.5:1))/columns;
+     if(f<1)seam(f,low,f,high);
+    }
+   }
+  }
+ }
+ poly(corners.map(([x,y])=>wallPoint(x,y,top)),colors[2]);
+}
+function queueReliefWall(objs,u){
+ const vertical=u.h>u.w,length=vertical?u.h:u.w,parts=Math.ceil(length/96);
+ const x0=u.x-u.w/2,y0=u.y-u.h/2,x1=u.x+u.w/2,y1=u.y+u.h/2;
+ const segment=(a,b,inset=0)=>vertical?[x0+inset,y0+a,x1-inset,y0+b]:[x0+a,y0+inset,x0+b,y1-inset];
+ const stone=['#8a8773','#706f61','#b1aa8b'],trim=['#516967','#3c5454','#84938a'];
+ for(let i=0;i<parts;i++){
+  const a=i*length/parts,b=(i+1)*length/parts,box=segment(a,b);
+  const [l,t,r,d]=box,x=(l+r)/2,y=(t+d)/2;
+  if(!onScreen(x,y))continue;
+  const ends=vertical?[i===0,true,i===parts-1,true]:[true,i===parts-1,true,i===0];
+  objs.push({y:project(x,y,0).y,render:()=>{
+   wallPrism(...box,0,76,stone,true,ends);
+   wallPrism(...box,76,86,trim,false,ends);
+   const count=Math.ceil(length/35),spacing=length/count;
+   for(let j=Math.ceil(a/spacing);j<count&&j*spacing<b;j++){
+    const start=j*spacing+3,end=Math.min(length,j*spacing+22);
+    if(vertical){
+     wallPrism(l,y0+start,l+15,y0+end,86,104,stone);
+     wallPrism(r-15,y0+start,r,y0+end,86,104,stone);
+    }else{
+     wallPrism(x0+start,t,x0+end,t+15,86,104,stone);
+     wallPrism(x0+start,d-15,x0+end,d,86,104,stone);
+    }
+   }
+  }});
+ }
+ if(u.hp<u.max&&onScreen(u.x,u.y))objs.push({y:project(u.x,u.y,0).y+2,render:()=>upright(u.x,u.y,()=>text(Math.ceil(u.hp/u.max*100)+'%',u.x,u.y-118,'#ffe2ad',14))});
+ if(vertical)for(const y of [y0+30,y1-30]){
+  if(!onScreen(u.x,y))continue;
+  const x=u.x,box=[x-33,y-33,x+33,y+33];
+  objs.push({y:project(x,y,0).y+24,render:()=>{
+   wallPrism(...box,0,116,stone,true);
+   wallPrism(x-36,y-36,x+36,y+36,116,129,trim);
+   wallPrism(x-26,y-26,x+26,y+26,129,140,stone);
+  }});
+ }
+}
 function drawFortPart(u){const {x,y}=u,alive=u.hp>0;if(u.structure==='tower'&&alive&&hdImg('ally-tower')){const im=hdImg('ally-tower'),bl=u.buildLeft>0,W=110,H=W*im.height/im.width,top=y+6-H*992/im.height;ctx.save();ctx.imageSmoothingEnabled=false;if(bl)ctx.globalAlpha=.55;ctx.drawImage(im,x-W/2,top,W,H);ctx.restore();const ty=top+H*.02;text(bl?'건설 '+Math.ceil(u.buildLeft)+'초':u.label,x,ty-14,'#ffe2ad',13);ctx.fillStyle='#293e34';ctx.fillRect(x-36,ty-8,72,5);ctx.fillStyle=bl?'#e9ca83':'#94d9ae';ctx.fillRect(x-36,ty-8,72*(bl?1-u.buildLeft/AP_TURN:u.hp/u.max),5);return}if(u.structure==='tower'){if(!alive){text(u.label+' 터',x,y-14,'#c2b58c',13);return}const bl=u.buildLeft>0,h=bl?60:118;ctx.fillStyle='#00000033';ctx.fillRect(x-36,y-6,72,12);ctx.fillStyle=bl?'#81745a':'#6e5638';ctx.fillRect(x-24,y-h,8,h);ctx.fillRect(x+16,y-h,8,h);ctx.fillStyle=bl?'#9a8a6a':'#8a6a44';ctx.fillRect(x-30,y-h-14,60,16);ctx.fillStyle='#5a4028';for(let i=-1;i<=1;i++)ctx.fillRect(x+i*18-4,y-h-26,8,12);if(!bl){poly([[x-36,y-h-26],[x+36,y-h-26],[x,y-h-58]],mapTheme().roof);ctx.fillStyle=TEAM_COLORS.ally;ctx.fillRect(x+2,y-h-84,3,28);poly([[x+5,y-h-84],[x+26,y-h-77],[x+5,y-h-70]],TEAM_COLORS.ally)}text(bl?'건설 '+Math.ceil(u.buildLeft)+'초':u.label,x,y-h-(bl?34:92),'#ffe2ad',13);ctx.fillStyle='#293e34';ctx.fillRect(x-36,y-h-(bl?30:88),72,5);ctx.fillStyle=bl?'#e9ca83':'#94d9ae';ctx.fillRect(x-36,y-h-(bl?30:88),72*(bl?1-u.buildLeft/AP_TURN:u.hp/u.max),5);return}if(u.structure==='wall'){const x0=x-u.w/2,x1=x+u.w/2,y0=y-u.h/2,y1=y+u.h/2,z=42;if(alive&&hdImg('ally-wall')){drawHdWall(u);return}if(!alive){ctx.fillStyle='#8f857066';ctx.fillRect(x0,y0,u.w,u.h);for(let i=0;i<6;i++){const px=x0+(i+.5)/6*u.w,py=y0+(i%3+.5)/3*u.h;ctx.fillStyle='#c4b797';ctx.fillRect(px,py,16,12)}return}poly([[x0,y1],[x1,y1],[x1-z,y1-z],[x0-z,y1-z]],pixelBattlefield()?pixelColors().stone:'#898571');poly([[x1,y0],[x1,y1],[x1-z,y1-z],[x1-z,y0-z]],pixelBattlefield()?pixelColors().shadow:'#6c7062');ctx.fillStyle=pixelBattlefield()?pixelColors().stoneLight:'#beb79b';ctx.fillRect(x0-z,y0-z,u.w,u.h);const vertical=u.h>u.w,L=vertical?u.h:u.w;for(let i=0;i<L;i+=44){const px=vertical?x0-z:x0-z+i,py=vertical?y0-z+i:y0-z;ctx.fillStyle=pixelBattlefield()?pixelColors().bright:'#e0d1ac';ctx.fillRect(px-10,py-10,vertical?u.w:24,vertical?24:u.h)}if(u.hp<u.max)upright(x,y,()=>text(Math.ceil(u.hp/u.max*100)+'%',x,y-85,'#ffe2ad',14))}else{if(!alive){text(u.label+' 터',x,y-14,'#c2b58c',13);return}house(x,y,110,70,u.buildLeft>0?'#81745a':mapTheme().roof,BASE_TECH[u.tech].choices[u.branch].name,'fac-'+u.tech);text(u.buildLeft>0?'건설 '+Math.ceil(u.buildLeft)+'초':u.label,x,y-112,'#ffe2ad',14);ctx.fillStyle='#293e34';ctx.fillRect(x-55,y-95,110,6);ctx.fillStyle=u.buildLeft>0?'#e9ca83':'#94d9ae';ctx.fillRect(x-55,y-95,110*(u.buildLeft>0?1-u.buildLeft/15:u.hp/u.max),6)}}
 function makeUnit(side,g,type,x,y){const st=stats[type];return{side,g,type,x,y,ap:AP_MAX[type]||6,hp:st[0],max:st[0],damage:st[1],speed:st[2]*MARCH_SPEED,range:st[3]*(type==='bow'&&weather==='fog'?.8:1),rate:st[4],cd:rand(),phase:rand()*7,order:'hold',tx:x,ty:y,charge:0,flash:0,attackAnim:0,pending:null,windup:0,recoil:0,run:0,still:0,stun:0,dirX:0,dirY:0,path:null,pathAge:0,dir:side?Math.PI/2:-Math.PI/2,face:1,holdDir:null,seen:!side,flankT:0,hitLife:0,hitStrength:1}}
 const UNIT_SPACING={eng:[66,74],hero:[66,74],boss:[66,74],shield:[66,74],spear:[66,74],bow:[66,74],horse:[82,90]};
@@ -1798,11 +1865,11 @@ function draw(){const showOrbit=canOrbit();if(orbitControls.hidden===showOrbit){
  {const n=performance.now(),dd=Math.min(.1,Math.max(0,(n-(draw.sn||n))/1000));draw.sn=n;if(state!=='playing'||hitStop>0)shake=Math.max(0,shake-40*dd)}
  const shx=(Math.random()-.5)*shake,shy=(Math.random()-.5)*shake;groundTransform(ctx,sx,shx,shy);
  if(hasRelief())drawReliefEdge();else drawPixelMapSkirt();ctx.save();if(pixelBattlefield())ctx.imageSmoothingEnabled=false;ctx.drawImage(bg,0,0,WW,WH);ctx.restore();if(hasRelief())drawRelief();
- drawTerrain();ctx.fillStyle=pixelBattlefield()?'#b7ab7610':'#b7ab7633';ctx.fillRect(KEEP.x-620,KEEP.y-590,1240,890);text('본진 · 북문 통로',KEEP.x,KEEP.y-620,'#fff0bb',19);drawStructures();drawSquadFootprints();drawSelection(false);drawRoutes();drawTele();drawGoal();drawPlans();drawGroundFx();drawStratGround();drawCmdFx();drawSightCones();drawGhosts();
+ drawTerrain();ctx.fillStyle=pixelBattlefield()?'#b7ab7610':'#b7ab7633';ctx.fillRect(KEEP.x-620,KEEP.y-590,1240,890);const keepLabel=()=>text('본진 · 북문 통로',KEEP.x,KEEP.y-620,'#fff0bb',19);if(hasRelief())upright(KEEP.x,KEEP.y-620,keepLabel);else keepLabel();drawStructures();drawSquadFootprints();drawSelection(false);drawRoutes();drawTele();drawGoal();drawPlans();drawGroundFx();drawStratGround();drawCmdFx();drawSightCones();drawGhosts();
  const inView=onScreen,objs=[];
  for(const u of units)if(u.fence&&inView(u.x,u.y))objs.push({y:project(u.x,u.y).y,render:()=>drawFence(u)});
   for(const u of units)if(u.hp>0&&u.type!=='keep'&&!u.fence&&(!u.side||u.seen)&&inView(u.x,u.y))objs.push({y:project(u.x,u.y).y,render:()=>upright(RX(u),RY(u),()=>u.type==='gate'?drawGate(u):u.type==='cart'?drawCart(u):u.type==='cat'?drawCatapult(u):soldier(u))});engObjs(objs);goalObjs(objs);
- for(const u of units)if(u.structure&&inView(u.x,u.y))objs.push({y:project(u.x,u.y).y,render:()=>u.structure==='wall'?drawFortPart(u):upright(u.x,u.y,()=>drawFortPart(u))});if(hdImg('qing-cliff-face'))for(const e of cliffEdges())if(inView(e.x,e.y))objs.push({y:project(e.x,e.y).y+1,render:()=>drawCliffSlice(e)});if(hdImg('ally-wall-corner'))for(const c of hdWallCorners())if(inView(c.x,c.y))objs.push({y:project(c.x,c.y).y+1,render:()=>drawHdCorner(c)});
+ for(const u of units)if(u.structure){if(hasRelief()&&u.structure==='wall'&&u.hp>0)queueReliefWall(objs,u);else if(inView(u.x,u.y))objs.push({y:project(u.x,u.y).y,render:()=>u.structure==='wall'?drawFortPart(u):upright(u.x,u.y,()=>drawFortPart(u))});}if(hdImg('qing-cliff-face'))for(const e of cliffEdges())if(inView(e.x,e.y))objs.push({y:project(e.x,e.y).y+1,render:()=>drawCliffSlice(e)});if(!hasRelief()&&hdImg('ally-wall-corner'))for(const c of hdWallCorners())if(inView(c.x,c.y))objs.push({y:project(c.x,c.y).y+1,render:()=>drawHdCorner(c)});
  for(const p of [...forestProps,...borderProps])if(inView(p.x,p.y))objs.push({y:project(p.x,p.y).y,render:()=>upright(p.x,p.y,()=>drawProp(p))});
  for(const s of STRUCTS)if(inView(s.x,s.y))objs.push({y:project(s.x,s.y).y,render:()=>upright(s.x,s.y,s.render)});if(hdOn()){for(const d of supplySites)if(d.id!=='center'&&inView(d.x,d.y))objs.push({y:project(d.x,d.y).y,render:()=>upright(d.x,d.y,()=>drawDepotSite(d))});if(inView(SPIRIT.x,SPIRIT.y))objs.push({y:project(SPIRIT.x,SPIRIT.y).y,render:()=>upright(SPIRIT.x,SPIRIT.y,drawSpiritStone)})}
  objs.sort((a,b)=>a.y-b.y).forEach(o=>o.render());drawStratFlames();drawHD();if(battleCfg?.form==='raid')drawNight();drawCmdBubbles();drawSquadFlags();
