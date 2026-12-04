@@ -825,3 +825,8 @@
 - 7dc551b: `characters/dialogue/cheongmyeong.webp` 청명 전용 대화 전신 그림(vnSprite). b6aae90: `BATTLE_SETTINGS`{cheong:'city',gwiwang:'interior',moraegwan:'desert'}·`battleSetting()`. pixelRegionBackground가 그 지역 바닥·길·고지를 `terrain/ground-{city,hall,sand,sandstone}.webp` 패턴으로 바꾸고, 풍경 장식에 townhouse·hall-column·desert-ruin 추가. 판정·충돌·경로 불변.
 - forest-field 검사는 ground 그림이 6장이 되어 `size===2` 대신 forest·field 로드를 기다린다.
 - d17a296(Codex): 귀왕군 장수 5명 `GUI_STORY_COMMANDERS`(o_iry 이령·o_chg 철곤·o_wic 위창·o_sor 소란·o_dam 담욱, portraits/gui-commanders/), characterInfo가 이 목록도 찾는다. 대화에만 등장(전투 유닛 아님). 사신기.md 동기화.
+
+## 귀왕군 장수 전투·끝내지 못한 명령 · 2026-12-04
+- 사용자 「귀왕군 장수 5명 전투, 대사, 드라마틱한 스토리」. `thirdTick` 뒤 블록: `GCMD_ON`·`GCMD_ALIAS`(침묵 판 직책)·`GCMD_TYPE`(이령 bow·철곤 spear·위창 horse·소란 spear·담욱 shield)·`ASH(t,L)`·`GCMD`{c1·x1·c4·x4·c8(mute)·c9·x6·c11·c14·x10·c16: id, see, half, down{t,s,k 'fall'|'free',L}}. 대사 4번째 칸 {need:id}/{not:id}는 그 화자가 btalkOk일 때만/아닐 때만(`gcmdLines`).
+- `gcmdInit(c)`(formInit, thirdInit 뒤, 튜토리얼 제외): side 1·3명 이상 squad 중 원하는 병종 비율이 가장 높은 부대(적장·호위·잠듦·구조물·흑화·매복 제외)의 지휘관을 그 id로, `u.gcmd`·체력 ×3·피해 ×1.35. `gcmdTick`(update, thirdTick 뒤, .4초, btalk 중 대기): 보이고 아군 950 안이면 dramaShot pri2+see, 체력 50% 아래 half. `shotDown` 첫머리 `gcmdDown`: pri3 장면+down, free면 900ms 뒤 routSquad. 이름표 `gcmdName`(침묵 판 직책). btalkOk가 GUI_STORY_COMMANDERS 허용, loadCompanionArt가 그들도 불러 전장 그림은 characters/dialogue/gui 원본(pixelSrc 경로 없음).
+- 풀려남: 이령 c9·소란 c11·담욱 c16은 전투(free), 위창 c14·철곤 x10은 post 대사(묵철 북 세 번 / 열린 북문). c9·c11·c14·c16·x10 post에 줄 추가. 침묵 판·c9 전 대사에 장수 이름 없음(반전 규칙과 같이). 저장·승리 조건 불변. `tests/gui-commanders.cjs`.
