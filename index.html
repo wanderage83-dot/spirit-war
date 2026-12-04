@@ -2507,11 +2507,53 @@ function passInit(c){passState=null;if(!c?.pass||!PASS_LINES)return;const R0=bat
  say('관문선 · 정문은 튼튼, 샛문은 약하지만 멂');toastUntil=performance.now()+8000}
 function passBreach(u){if(!passState)return;say(u.label+(u.fence==='door'?' 돌파! ':' 무너짐! ')+'길이 열렸습니다.');combatCue(u,u.label+' 돌파','#ffe08a');shake=12;pfx('slam',u.x,u.y,1.4);const l=passState.lanes.find(l=>l.k===u.lane);if(!l||passState.breached.has(l.k))return;passState.breached.add(l.k);const country=FACTIONS[battleCfg.faction].name;events.push({at:time+3,dir:{C:'n',W:'w',E:'e'}[l.k],tag:l.tag,route:battleRoutes()[l.k],from:{x:l.x,y:PASS_Y-300},label:country+' '+l.label+' 수비대가 반격'})}
 function passText(){if(!passState)return'';const n=passState.lanes.length,b=passState.breached.size;return`관문 ${b}/${n} 돌파`}
+function drawReliefGate(u){
+ const {x,y,w,h}=u,l=x-w/2,r=x+w/2,f=y-h/2,b=y+h/2;
+ const stone=['#96947e','#676957','#c6b991'],timber=['#804333','#582d28','#a76145'];
+ const trim=['#bc985b','#8c693c','#e8bf77'],roof=['#294748','#203939','#537979'];
+ // The door and both piers share the existing collision footprint.
+ wallPrism(l+18,y-12,r-18,y+12,0,103,timber);
+ for(const side of [-1,1]){
+  const a=y+side*13-2,c=a+4;
+  wallPrism(l+20,a,r-20,c,24,31,trim);
+  wallPrism(l+20,a,r-20,c,70,77,trim);
+  wallPrism(x-3,a,x+3,c,0,103,['#37261f','#2a1f1a','#614033']);
+  for(const dx of [-17,17])wallPrism(x+dx-4,a-1,x+dx+4,c+1,48,56,trim);
+ }
+ for(const [a,c] of [[l,l+22],[r-22,r]]){
+  wallPrism(a,f,c,b,0,26,stone,true);
+  wallPrism(a+3,f+3,c-3,b-3,26,112,timber);
+  wallPrism(a,f,c,b,105,114,trim);
+ }
+ wallPrism(l,f,r,b,108,123,timber);
+ wallPrism(l-8,f-7,r+8,b+7,123,130,trim);
+ const eaves=[[l-9,f-11],[r+9,f-11],[r+9,b+11],[l-9,b+11]];
+ const ridge=[[l+20,y],[r-20,y],[r-20,y],[l+20,y]];
+ for(let i=0;i<4;i++){
+  const j=(i+1)%4;
+  const low=eaves[i],next=eaves[j],high=ridge[i],end=ridge[j];
+  poly([wallPoint(...low,130),wallPoint(...next,130),wallPoint(...end,163),wallPoint(...high,163)],roof[i===0?0:i===2?2:1]);
+  if(i%2===0)for(let k=1;k<12;k++){
+   const t=k/12,P=wallPoint(low[0]+(next[0]-low[0])*t,low[1],130);
+   const Q=wallPoint(high[0]+(end[0]-high[0])*t,y,163);
+   line(...P,...Q,'#182f3680',2);
+  }
+ }
+ wallPrism(l+17,y-4,r-17,y+4,163,169,trim);
+}
 function drawFence(u){const {x,y}=u,x0=x-u.w/2,x1=x+u.w/2,y0=y-u.h/2,y1=y+u.h/2,door=u.fence==='door',z=door?58:46;if(u.hp<=0){for(let i=0;i<Math.max(3,u.w/50);i++){const px=x0+(i+.5)/Math.max(3,u.w/50)*u.w,py=y0+(i%3+.5)/3*u.h;ctx.fillStyle=i%2?'#6b4a2c':'#8a6a44';ctx.fillRect(px-8,py-4,18,8)}return}
- if(hasRelief()){const wood=door?['#6e4a2a','#553820','#8e6a42']:['#8a6440','#6a4a2c','#a8845a'],H=door?70:52,vert=u.h>u.w,L=vert?u.h:u.w,n=Math.max(1,Math.round(L/24));if(door){wallPrism(x0,y0,x1,y1,0,H,wood);wallPrism(x0-10,y0-10,x1+10,y1+10,H,H+12,['#5a3a20','#432a16','#7a5230']);const pw=vert?[[x0,y-60,x1,y-36],[x0,y+36,x1,y+60]]:[[x-60,y0,x-36,y1],[x+36,y0,x+60,y1]];for(const b of pw)wallPrism(b[0]-4,b[1]-4,b[2]+4,b[3]+4,0,H+30,['#3d2a1a','#2d1d12','#5a3e26'])}else for(let i=0;i<n;i++){const a=i*L/n+3,b=(i+1)*L/n-3,box=vert?[x0+4,y0+a,x1-4,y0+b]:[x0+a,y0+4,x0+b,y1-4];wallPrism(...box,0,H-(i%2)*6,wood)}}else if(hdImg(door?'pass-gate':'palisade'))drawHdStrip(u,door?HD_GATE:HD_PALISADE);else{poly([[x0,y1],[x1,y1],[x1-z,y1-z],[x0-z,y1-z]],door?'#5a3a22':'#7a5634');poly([[x1,y0],[x1,y1],[x1-z,y1-z],[x1-z,y0-z]],'#4a321e');ctx.fillStyle=door?'#7e5a36':'#a07a4c';ctx.fillRect(x0-z,y0-z,u.w,u.h);
+ if(hasRelief()){
+  if(door)drawReliefGate(u);
+  else {
+   const wood=['#896443','#6a4a32','#b08b5f'],count=Math.max(1,Math.round(u.w/23)),step=u.w/count;
+   wallPrism(x0,y-8,x1,y+8,13,23,wood);
+   wallPrism(x0,y-8,x1,y+8,36,46,wood);
+   for(let i=0;i<count;i++)wallPrism(x0+i*step+2,y-9,x0+(i+1)*step-2,y+9,0,56-(i%2)*5,wood);
+  }
+ }else if(hdImg(door?'pass-gate':'palisade'))drawHdStrip(u,door?HD_GATE:HD_PALISADE);else{poly([[x0,y1],[x1,y1],[x1-z,y1-z],[x0-z,y1-z]],door?'#5a3a22':'#7a5634');poly([[x1,y0],[x1,y1],[x1-z,y1-z],[x1-z,y0-z]],'#4a321e');ctx.fillStyle=door?'#7e5a36':'#a07a4c';ctx.fillRect(x0-z,y0-z,u.w,u.h);
  for(let i=0;i<u.w;i+=22){const px=x0-z+i;ctx.fillStyle=(i/22)%2?'#c49a62':'#b2884f';ctx.fillRect(px+2,y0-z-8,14,u.h+8);poly([[px+2,y0-z-8],[px+16,y0-z-8],[px+9,y0-z-20]],'#d8b47c')}
  if(door){ctx.fillStyle='#2a1c12';ctx.fillRect(x-z-36,y0-z+6,72,u.h-10);ctx.fillStyle='#3d2a1a';ctx.fillRect(x0-z-6,y0-z-30,18,u.h+30);ctx.fillRect(x1-z-12,y0-z-30,18,u.h+30)}}
- upright(x,y,()=>{const hp=u.hp/u.max;if(door||u.hp<u.max){ctx.fillStyle='#2d1d14';ctx.fillRect(x-60,y-(door?122:96),120,9);ctx.fillStyle=hp>.4?'#e9c27a':'#ff8a8a';ctx.fillRect(x-59,y-(door?121:95),118*hp,7)}if(door)text(u.label+' '+Math.ceil(hp*100)+'%',x,y-130,u.flash>0?'#ffb0a0':'#ffe2ad',15);else if(u.hp<u.max)text('목책 '+Math.ceil(hp*100)+'%',x,y-104,'#ffe2ad',13)})}
+ upright(x,y,()=>{const hp=u.hp/u.max;if(door&&hasRelief()){const label=u.label+' '+Math.ceil(hp*100)+'%',top=y-207;ctx.font='bold 16px system-ui';const w=Math.max(112,ctx.measureText(label).width+24);ctx.fillStyle='#241c16ed';ctx.fillRect(x-w/2,top,w,29);ctx.strokeStyle='#e4ba73';ctx.lineWidth=2;ctx.strokeRect(x-w/2,top,w,29);text(label,x,top+19,'#fff2cf',16);ctx.fillStyle='#432d23';ctx.fillRect(x-w/2,top+30,w,5);ctx.fillStyle=hp>.4?'#e9c27a':'#ff8a8a';ctx.fillRect(x-w/2,top+30,w*hp,5);return}if(door||u.hp<u.max){ctx.fillStyle='#2d1d14';ctx.fillRect(x-60,y-(door?122:96),120,9);ctx.fillStyle=hp>.4?'#e9c27a':'#ff8a8a';ctx.fillRect(x-59,y-(door?121:95),118*hp,7)}if(door)text(u.label+' '+Math.ceil(hp*100)+'%',x,y-130,u.flash>0?'#ffb0a0':'#ffe2ad',15);else if(u.hp<u.max)text('목책 '+Math.ceil(hp*100)+'%',x,y-104,'#ffe2ad',13)})}
 function placeGates(){for(const r of RAIDS){let x=clamp(r.from.x,260,WW-260),y=clamp(r.from.y,260,WH-260);if(r.dir==='n')y=Math.max(260,y-260);if(!walkable(x,y)){const c=nearestCell(x,y);x=c.x;y=c.y}const g=makeUnit(1,11,'gate',x,y);g.max=g.hp=Math.round(stats.gate[0]*Math.max(1,battleCfg.enemyF));g.gdir=r.dir;g.order='hold';g.seen=true;units.push(g)}}
 function gateDown(u){cineEvent(u.x,u.y,3,'파괴');if(u.fence){passBreach(u);return}if(u.objective){say(u.label+' 파괴!');combatCue(u,u.label+' 파괴','#ffe08a');shake=12;pfx('slam',u.x,u.y,1.4);return}say('귀문 파괴 · '+DIRNAME[u.gdir]+' 증원이 끊겼다!');combatCue(u,'귀문 파괴','#c9a0ff');shake=12;for(let i=0;i<6;i++)fx.push({kind:'poof',x:u.x+(i-2.5)*30,y:u.y-50,life:.9,max:.9,side:1})}
 function drawObjective(u){const x=u.x,y=u.y,hp=u.hp/u.max,flag=/깃발/.test(u.label||''),im=flag?hdImg('gui-prop-talisman'):hdImg('pass-gate');if(!im)return false;let top;ctx.save();ctx.imageSmoothingEnabled=false;if(flag){const H=190;top=y+6-H*496/512+H*.15;ctx.drawImage(im,0,0,512,512,x-H/2,y+6-H*496/512,H,H);const t=performance.now()/500;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.15*Math.sin(t);ellipse(x,y-90,26,48,'#b56cff')}else{const W=250,H=W*im.height/im.width;top=y+10-H*744/im.height;ctx.drawImage(im,x-W/2,top,W,H)}ctx.restore();const by=top-6;ctx.fillStyle='#2d1d35';ctx.fillRect(x-60,by-12,120,9);ctx.fillStyle=hp>.4?'#ffd27a':'#ff8a8a';ctx.fillRect(x-59,by-11,118*hp,7);text('목표 · '+u.label+' '+Math.ceil(hp*100)+'%',x,by-20,u.flash>0?'#ffb0a0':'#fff0bb',15);return true}
