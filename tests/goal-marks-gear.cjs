@@ -4,7 +4,7 @@ const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:asse
 for(const [w,h] of[[1280,800],[390,844],[844,390]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errors.push(String(e)));await p.goto(url);await p.waitForTimeout(1200);
 const r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));titleHide();const open=async id=>{setRoute(id[0]==='x'?'xuan':'qing');newRealm();showRealm();const c=SAGA.find(c=>c.id===id);R.saga.act=c.act;launchChapter(c);await wait(150);return c};const o={};
  await open('c2');const s=goalState;o.dock=!!s.dock;let wd=1e9;for(let a=0;a<6.3;a+=.1)for(let r=0;r<700;r+=20)if(terrainAt(s.spot.x+Math.cos(a)*r,s.spot.y+Math.sin(a)*r)==='water'){wd=Math.min(wd,r);break}o.waterNear=wd;o.walk=walkable(s.spot.x,s.spot.y);o.mark2=goalMarks().map(m=>m.ic).join('');
- await open('c3');o.mark3=goalMarks().length;await wait(80);o.chip3=document.querySelector('#goalchip').textContent;
+ await open('c3');o.mark3=goalMarks().length;for(let i=0;i<40&&!/관문/.test(document.querySelector('#goalchip').textContent);i++)await wait(50);o.chip3=document.querySelector('#goalchip').textContent;
  await open('c10');o.mark10=goalMarks().map(m=>m.ic).join('');
  await open('c9');o.mark9=goalMarks().map(m=>m.ic).join('');await open('c13');o.mark13=goalMarks().map(m=>m.ic).join('');supplySites.find(d=>d.id==='west').capture=1;o.mark13b=goalMarks().map(m=>m.ic).join('');await open('c6');o.mark6=goalMarks().map(m=>m.ic).join('');
  // 그리기 호출에 표식 객체가 들어감
