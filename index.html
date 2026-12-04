@@ -2126,11 +2126,11 @@ function battleNature(){
  for(let y0=spacing;y0<WH-spacing/2;y0+=spacing)for(let x0=spacing;x0<WW-spacing/2;x0+=spacing){
   const x=x0+(rng()-.5)*spacing*.79,y=y0+(rng()-.5)*spacing*.79,choice=rng(),size=.8+rng()*.43;
   if(![[0,0],[-50,0],[50,0],[0,50],[0,-50]].every(([dx,dy])=>suitable(x+dx,y+dy))
-    ||nearRoad(x,y,margin)||nearBattleScenery(x,y,props))continue;
+    ||nearRoad(x/WS,y/WS,margin/WS)||nearBattleScenery(x,y,props))continue;
   const t=terrainAt(x,y),wet=t==='marsh'||[[145,0],[-145,0],[0,145],[0,-145]].some(([dx,dy])=>terrainAt(x+dx,y+dy)==='water');
   const villageEdge=Math.hypot(x-KEEP.x,y-KEEP.y)<600;
   const kind=wet&&choice<.76?'reed':
-   !wet&&choice<.17&&(villageEdge||nearRoad(x,y,260))?(choice<.11?'lantern':'scenery-cart'):
+   !wet&&choice<.17&&(villageEdge||nearRoad(x/WS,y/WS,260/WS))?(choice<.11?'lantern':'scenery-cart'):
    choice<.26?'rock':choice<.42?'log':choice<.56?'snag':choice<.69?'pine':choice<.85?'flowers':'reed';
   items.push({x,y,kind,size,faces:natureMesh(kind,seed,theme)});
  }
@@ -2141,7 +2141,7 @@ function nearBattleScenery(x,y,props){
  return props.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+65)
   ||STRUCTS.some(p=>Math.hypot(p.x-x,p.y-y)<230)
   ||HILLS.some(h=>Math.hypot((h.x-x)/h.rx,(h.y-y)/h.ry)<1.1)
-  ||units.some(u=>(u.fence||u.structure)&&Math.abs(u.x-x)<u.w/2+80&&Math.abs(u.y-y)<u.h/2+80);
+  ||units.some(u=>(u.fence||u.structure||u.type==='gate'||u.type==='keep')&&Math.abs(u.x-x)<(u.w||160)/2+80&&Math.abs(u.y-y)<(u.h||160)/2+80);
 }
 function drawBattleNature(item){
  const {x,y,size,faces,kind}=item,z=reliefHeight(x,y),[lx,ly]=flowLift();
