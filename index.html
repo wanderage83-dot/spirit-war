@@ -2596,12 +2596,12 @@ let VN=null;
 const VN_SCENES={palace:{label:'왕성 · 회담',image:'story/dialogue-palace.webp'},camp:{label:'야영지 · 등불 아래',image:'story/dialogue-camp.webp'},frontier:{label:'국경 · 성문 앞',image:'story/dialogue-frontier.webp'},forest:{label:'숲 · 전장',image:'story/dialogue-forest.webp'},field:{label:'들판 · 전장',image:'story/dialogue-field.webp'}};
 function vnSprite(id){if(id==='o_hero')return rulerSprite(ROUTE_CFG[ROUTE].faction);if(id?.startsWith('ruler:')||id?.startsWith('fallen:'))return rulerSprite(id.split(':')[1]);return characterSprite(id?.replace(/^fallenh:/,''))}
 // 대화 이등신 원본이 왼쪽을 보는 그림(전장 도트 그림 방향과 별개). 오른쪽 자리에서는 거울 없이, 왼쪽 자리에서는 거울로 그려 서로 마주 보게 한다
-function vnDialogueSprite(id){
- return id==='ruler:qing'||(id==='o_hero'&&ROUTE_CFG[ROUTE].faction==='qing')
-  ?'characters/dialogue/cheongmyeong.webp':vnSprite(id);
+function vnDialogueImage(id,src){
+ // Cheongmyeong's first full-body dialogue stage used the original hero.webp.
+ return id==='ruler:qing'||(id==='o_hero'&&ROUTE_CFG[ROUTE].faction==='qing')?src:fcSrc(src);
 }
 const VN_FACE_LEFT=/(baekryun|dogyeom)\.webp/;
-function vnActor(el,id){if(!id){el.hidden=true;return}const src=vnDialogueSprite(id);if(el.dataset.sprite!==src){el.src=fcSrc(src);el.dataset.sprite=src;el.classList.remove('entering');void el.offsetWidth;el.classList.add('entering')}el.classList.toggle('lf',artFacesLeft(src)||VN_FACE_LEFT.test(src));el.alt=vnName(id);el.hidden=false;el.classList.toggle('fallen',id.startsWith('fallen:')||id.startsWith('fallenh:'))}
+function vnActor(el,id){if(!id){el.hidden=true;return}const src=vnSprite(id);if(el.dataset.sprite!==src){el.src=vnDialogueImage(id,src);el.dataset.sprite=src;el.classList.remove('entering');void el.offsetWidth;el.classList.add('entering')}el.classList.toggle('lf',artFacesLeft(src)||VN_FACE_LEFT.test(src));el.alt=vnName(id);el.hidden=false;el.classList.toggle('fallen',id.startsWith('fallen:')||id.startsWith('fallenh:'))}
 // The focus is the center of the face in the original square portrait.
 const VN_PORTRAIT_FOCUS={
  'bai':[.45,.52],'biyeon':[.49,.46],'dansim':[.51,.47],'hoyeon':[.43,.46],
@@ -2637,7 +2637,7 @@ function vnIntroStart(){const p=VN?.pend;if(!p)return;VN.pend=null;clearTimeout(
 // 소개를 닫으면 다음 대사로(마지막 줄이면 선택지·닫기는 평소대로)
 function vnIntroClose(adv){vnIntroHide();if(!VN||!adv)return;if(VN.i<VN.lines.length-1){VN.i++;vnShow()}else if(!VN.o.choices)vnStop(true)}
 function vnIntroShow(id,inf,fly){const vn=$('#vn');let el=vn.querySelector('.vn-intro');if(!el){el=document.createElement('div');el.className='vn-intro';el.setAttribute('role','status');el.innerHTML='<div class="vi-band"></div><div class="vi-card"><img class="vi-sd" alt=""><div class="vi-head"><div class="vi-face vn-portrait-frame"><img alt=""></div><div class="vi-txt"><small class="vi-fac"></small><b class="vi-name"></b><em class="vi-role"></em></div></div><p class="vi-bio"></p><small class="vi-tap">눌러서 닫기</small></div>';vn.appendChild(el)}
- clearInterval(vnIntroT.type);clearTimeout(vnIntroT.hide);const fc=vnFaction(id),src=vnDialogueSprite(id),sd=el.querySelector('.vi-sd'),key=id.replace(/^fallenh:/,'');sd.src=fcSrc(src);sd.classList.toggle('lf',artFacesLeft(src)||VN_FACE_LEFT.test(src));vnPortrait(el.querySelector('.vi-face img'),talkPortrait(key));el.querySelector('.vi-fac').textContent=fc?.label||'';el.querySelector('.vi-fac').hidden=!fc;el.style.setProperty('--vi',fc?.ink||'#d6b46a');el.querySelector('.vi-name').textContent=inf.name;el.querySelector('.vi-role').textContent=inf.role||'';el.dataset.id=vnMetKey(id);const bio=el.querySelector('.vi-bio'),full=inf.bio||'';bio.textContent='';el.classList.remove('out','show','fly');sd.style.animation='';void el.offsetWidth;el.hidden=false;el.classList.add('show');
+ clearInterval(vnIntroT.type);clearTimeout(vnIntroT.hide);const fc=vnFaction(id),src=vnSprite(id),sd=el.querySelector('.vi-sd'),key=id.replace(/^fallenh:/,'');sd.src=vnDialogueImage(id,src);sd.classList.toggle('lf',artFacesLeft(src)||VN_FACE_LEFT.test(src));vnPortrait(el.querySelector('.vi-face img'),talkPortrait(key));el.querySelector('.vi-fac').textContent=fc?.label||'';el.querySelector('.vi-fac').hidden=!fc;el.style.setProperty('--vi',fc?.ink||'#d6b46a');el.querySelector('.vi-name').textContent=inf.name;el.querySelector('.vi-role').textContent=inf.role||'';el.dataset.id=vnMetKey(id);const bio=el.querySelector('.vi-bio'),full=inf.bio||'';bio.textContent='';el.classList.remove('out','show','fly');sd.style.animation='';void el.offsetWidth;el.hidden=false;el.classList.add('show');
  const done=()=>{vnIntroT.typing=0;vnIntroT.hide=setTimeout(()=>vnIntroLeave(),VN_INTRO_HOLD)};
  // 무대 위 그 인물이 소개 자리로 날아온다
  const L0=VN?.o.leftActor||'o_hero',srcEl=$(id===L0?'#vn .vn-l':'#vn .vn-r'),sr=srcEl&&!srcEl.hidden?srcEl.getBoundingClientRect():null;
