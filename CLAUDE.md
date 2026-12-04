@@ -835,3 +835,9 @@
 - 사용자 제보 두 장면: c5(서량, valley)에서 관문선(논리 y1350)이 골짜기 가운데 바위(논리 (1200,1380) 타원) 한복판을 지나 정문이 바위에 묻혔고, c15(혼령곡)에서 목표 관문(GOAL_SPOTS.gate)이 북쪽 귀문 177 옆에 겹쳤다. valley의 가운데 바위를 지웠다(4지역 공통, 두 능선·끊긴 곳은 그대로).
 - `clearSpot(x,y,r,avoid,d)`: 발자국(±r)이 전부 walkable이고 다른 구조물과 d 이상 떨어진 가장 가까운 자리(지도 가운데 쪽 우선). `structSpots()`=살아 있는 gate(목책 제외)+supplySites. `placeGates`(귀문, r90·d300)와 `goalTarget`(목표 구조물, r90·d360)이 사용. 숲 전장 동·서 귀문이 숲 벽에 44% 묻히던 것(c7·c8·c16·x5·x10), c10 가운데 유도 깃발이 군량소와 겹치던 것도 함께 해결.
 - `tests/structure-clear.cjs`: 26장의 귀문·목표·관문·적 거점·보급소·봉화대·영맥이 절벽/물에 5% 넘게 묻히거나 서로 300 안에 있으면 실패.
+
+## 모든 전장 1.5배·넓은 골짜기·빈 들판 채우기 · 2026-12-04
+- 사용자 「맵이 단조롭다, 모든 맵 1.5배, 계곡 넓게」. `let MAP_GROW=1.5`를 launchRealmBattle의 setWorldScale 배율에 곱한다(일반 1.5·big 2.1·huge 3). 옛 좌표 고정 검사는 `MAP_GROW=1`로 원래 크기에서 잰다(cohesion-flanks 협곡 이동).
+- 통로: canyon 가운데 길 반폭 205·서쪽 145, pass 지형 x1060~1340·255~565, valley 능선 끊긴 곳 서 y1430~1660·동 830~1060, forest 숲길 폭 +`FOREST_WIDEN`35. 판정·사격·길찾기는 이 지형을 그대로 쓴다.
+- `fillScenery()`(prepareBattlefield의 소품 ×WS 뒤, WS>1.05일 때): 막는 나무·바위마다 둘레 (70~190)×WS에 min(6,round(WS²)−1)개 장식(block:false, fill:1, 총 1800 상한, 길·본진·거점 520 안·물/절벽 제외, sceneryRandom 시드). battleNature 간격 380×WS^.25.
+- 부하(헤드리스): c5 로드 421→787ms·턴 계산 비슷, c16(WS 3) 로드 1.7→2.7초.
