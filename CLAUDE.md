@@ -841,3 +841,4 @@
 - 통로: canyon 가운데 길 반폭 205·서쪽 145, pass 지형 x1060~1340·255~565, valley 능선 끊긴 곳 서 y1430~1660·동 830~1060, forest 숲길 폭 +`FOREST_WIDEN`35. 판정·사격·길찾기는 이 지형을 그대로 쓴다.
 - `fillScenery()`(prepareBattlefield의 소품 ×WS 뒤, WS>1.05일 때): 막는 나무·바위마다 둘레 (70~190)×WS에 min(6,round(WS²)−1)개 장식(block:false, fill:1, 총 1800 상한, 길·본진·거점 520 안·물/절벽 제외, sceneryRandom 시드). battleNature 간격 380×WS^.25.
 - 부하(헤드리스): c5 로드 421→787ms·턴 계산 비슷, c16(WS 3) 로드 1.7→2.7초.
+- 검사: 옛 4800 좌표 고정 검사(cohesion-flanks·fortress-combat·matchups·select-focus·tap-feel·walk-facing)는 시작 때 `MAP_GROW=1`. third-drama는 ws 2×MAP_GROW, battle-forms 야전 간격 1100×MAP_GROW, engineers 재건 대기 23초. 1.5배에서 walk-facing 깜박임 .236(기준 .2, 1배는 .157). 이 작업 전 main에서도 실패하던 검사: hd-cliff·strats-ring·zoc-pathing·asset-library(따로 확인 필요).

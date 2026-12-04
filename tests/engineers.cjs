@@ -16,7 +16,7 @@ const r=await p.evaluate(()=>{const o={};const run=sec=>{for(let i=0;i<sec*30;i+
  // 공병이 멀리 가면 쏘지 않음
  for(const u of us){u.x+=900;u.rx=u.x}const n0=catShots.length;cat.cd=0;run(.2);o.noCrew=[catShots.length-n0,cat.crew];for(const u of us){u.x-=900;u.rx=u.x}
  // 부수면 다시 짓기
- hit(cat,1e6,'');run(.1);o.reset=Math.round(engState.get(us[0].squad).p);run(19);o.rebuilt=units.filter(u=>u.type==='cat'&&!u.side&&u.hp>0).length;
+ hit(cat,1e6,'');run(.1);o.reset=Math.round(engState.get(us[0].squad).p);run(23);o.rebuilt=units.filter(u=>u.type==='cat'&&!u.side&&u.hp>0).length;
  // 성문 1.6배
  {const c2=units.find(u=>u.type==='cat'&&!u.side&&u.hp>0),gt=units.find(u=>u.side&&u.type==='gate'&&u.hp>0)||null;if(gt){gt.x=c2.x;gt.y=c2.y-500;const g0=gt.hp;catShots.push({x0:c2.x,y0:c2.y,x1:gt.x,y1:gt.y,t:0,T:.1,side:0,dmg:100});run(.2);o.gate=(g0-gt.hp)/(100*DMG)}}
  draw();

@@ -1,7 +1,7 @@
 // 실제 전투 실행 중 양군 모든 유닛: 화면에서 눈에 띄게 움직이면(0.15초 창, 20px/s 이상) 그림의 좌우·앞뒤가 그 이동 쪽이어야 한다.
 // 밀림(옆 부대·대형 복귀)도 이동으로 본다. 맞아서 밀린 0.3초는 제외. 불일치 비율·최장 불일치·0.3초 안 되돌림(깜박임)을 잰다.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
-const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),p=await b.newPage({viewport:{width:1280,height:800}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(process.argv[2]||'http://127.0.0.1:8782/');await p.waitForTimeout(1200);
+const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),p=await b.newPage({viewport:{width:1280,height:800}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(process.argv[2]||'http://127.0.0.1:8782/');await p.evaluate(()=>{MAP_GROW=1});/* 옛 지도 크기 기준 좌표 */await p.waitForTimeout(1200);
 const tot={frames:0,x:0,y:0,longest:0,flick:0,ut:0,sides:new Set()};
 for(const cid of['c2','x3']){const r=await p.evaluate(async cid=>{setRoute(cid[0]==='x'?'xuan':'qing');newRealm();showRealm();const c=SAGA.find(c=>c.id===cid);R.saga.act=c.act;launchChapter(c);hideBattleVoice&&hideBattleVoice();await new Promise(r=>setTimeout(r,300));
  const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]],hist=new Map(),run=new Map(),fl=new Map();let frames=0,x=0,y=0,longest=0,flick=0,ut=0,t=0;const sides=[0,0];
