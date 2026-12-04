@@ -1060,6 +1060,18 @@ function wallPrism(x0,y0,x1,y1,bottom,top,colors,masonry=false,ends=[true,true,t
   if(masonry){
    const columns=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/28));
    const seam=(a,z,b,w)=>{const p=face(a,z),q=face(b,w);line(...p,...q,'#34403e78',1.8)};
+   if(viewScale>=.65){
+    const shades=['#f6deb126','#e4d4aa12','#232a2c24'];
+    for(let row=0;row<4;row++){
+     const lo=bottom+(top-bottom)*row/4,hi=bottom+(top-bottom)*(row+1)/4,offset=row%2?.5:0;
+     for(let j=-1;j<columns;j++){
+      const a=Math.max(0,(j+offset)/columns),b=Math.min(1,(j+offset+1)/columns);
+      if(b<=a)continue;
+      poly([face(a,lo),face(b,lo),face(b,hi),face(a,hi)],shades[(j+row*2+i+4)%3]);
+     }
+     if(row)line(...face(0,lo+1.8),...face(1,lo+1.8),'#e8dab44a',1);
+    }
+   }
    for(let row=0;row<4;row++){
     const low=bottom+(top-bottom)*row/4,high=bottom+(top-bottom)*(row+1)/4;
     if(row)seam(0,low,1,low);
@@ -1071,6 +1083,10 @@ function wallPrism(x0,y0,x1,y1,bottom,top,colors,masonry=false,ends=[true,true,t
   }
  }
  poly(corners.map(([x,y])=>wallPoint(x,y,top)),colors[2]);
+}
+function drawMerlon(x0,y0,x1,y1,stone){
+ wallPrism(x0,y0,x1,y1,86,101,stone);
+ if(viewScale>=.65)wallPrism(x0-1,y0-1,x1+1,y1+1,101,105,['#aba48a','#89856e','#c9c09f']);
 }
 function queueReliefWall(objs,u){
  const vertical=u.h>u.w,length=vertical?u.h:u.w,parts=Math.ceil(length/96);
@@ -1084,16 +1100,17 @@ function queueReliefWall(objs,u){
   const ends=vertical?[i===0,true,i===parts-1,true]:[true,i===parts-1,true,i===0];
   objs.push({y:project(x,y,0).y,render:()=>{
    wallPrism(...box,0,76,stone,true,ends);
-   wallPrism(...box,76,86,trim,false,ends);
+   wallPrism(...box,76,82,trim,false,ends);
+   wallPrism(...box,82,86,['#9e9a7e','#77775f','#bcb495'],false,ends);
    const count=Math.ceil(length/35),spacing=length/count;
    for(let j=Math.ceil(a/spacing);j<count&&j*spacing<b;j++){
     const start=j*spacing+3,end=Math.min(length,j*spacing+22);
     if(vertical){
-     wallPrism(l,y0+start,l+15,y0+end,86,104,stone);
-     wallPrism(r-15,y0+start,r,y0+end,86,104,stone);
+     drawMerlon(l,y0+start,l+15,y0+end,stone);
+     drawMerlon(r-15,y0+start,r,y0+end,stone);
     }else{
-     wallPrism(x0+start,t,x0+end,t+15,86,104,stone);
-     wallPrism(x0+start,d-15,x0+end,d,86,104,stone);
+     drawMerlon(x0+start,t,x0+end,t+15,stone);
+     drawMerlon(x0+start,d-15,x0+end,d,stone);
     }
    }
   }});
@@ -1103,9 +1120,20 @@ function queueReliefWall(objs,u){
   if(!onScreen(u.x,y))continue;
   const x=u.x,box=[x-33,y-33,x+33,y+33];
   objs.push({y:project(x,y,0).y+24,render:()=>{
-   wallPrism(...box,0,116,stone,true);
-   wallPrism(x-36,y-36,x+36,y+36,116,129,trim);
-   wallPrism(x-26,y-26,x+26,y+26,129,140,stone);
+   wallPrism(x-37,y-37,x+37,y+37,0,17,stone,true);
+   wallPrism(...box,17,111,stone,true);
+   wallPrism(x-30,y-30,x+30,y+30,111,135,trim);
+   const roof=[[-42,-42],[42,-42],[42,42],[-42,42]],tiles=['#355453','#2c4445','#547476','#3f6060'];
+   const peak=wallPoint(x,y,164);
+   const faces=roof.map((a,i)=>{
+    const b=roof[(i+1)%4];
+    return {a,b,i,depth:project(x+(a[0]+b[0])/2,y+(a[1]+b[1])/2,0).y};
+   }).sort((a,b)=>a.depth-b.depth);
+   for(const {a,b,i} of faces){
+    poly([wallPoint(x+a[0],y+a[1],132),wallPoint(x+b[0],y+b[1],132),peak],tiles[i]);
+    if(viewScale>=.65)for(let j=1;j<5;j++)line(...wallPoint(x+a[0]+(b[0]-a[0])*j/5,y+a[1]+(b[1]-a[1])*j/5,132),...peak,'#203c3e76',1.5);
+   }
+   wallPrism(x-5,y-5,x+5,y+5,163,173,['#b59a60','#82693d','#e1c889']);
   }});
  }
 }
@@ -1248,6 +1276,24 @@ function drawCliffRelief(){if(!hasRelief())return;const c=cliffGrid();if(!c.on)r
  const P=(i,j)=>{const z=Z[j*nx+i];return[i*G+lx*z,j*G+ly*z]};
  for(let j=j0;j<=j1;j++){let run=-1;for(let i=i0;i<=i1+1;i++){const k=j*nx+i,a=i<=i1?Z[k]:0,b=i<=i1?Z[k+1]:0,cc=i<=i1?Z[k+nx]:0,d=i<=i1?Z[k+nx+1]:0,full=i<=i1&&a>=CLIFF_Z&&b>=CLIFF_Z&&cc>=CLIFF_Z&&d>=CLIFF_Z;if(full){if(run<0)run=i}else{if(run>=0){top.push([run,j,i]);run=-1}if(i<=i1&&(a||b||cc||d)){const gx=((b-a)+(d-cc))/(2*G),gy=((cc-a)+(d-b))/(2*G),sh=(-(-.42)*gx-(-.55)*gy)*.9;B[Math.max(0,Math.min(6,Math.round(3+sh*3)))].push([i,j])}}}}
  ctx.save();for(let q=0;q<7;q++){if(!B[q].length)continue;ctx.beginPath();for(const [i,j] of B[q]){const a=P(i,j),b=P(i+1,j),cc=P(i+1,j+1),d=P(i,j+1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(cc[0],cc[1]);ctx.lineTo(d[0],d[1]);ctx.closePath()}ctx.fillStyle=base;ctx.fill();const t=(q-3)/3;ctx.fillStyle=t<0?'rgba(10,14,22,'+(-t*.55)+')':'rgba(255,240,200,'+(t*.32)+')';ctx.fill();ctx.strokeStyle='rgba(20,18,14,.18)';ctx.lineWidth=1.2;ctx.stroke()}
+ if(viewScale>=.65){
+  // Rock bands follow the sloped surface rather than the screen axes.
+  ctx.beginPath();
+  const blend=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  for(const bucket of B)for(const [i,j] of bucket){
+   const k=j*nx+i,z=[Z[k],Z[k+1],Z[k+nx],Z[k+nx+1]];
+   const a=P(i,j),b=P(i+1,j),c=P(i,j+1),d=P(i+1,j+1);
+   const vertical=Math.abs(z[1]+z[3]-z[0]-z[2])>Math.abs(z[2]+z[3]-z[0]-z[1]);
+   if(Math.max(...z)-Math.min(...z)<24)continue;
+   const shift=((i*17+j*29)%7-3)*.013;
+   for(const t of [.23+shift,.52+shift,.72+shift]){
+    const l=vertical?blend(a,b,t):blend(a,c,t),r=vertical?blend(c,d,t):blend(b,d,t);
+    const m=blend(l,r,.45);
+    ctx.moveTo(...l);ctx.lineTo(m[0]+1.5,m[1]-2);ctx.lineTo(...r);
+   }
+  }
+  ctx.strokeStyle='#24282c50';ctx.lineWidth=2;ctx.stroke();
+ }
  if(top.length){ctx.beginPath();for(const [i0r,j,i1r] of top){const x0=i0r*G+lx*CLIFF_Z,y0=j*G+ly*CLIFF_Z;ctx.rect(x0,y0,(i1r-i0r)*G,G)}ctx.clip();ctx.imageSmoothingEnabled=!pixelBattlefield();ctx.drawImage(bg,lx*CLIFF_Z,ly*CLIFF_Z,WW,WH);ctx.fillStyle='rgba(255,245,220,.06)';ctx.fillRect(lx*CLIFF_Z,ly*CLIFF_Z,WW,WH)}ctx.restore()}
 function project(x,y,z=reliefHeight(x,y)){
  if(!battleAngle)return{x:(x-y)*ISO+WH*ISO,y:(x+y)*.5-z};
@@ -1735,7 +1781,59 @@ function flowTick(dt){if(!flowEnsure())return;for(const d of dams)if(d.at&&!d.br
  FLOW.fx-=dt;if(FLOW.fx>0)return;FLOW.fx=.2;for(const u of units){if(u.hp<=0||u.structure||['gate','keep','cart','cat'].includes(u.type))continue;const k=flowCell(u.x,u.y);if(k<0)continue;const D=FLOW.D[k];if(D<1.2)continue;u.wadeT=time+.35;u.wadeK=1-Math.min(.55,D*.05);const vx=FLOW.V[k*2],vy=FLOW.V[k*2+1],sp=Math.hypot(vx,vy);if(sp<70||D<1.8)continue;const lead=['hero','boss'].includes(u.type)||u.commander,mv=Math.min(48,sp*.2),nx=u.x+vx/sp*mv,ny=u.y+vy/sp*mv;if(walkable(nx,ny)){u.x=nx;u.y=ny;u.path=null}hit(u,u.max*(lead?.009:.026)*Math.min(2.2,sp/180)/Math.max(.2,DMG),'water');if(!(u.sweptAt>time-3)){u.sweptAt=time;u.stun=Math.max(u.stun||0,.6);if(rand()<.35)combatCue(u,'휩쓸림!','#8fd8ff')}}}
 // 그리기: 화면 좌표에서 칸마다 (지형+물) 높이로 사각형을 깐다
 function flowScreen(){const sx=canvas.width/VW,t=ctx.getTransform(),o=project(0,0,0);ctx.setTransform(sx,0,0,sx,t.e-o.x*sx,t.f-o.y*sx)}
-function drawDams(){if(!flowEnsure()||!dams.length)return;ctx.save();flowScreen();for(const d of dams){const z=reliefHeight(d.x,d.y),ring=(r,zz)=>{ctx.beginPath();for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,q=project(d.x+Math.cos(a)*r,d.y+Math.sin(a)*r*.92,zz);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}ctx.closePath()};ring(d.r+22,z+6);ctx.fillStyle='#6b5434';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#3d2e1a';ctx.stroke();ring(d.r,z+7);if(d.broken){ctx.fillStyle='#4a3d2a';ctx.fill();const a=project(d.x,d.y+d.r,z+7),b=project(d.x+40,d.y+d.r+60,z);ctx.strokeStyle='#2a2418';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}else{const p=.5+.5*Math.sin(time*2+d.i);ctx.fillStyle='rgba(58,140,205,'+(.82+.1*p)+')';ctx.fill();ctx.strokeStyle='rgba(220,245,255,.5)';ctx.lineWidth=2;ring(d.r*(.5+.15*p),z+7.5);ctx.stroke();if(d.at){const q=project(d.x,d.y,z+8);ctx.fillStyle='rgba(255,90,70,'+(.5+.5*Math.sin(time*14))+')';ctx.beginPath();ctx.arc(q.x,q.y,18,0,7);ctx.fill()}}}ctx.restore()}
+function drawDamRim(d,z){
+ const n=24,segments=[];
+ for(let i=0;i<n;i++){
+  // Open a section on the same side as the existing breach channel.
+  if(d.broken&&(i===4||i===5||i===6))continue;
+  const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;
+  const p=(angle,r,h)=>{const q=project(d.x+Math.cos(angle)*r,d.y+Math.sin(angle)*r*.92,z+h);return [q.x,q.y]};
+  const a0=p(a,d.r+20,5),b0=p(b,d.r+20,5),a1=p(a,d.r+18,21),b1=p(b,d.r+18,21);
+  const c=p(a,d.r,18),e=p(b,d.r,18),innerA=p(a,d.r-2,7),innerB=p(b,d.r-2,7);
+  segments.push({depth:(a0[1]+b0[1])/2,outer:[a0,b0,b1,a1],inner:[innerA,innerB,e,c],top:[a1,b1,e,c],i});
+ }
+ segments.sort((a,b)=>a.depth-b.depth);
+ const center=project(d.x,d.y,z+5).y;
+ for(const {outer,inner,top,i,depth} of segments){
+  if(depth>center)poly(outer,i%3?'#776651':'#83705b');
+  else poly(inner,'#504a42');
+  poly(top,i%3?'#b2a384':'#c0b194');
+  line(...top[0],...top[3],'#65563f',1.4);
+ }
+}
+function drawDams(){
+ if(!flowEnsure()||!dams.length)return;
+ ctx.save();flowScreen();
+ for(const d of dams){
+  const z=reliefHeight(d.x,d.y),ring=(r,zz)=>{
+   ctx.beginPath();
+   for(let i=0;i<=24;i++){
+    const a=i/24*Math.PI*2,q=project(d.x+Math.cos(a)*r,d.y+Math.sin(a)*r*.92,zz);
+    i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);
+   }
+   ctx.closePath();
+  };
+  ring(d.r+20,z+5);ctx.fillStyle='#6b5434';ctx.fill();
+  ring(d.r,z+7);
+  if(d.broken){
+   ctx.fillStyle='#4a3d2a';ctx.fill();
+   const a=project(d.x,d.y+d.r,z+7),b=project(d.x+40,d.y+d.r+60,z);
+   line(a.x,a.y,b.x,b.y,'#2a2418',14);
+  }else{
+   const p=.5+.5*Math.sin(time*2+d.i);
+   ctx.fillStyle='rgba(58,140,205,'+(.82+.1*p)+')';ctx.fill();
+   ctx.strokeStyle='rgba(220,245,255,.5)';ctx.lineWidth=2;
+   ring(d.r*(.5+.15*p),z+7.5);ctx.stroke();
+   if(d.at){
+    const q=project(d.x,d.y,z+8);
+    ctx.fillStyle='rgba(255,90,70,'+(.5+.5*Math.sin(time*14))+')';
+    ctx.beginPath();ctx.arc(q.x,q.y,18,0,7);ctx.fill();
+   }
+  }
+  drawDamRim(d,z);
+ }
+ ctx.restore();
+}
 // 지면 변환(월드 좌표) 그대로 그리되, 높이 z는 화면 위로 z만큼 올리는 월드 벡터로 바꿔 더한다
 function flowLift(){const c=battleCos,d=battleSin,a=ISO*(c-d),b=-ISO*(c+d),cc=.5*(c+d),dd=.5*(c-d),det=a*dd-b*cc;return[b/det,-a/det]}
 function flowBlobs(ks,rad){const{nx,C,H,D}=FLOW,[lx,ly]=flowLift();ctx.beginPath();for(const k of ks){const i=k%nx,j=(k-i)/nx,z=H[k]+Math.min(D[k]||0,20)*.6,x=i*C+C/2+lx*z,y=j*C+C/2+ly*z,r=rad(k);ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2)}}
@@ -2548,7 +2646,12 @@ function drawFence(u){const {x,y}=u,x0=x-u.w/2,x1=x+u.w/2,y0=y-u.h/2,y1=y+u.h/2,
    const wood=['#896443','#6a4a32','#b08b5f'],count=Math.max(1,Math.round(u.w/23)),step=u.w/count;
    wallPrism(x0,y-8,x1,y+8,13,23,wood);
    wallPrism(x0,y-8,x1,y+8,36,46,wood);
-   for(let i=0;i<count;i++)wallPrism(x0+i*step+2,y-9,x0+(i+1)*step-2,y+9,0,56-(i%2)*5,wood);
+   for(let i=0;i<count;i++){
+    const l=x0+i*step+2,r=x0+(i+1)*step-2,z=47+(i%3)*4;
+    wallPrism(l,y-9,r,y+9,0,z,wood);
+    const peak=wallPoint((l+r)/2,y,z+13),corners=[[l,y-9],[r,y-9],[r,y+9],[l,y+9]];
+    for(let j=0;j<4;j++)poly([wallPoint(...corners[j],z),wallPoint(...corners[(j+1)%4],z),peak],j%2?wood[1]:wood[2]);
+   }
   }
  }else if(hdImg(door?'pass-gate':'palisade'))drawHdStrip(u,door?HD_GATE:HD_PALISADE);else{poly([[x0,y1],[x1,y1],[x1-z,y1-z],[x0-z,y1-z]],door?'#5a3a22':'#7a5634');poly([[x1,y0],[x1,y1],[x1-z,y1-z],[x1-z,y0-z]],'#4a321e');ctx.fillStyle=door?'#7e5a36':'#a07a4c';ctx.fillRect(x0-z,y0-z,u.w,u.h);
  for(let i=0;i<u.w;i+=22){const px=x0-z+i;ctx.fillStyle=(i/22)%2?'#c49a62':'#b2884f';ctx.fillRect(px+2,y0-z-8,14,u.h+8);poly([[px+2,y0-z-8],[px+16,y0-z-8],[px+9,y0-z-20]],'#d8b47c')}
