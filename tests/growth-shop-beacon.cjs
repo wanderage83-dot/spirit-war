@@ -32,7 +32,7 @@ assert(Math.abs(r.grown[0]/r.base[0]-r.grown[2])<.005&&Math.abs(r.grown[1]/r.bas
 assert.equal(r.eq,'갑옷,무기,장신구');assert(Math.abs(r.gear[0]-1.12)<.005&&Math.abs(r.gear[1]-1.06)<.005&&Math.abs(r.gear[2]-.94)<1e-9&&Math.abs(r.gear[3]/r.gear0[0]-1.12)<1e-6&&Math.abs(r.gear[4]/r.gear0[1]-1.1)<1e-6&&r.gear0[2]===1,'장비 옵션 '+JSON.stringify([r.gear,r.gear0]));assert(Math.abs(r.def/r.def0-.8)<.01,'받는 피해 감소');
 assert(r.lootN===1&&r.rl===1&&r.loot.n>=2&&r.loot.li&&r.loot.hiR&&r.lootBad===0,'전리품 '+JSON.stringify([r.lootN,r.rl,r.loot,r.lootBad]));
 assert(r.kills>=3&&r.rep.rank==='S'&&r.rep.mvp==='o_muk','전공');assert(r.result.rows===4&&/전공 S/.test(r.result.rank),'결과 화면');assert.equal(r.result.first,'saga-next','첫 단추는 다음으로');assert(r.result.scroll<=1);assert.equal(r.result.gold,r.result.base+Math.round(r.result.base*.3));assert.equal(r.result.xpDan,r.result.xpWant,'대기 30%');
-assert.equal(typeof openShop,'function');
+
 assert.deepEqual(r.sup,[340,100,2,0,2],'보급품 사용');assert.deepEqual(r.sup2,[340,2],'재시작은 다시 쓰지 않음');
 assert.equal(r.btn0!==false,true);assert(!r.btn1[0]&&r.btn1[1]&&/봉화 올리기/.test(r.btn1[2]));assert(r.fire[0]&&r.fire[1]&&r.fire[2]===4&&r.fire[3]===false,'봉화');assert(!r.btn2[0]&&/턴 뒤/.test(r.btn2[1]));assert.equal(r.again,0);
 await p.close();

@@ -10,7 +10,7 @@ const r=await p.evaluate(async()=>{const open=async id=>{setRoute(id[0]==='x'?'x
  waveN=0;const e0=waveEvent({k:WAVES[1],dir:'n',at:100}),small=e0.spawn.reduce((n,[,c])=>n+c,0);waveN=8;const e8=waveEvent({k:WAVES[1],dir:'n',at:100}),big=e8.spawn.reduce((n,[,c])=>n+c,0);waveN=0;out.grow=[small,big];
  // 2) 보급소를 쥐면 보급 습격대가 그 보급소로 온다 + 수입
  const west=supplySites.find(d=>d.id==='west');out.income0=sideIncome();west.capture=1;out.income1=sideIncome();let w;for(let i=0;i<200&&!w;i++){const x=planWave(100);if(x?.k.supply)w=x}const ev=waveEvent(w);out.raidToWest=Math.hypot(ev.raidPost.x-west.x,ev.raidPost.y-west.y)<1;west.capture=0;
- // 3) 증원 띠: 봉화대가 없으면 종류를 숨기고, 있으면 보여 준다
+ // 3) 증원 띠: 봉화대와 상관없이 종류를 보여 준다(증원 예보)
  nextWave={k:WAVES[0],dir:'e',at:time+30};events=events.filter(e=>!e.raid);const os=scribe;scribe=()=>null;beacon=0;out.chipHidden=raidText();beacon=1;out.chipShown=raidText();beacon=0;scribe=os;
  // 4) 공성대는 성벽에 3배
  const wall=units.find(u=>u.structure==='wall'),sp=units.find(u=>u.side&&u.type==='spear'&&u.hp>0);const m=matchupInfo(sp,wall);const d1=attackDamage(sp,wall,m);sp.siege=true;const d3=attackDamage(sp,wall,m);sp.siege=false;out.siege=+(d3/d1).toFixed(2);
@@ -26,7 +26,7 @@ const r=await p.evaluate(async()=>{const open=async id=>{setRoute(id[0]==='x'?'x
  await open('x1');const seen=[];const oL=window.launch;window.launch=function(e){if(e.wave)seen.push(e.wave);return oL(e)};for(let k=0;k<26&&state==='planning';k++)run();window.launch=oL;out.launched=seen;return out});
 console.log(JSON.stringify(r));
 assert.ok(r.kinds.length>=4,'증원 종류 다양');assert.ok(r.grow[1]>r.grow[0],'증원이 갈수록 커짐');assert.equal(r.income0,0);assert.equal(r.income1,4,'서쪽 보급소 군량 +4/초');assert.ok(r.raidToWest,'보급 습격대는 우리가 쥔 보급소로');
-assert.ok(/턴/.test(r.chipHidden)&&/봉화대/.test(r.chipHidden)&&!/기병/.test(r.chipHidden),'봉화대 없으면 종류 숨김');assert.ok(/기병/.test(r.chipShown),'봉화대 있으면 종류 표시');assert.equal(r.siege,3,'공성대 구조물 3배');
+assert.ok(/턴/.test(r.chipHidden)&&/기병/.test(r.chipHidden),'봉화대 없이도 종류 표시(증원 예보)');assert.ok(/기병/.test(r.chipShown),'봉화대 있으면 종류 표시');assert.equal(r.siege,3,'공성대 구조물 3배');
 assert.equal(r.towerBuild,12);assert.ok(r.towerDone&&r.towerDmg>0,'망루 완공 후 사격');assert.ok(r.towerFx.pillars>0&&/망루 완공/.test(r.towerFx.banner),'망루 완공 빛기둥·알림 띠');assert.ok(r.towerCam<80,'턴 끝 완공도 카메라가 망루를 비춤');assert.ok(r.repair.wall&&r.repair.blocks&&r.repair.need===160,'무너진 성벽 재건');
 assert.ok(r.cine.z>=r.cine.z0*1.5&&r.cineCenter<60&&r.cineBack===r.cine.z0,'큰 사건 빠른 확대·복귀');assert.ok(r.passJoin.after>r.passJoin.before&&r.passJoin.behind&&r.passJoin.hold,'관문 뒤 수비대 합류');assert.ok(new Set(r.launched).size>=2,'실제 증원 종류 2가지 이상');assert.deepEqual(errors,[]);
 console.log('PASS varied escalating waves, supply raids and income, siege x3, watchtowers, wall rebuild, fast event close-up, gate-line reinforcement');await b.close()})();
