@@ -842,3 +842,9 @@
 - `fillScenery()`(prepareBattlefield의 소품 ×WS 뒤, WS>1.05일 때): 막는 나무·바위마다 둘레 (70~190)×WS에 min(6,round(WS²)−1)개 장식(block:false, fill:1, 총 1800 상한, 길·본진·거점 520 안·물/절벽 제외, sceneryRandom 시드). battleNature 간격 380×WS^.25.
 - 부하(헤드리스): c5 로드 421→787ms·턴 계산 비슷, c16(WS 3) 로드 1.7→2.7초.
 - 검사: 옛 4800 좌표 고정 검사(cohesion-flanks·fortress-combat·matchups·select-focus·tap-feel·walk-facing)는 시작 때 `MAP_GROW=1`. third-drama는 ws 2×MAP_GROW, battle-forms 야전 간격 1100×MAP_GROW, engineers 재건 대기 23초. 1.5배에서 walk-facing 깜박임 .236(기준 .2, 1배는 .157). 이 작업 전 main에서도 실패하던 검사: hd-cliff·strats-ring·zoc-pathing·asset-library(따로 확인 필요).
+
+## 대화 인물 비율과 초상 중심 · 2026-12-04
+
+- 대화 무대 전신은 연백 원본 496×488의 화면 비율을 공통 적용한다. 청명의 대화 전용 그림은 같은 SD 비율의 새 원화다.
+- 대화와 첫 등장 카드의 초상은 `VN_PORTRAIT_FOCUS`의 인물별 초점으로 프레임 가운데를 맞춘다. 전신 등장·복귀 연출은 폭과 높이의 배율을 따로 반영한다.
+- 청명 대화 전신은 전신 대화 무대를 처음 넣은 `d11e9a3`의 `hero.webp` 원본으로 복원한다. 처음 대화에서 쓰인 얼굴 초상 `portraits/qing.webp`도 같은 원본이다.
