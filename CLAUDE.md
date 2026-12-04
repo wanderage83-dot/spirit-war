@@ -824,3 +824,4 @@
 ## 청명 대화 전신·도성/궁 안/사막 전장(Codex) · 2026-12-04
 - 7dc551b: `characters/dialogue/cheongmyeong.webp` 청명 전용 대화 전신 그림(vnSprite). b6aae90: `BATTLE_SETTINGS`{cheong:'city',gwiwang:'interior',moraegwan:'desert'}·`battleSetting()`. pixelRegionBackground가 그 지역 바닥·길·고지를 `terrain/ground-{city,hall,sand,sandstone}.webp` 패턴으로 바꾸고, 풍경 장식에 townhouse·hall-column·desert-ruin 추가. 판정·충돌·경로 불변.
 - forest-field 검사는 ground 그림이 6장이 되어 `size===2` 대신 forest·field 로드를 기다린다.
+- d17a296(Codex): 귀왕군 장수 5명 `GUI_STORY_COMMANDERS`(o_iry 이령·o_chg 철곤·o_wic 위창·o_sor 소란·o_dam 담욱, portraits/gui-commanders/), characterInfo가 이 목록도 찾는다. 대화에만 등장(전투 유닛 아님). 사신기.md 동기화.
