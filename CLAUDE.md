@@ -820,3 +820,7 @@
 ## 3D 풍경 장식(Codex)·넓은 판 위치 정정 · 2026-12-04
 - Codex 커밋 4개(032436b 회전 관문 지붕·기둥, f6bf498 성벽 돌쌓기·여장·모서리탑 기와지붕·절벽 층리·저수지 석축 `drawDamRim`, 4bf71e7·f3b101c `battleNature`/`natureMesh`/`drawBattleNature`: 바위·고사목·통나무·갈대·들꽃·소나무·돌 등롱·짐수레 입체 장식, `natureCache`). 장식은 그림만이고 충돌·길찾기·엄폐 판정에 들어가지 않는다(hasRelief일 때만 objs에 넣음).
 - 정정: `nearRoad`는 원래 지도(4800) 좌표를 받으므로 battleNature가 넓은 판(WS 1.4·2)에서 `nearRoad(x/WS,y/WS,m/WS)`로 길 판정. 귀문·목표 구조물(type gate)과 본진(keep)도 장식 제외 범위에 넣음(w·h 없으면 160). 이전에는 넓은 판에서 장식이 길 위·귀문 옆에 놓였다.
+
+## 청명 대화 전신·도성/궁 안/사막 전장(Codex) · 2026-12-04
+- 7dc551b: `characters/dialogue/cheongmyeong.webp` 청명 전용 대화 전신 그림(vnSprite). b6aae90: `BATTLE_SETTINGS`{cheong:'city',gwiwang:'interior',moraegwan:'desert'}·`battleSetting()`. pixelRegionBackground가 그 지역 바닥·길·고지를 `terrain/ground-{city,hall,sand,sandstone}.webp` 패턴으로 바꾸고, 풍경 장식에 townhouse·hall-column·desert-ruin 추가. 판정·충돌·경로 불변.
+- forest-field 검사는 ground 그림이 6장이 되어 `size===2` 대신 forest·field 로드를 기다린다.
