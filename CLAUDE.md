@@ -830,3 +830,8 @@
 - 사용자 「귀왕군 장수 5명 전투, 대사, 드라마틱한 스토리」. `thirdTick` 뒤 블록: `GCMD_ON`·`GCMD_ALIAS`(침묵 판 직책)·`GCMD_TYPE`(이령 bow·철곤 spear·위창 horse·소란 spear·담욱 shield)·`ASH(t,L)`·`GCMD`{c1·x1·c4·x4·c8(mute)·c9·x6·c11·c14·x10·c16: id, see, half, down{t,s,k 'fall'|'free',L}}. 대사 4번째 칸 {need:id}/{not:id}는 그 화자가 btalkOk일 때만/아닐 때만(`gcmdLines`).
 - `gcmdInit(c)`(formInit, thirdInit 뒤, 튜토리얼 제외): side 1·3명 이상 squad 중 원하는 병종 비율이 가장 높은 부대(적장·호위·잠듦·구조물·흑화·매복 제외)의 지휘관을 그 id로, `u.gcmd`·체력 ×3·피해 ×1.35. `gcmdTick`(update, thirdTick 뒤, .4초, btalk 중 대기): 보이고 아군 950 안이면 dramaShot pri2+see, 체력 50% 아래 half. `shotDown` 첫머리 `gcmdDown`: pri3 장면+down, free면 900ms 뒤 routSquad. 이름표 `gcmdName`(침묵 판 직책). btalkOk가 GUI_STORY_COMMANDERS 허용, loadCompanionArt가 그들도 불러 전장 그림은 characters/dialogue/gui 원본(pixelSrc 경로 없음).
 - 풀려남: 이령 c9·소란 c11·담욱 c16은 전투(free), 위창 c14·철곤 x10은 post 대사(묵철 북 세 번 / 열린 북문). c9·c11·c14·c16·x10 post에 줄 추가. 침묵 판·c9 전 대사에 장수 이름 없음(반전 규칙과 같이). 저장·승리 조건 불변. `tests/gui-commanders.cjs`.
+
+## 구조물 묻힘·겹침 전수조사 · 2026-12-04
+- 사용자 제보 두 장면: c5(서량, valley)에서 관문선(논리 y1350)이 골짜기 가운데 바위(논리 (1200,1380) 타원) 한복판을 지나 정문이 바위에 묻혔고, c15(혼령곡)에서 목표 관문(GOAL_SPOTS.gate)이 북쪽 귀문 177 옆에 겹쳤다. valley의 가운데 바위를 지웠다(4지역 공통, 두 능선·끊긴 곳은 그대로).
+- `clearSpot(x,y,r,avoid,d)`: 발자국(±r)이 전부 walkable이고 다른 구조물과 d 이상 떨어진 가장 가까운 자리(지도 가운데 쪽 우선). `structSpots()`=살아 있는 gate(목책 제외)+supplySites. `placeGates`(귀문, r90·d300)와 `goalTarget`(목표 구조물, r90·d360)이 사용. 숲 전장 동·서 귀문이 숲 벽에 44% 묻히던 것(c7·c8·c16·x5·x10), c10 가운데 유도 깃발이 군량소와 겹치던 것도 함께 해결.
+- `tests/structure-clear.cjs`: 26장의 귀문·목표·관문·적 거점·보급소·봉화대·영맥이 절벽/물에 5% 넘게 묻히거나 서로 300 안에 있으면 실패.
