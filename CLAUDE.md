@@ -884,3 +884,8 @@
 - 카드: `boonOpen(c,rp,dep)`(#saga-next가 부름, 끝나면 closeModal+sagaAfterChapter). `boonCards`가 up(MVP 60%·상한 남은 종류)·strat(출진 장수가 못 쓰는 STRATS)·gear(lootRoll(2))·sup(SUPPLY_MAX 미만)·xp(가장 낮은 레벨, c.xp×1.2) 후보 중 가중치(3·2.2·3·1.4·1.6)로 서로 다른 3종. `boonPick(i)`: up→`h.bn[k]`(`BOON_UP` atk .06/.3·hp .08/.4·cd .06/.3), strat→`h.ls`, gear→bagAdd, sup→+2, xp→gainXp. 저장 R.saga.heroes[id].bn/ls(새 필드, 옛 저장은 없음=0). `heroBn(id,k)`가 applySagaUnitLevel 체력·공격, skillCd(하한 .4), heroPower에 더해진다. `heroStrats`는 기본+ls 합집합. 최종장은 카드 없음.
 - `BOON_ON=!navigator.webdriver`: 자동 검사 브라우저에서는 카드를 건너뛴다(기존 #saga-next 흐름 검사 유지). tests/rewards.cjs가 직접 켠다.
 - 레벨업: xpRows가 오른 줄에 `--i` 순번·「공+n% 체+n%」(`.lvst`), CSS lvJump·lvShine(빛 지나감)·lvPop2. 동작 줄이기면 없음. `tests/rewards.cjs`(4화면 카드 무스크롤).
+
+## 되받아치기 대사 정리·2장→4장 연결 · 2026-12-04
+- 사용자 「~하는구나」→「그럼 ~하세요」식 되받아치기 리듬이 어색하다: SAGA·DUOS의 해당 대사 24줄(그럼 ~하세요/그럼 됐어요/말장난)을 진짜 반응(서술·자기 얘기·질문·짧은 수긍)으로 고쳤다. 2장 밤배의 비연 줄은 서술로 바꿨다. 규칙은 notes/2026-12-04_대사말투개정지침.md 끝 「되받아치기 리듬 금지」.
+- 「배를 타고 떠난 뒤 갑자기 현무 성을 지킨다」: 연대기 충돌 [c3|x2]에서 서진 편을 고르면 c3(흑수 상륙·포위·북문으로 가기로 함)를 건너뛰어 연결이 끊겼다. c4 pre 첫머리에 서술 3줄(흑수 상륙과 포위 돌파, 추격대를 내보내 빈 북문, 그래서 북문으로)을 넣었다.
+- 장면 장소 이름 덮어쓰기: vnPlay `o.sceneLabel`, 장 데이터 `scene.postLabel`(c2 post 「밤배 · 등불 아래」, 그림은 camp 그대로).
