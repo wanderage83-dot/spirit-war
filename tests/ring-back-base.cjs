@@ -16,9 +16,9 @@ out.push(vp.width+' '+JSON.stringify(await p.evaluate(async()=>{closeModal();set
 // AP가 남으면 다음 부대로 넘어가지 않고 남은 AP 안의 행동만 고리에 다시 띄운다
  await p.goto(URL);await p.waitForTimeout(1000);const k=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));const o={};closeModal();setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id==='c2');R.saga.act=c.act;launchChapter(c);hideBattleVoice();await wait(2900);
 choose(1);await wait(50);o.full=ringKeys(1).join(',');o.max=AP_MAX[groups[1].type];
-selected=1;closeRing();order('hold');await wait(1300);o.afterHold={sel:selected,ring:ring.g,left:AP_MAX[groups[1].type]-apUsed(1),items:ringKeys(1).map(k=>k+(k==='skip'&&apPlan(1).length?'*':'')).join(',')};
+selected=1;closeRing();apAdd('face',{angle:DIRS[0]});await wait(1300);o.afterHold={sel:selected,ring:ring.g,left:AP_MAX[groups[1].type]-apUsed(1),items:ringKeys(1).map(k=>k+(k==='skip'&&apPlan(1).length?'*':'')).join(',')};
 // spend more until 1 AP left
-for(let i=0;i<3;i++){closeRing();selected=1;order('hold');await wait(1300)}o.left1={left:AP_MAX[groups[1].type]-apUsed(1),items:ringKeys(1).join(','),sel:selected};
-closeRing();selected=1;order('hold');await wait(1300);o.zero={sel:selected,ringG:ring.g};
-return o});console.log(JSON.stringify(k));assert(k.afterHold.sel===1&&k.afterHold.ring===1&&k.afterHold.left===4&&/skip\*/.test(k.afterHold.items),'남은 AP면 같은 부대 고리·다음 부대');assert(k.left1.left===1&&!/skill|strat|charge|spell/.test(k.left1.items)&&/move/.test(k.left1.items),'1 AP면 1 AP 행동만');assert.equal(k.zero.sel,2,'AP를 다 쓰면 다음 부대');
+for(let i=0;i<3;i++){closeRing();selected=1;apAdd('face',{angle:DIRS[0]});await wait(1300)}o.left1={left:AP_MAX[groups[1].type]-apUsed(1),items:ringKeys(1).join(','),sel:selected};
+closeRing();selected=1;order('hold');await wait(1300);o.holdPlan=apPlan(1).map(a=>a.kind).join();o.zero={sel:selected,ringG:ring.g};
+return o});console.log(JSON.stringify(k));assert(k.afterHold.sel===1&&k.afterHold.ring===1&&k.afterHold.left===4&&/skip\*/.test(k.afterHold.items),'남은 AP면 같은 부대 고리·다음 부대');assert(k.left1.left===1&&!/skill|strat|charge|spell/.test(k.left1.items)&&/move/.test(k.left1.items),'1 AP면 1 AP 행동만');assert.equal(k.zero.sel,2,'대기는 남은 AP 전부 · 다음 부대');assert(/face.*hold$/.test(k.holdPlan),'앞 명령 유지 '+k.holdPlan);
 assert.deepEqual(errs,[]);console.log('PASS pick cancel/undo back to ring, end-of-turn base menu then run confirm, 3 viewports');await b.close()})();
