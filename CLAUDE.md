@@ -895,3 +895,4 @@
 
 ## 장비 칸 폐지 · 2026-12-04
 - 사용자 「장비칸은 아예 빼자」. `GEAR_ON=false`(bagAdd 앞): sagaGear가 중립값(xp·cd 1, 그 밖 0)이라 장착 장비 효과 없음, openChapter는 편성 탭만(mtabs 없음), openGrowth의 .gr-gear·「장비 포함」 문구 없음, sagaLoot 빈 목록, meritDown 적장 전리품 표시 없음, 전장 상자는 보급품만, 보상 카드에 장비 없음. 저장의 h.eq·가방 장비는 지우지 않는다(되돌리려면 GEAR_ON=true). ITEMS·gearPick·equipItem 코드는 남아 있다.
+- 2026-12-04 후속 「새 계략 카드는 없애자」: `BOON_STRAT=false`면 boonCards가 strat 후보를 만들지 않는다. 이미 익힌 계략(h.ls)은 그대로 쓸 수 있다.

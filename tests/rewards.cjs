@@ -25,7 +25,7 @@ h.bn={};launchChapter(c);await wait(60);const a=units.find(u=>!u.side&&u.g===1&&
 // 레벨업 줄 표시
 const gains=[{id:'o_muk',n:999,up:1,lv0:1,p0:0,on:true}];const hh=sagaHero('o_muk');hh.lv=3;o.lvRow=/공\+\d+% 체\+\d+%/.test(xpRows(gains));
 // 장비 칸 폐지: 장비 탭·장수 창 장비 칸·장비 효과·장비 전리품·장비 카드 없음
-{const S=R.saga;S.bag={glaive:1};equipItem('o_muk','무기','glaive');o.gearEff=sagaGear('o_muk','atk');openChapter(c.id);await wait(60);o.tabs=document.querySelectorAll('#rmodal .chapter-prep .mtabs button,#rmodal .chapter-prep [role=tab]').length;openGrowth('o_muk');await wait(60);o.slots=document.querySelectorAll('.gr-gear').length;o.loot=sagaLoot({rank:'S',loot:2}).length;let g=0;for(let i=0;i<40;i++)g+=boonCards({xp:40},{mvp:'o_muk'},['o_hero','o_muk']).filter(x=>x.t==='gear').length;o.gearCards=g;closeModal()}
+{const S=R.saga;S.bag={glaive:1};equipItem('o_muk','무기','glaive');o.gearEff=sagaGear('o_muk','atk');openChapter(c.id);await wait(60);o.tabs=document.querySelectorAll('#rmodal .chapter-prep .mtabs button,#rmodal .chapter-prep [role=tab]').length;openGrowth('o_muk');await wait(60);o.slots=document.querySelectorAll('.gr-gear').length;o.loot=sagaLoot({rank:'S',loot:2}).length;let g=0;for(let i=0;i<40;i++)g+=boonCards({xp:40},{mvp:'o_muk'},['o_hero','o_muk']).filter(x=>x.t==='gear').length;o.gearCards=g;let st=0;for(let i=0;i<40;i++)st+=boonCards({xp:40},{mvp:'o_muk'},['o_hero','o_muk']).filter(x=>x.t==='strat').length;o.stratCards=st;closeModal()}
 // 이야기 밖 전투(튜토리얼 등)는 상자·카드 없음
 return o});
 console.log(vp.width,JSON.stringify(r));
@@ -33,6 +33,6 @@ assert(r.food>=60,'군량 '+r.food);assert.equal(r.box,3,'상자 3개 상한');a
 assert.equal(r.repBox,3);assert(r.boxLi&&r.bagGain>=3,'결과 상자 '+r.bagGain);
 assert.equal(r.cards,3);assert(r.scroll<=1&&r.inView,vp.width+' 카드 무스크롤');assert(r.closed&&r.changed,'카드 적용·닫힘');
 assert(Math.abs(r.bn-.06)<1e-9&&Math.abs(r.bnCap-.3)<1e-9);assert(/fire/.test(r.strat));assert.equal(r.sup,3);assert(r.gen===3&&r.genTypes===3);
-assert(Math.abs(r.bnApply[0]-r.bnApply[2])<.005&&Math.abs(r.bnApply[1]-r.bnApply[3])<.005,'강화 반영 '+r.bnApply);assert(r.lvRow);assert(r.gearEff===0&&r.tabs===0&&r.slots===0&&r.loot===0&&r.gearCards===0,'장비 폐지 '+JSON.stringify([r.gearEff,r.tabs,r.slots,r.loot,r.gearCards]));
+assert(Math.abs(r.bnApply[0]-r.bnApply[2])<.005&&Math.abs(r.bnApply[1]-r.bnApply[3])<.005,'강화 반영 '+r.bnApply);assert(r.lvRow);assert(r.gearEff===0&&r.tabs===0&&r.slots===0&&r.loot===0&&r.gearCards===0&&r.stratCards===0,'장비 폐지 '+JSON.stringify([r.gearEff,r.tabs,r.slots,r.loot,r.gearCards]));
 await p.close()}
 assert.deepEqual(errs,[]);console.log('PASS small rewards: squad-break food+chests (cap 3, once per squad), chests granted on victory, 3 boon cards (fit 4 viewports, apply up/strat/gear/sup/xp, caps), hero boost in battle stats, level-up gain line');await b.close()})();
