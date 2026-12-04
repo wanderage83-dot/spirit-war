@@ -837,7 +837,7 @@
 - `tests/structure-clear.cjs`: 26장의 귀문·목표·관문·적 거점·보급소·봉화대·영맥이 절벽/물에 5% 넘게 묻히거나 서로 300 안에 있으면 실패.
 
 ## 모든 전장 1.5배·넓은 골짜기·빈 들판 채우기 · 2026-12-04
-- 사용자 「맵이 단조롭다, 모든 맵 1.5배, 계곡 넓게」. `let MAP_GROW=1.5`를 launchRealmBattle의 setWorldScale 배율에 곱한다(일반 1.5·big 2.1·huge 3). 옛 좌표 고정 검사는 `MAP_GROW=1`로 원래 크기에서 잰다(cohesion-flanks 협곡 이동).
+- (2026-12-04 되돌림: 사용자 「맵은 예전의 적은 크기로」→ `MAP_GROW=1`. 넓힌 통로·fillScenery(WS>1.05, 이제 넓은 판·대규모 판에만)·장식 간격 식은 유지.) 사용자 「맵이 단조롭다, 모든 맵 1.5배, 계곡 넓게」. `let MAP_GROW=1.5`를 launchRealmBattle의 setWorldScale 배율에 곱한다(일반 1.5·big 2.1·huge 3). 옛 좌표 고정 검사는 `MAP_GROW=1`로 원래 크기에서 잰다(cohesion-flanks 협곡 이동).
 - 통로: canyon 가운데 길 반폭 205·서쪽 145, pass 지형 x1060~1340·255~565, valley 능선 끊긴 곳 서 y1430~1660·동 830~1060, forest 숲길 폭 +`FOREST_WIDEN`35. 판정·사격·길찾기는 이 지형을 그대로 쓴다.
 - `fillScenery()`(prepareBattlefield의 소품 ×WS 뒤, WS>1.05일 때): 막는 나무·바위마다 둘레 (70~190)×WS에 min(6,round(WS²)−1)개 장식(block:false, fill:1, 총 1800 상한, 길·본진·거점 520 안·물/절벽 제외, sceneryRandom 시드). battleNature 간격 380×WS^.25.
 - 부하(헤드리스): c5 로드 421→787ms·턴 계산 비슷, c16(WS 3) 로드 1.7→2.7초.
@@ -848,3 +848,6 @@
 - (2026-12-04 정정) 대화 무대 전신(.vn-p)과 소개 그림(.vi-sd)은 그림마다 원래 종횡비를 지킨다(object-fit:contain, width auto, 높이·발 위치만 공통). 한때 모두를 연백 496×488 비율로 늘려(object-fit:fill) 단심·운학·비연·호연은 옆으로 약 1.4배 늘고 청명은 눌렸다. 원본 비율이 .68~1.45로 달라 강제 비율을 쓰지 않는다.
 - 대화와 첫 등장 카드의 초상은 `VN_PORTRAIT_FOCUS`의 인물별 초점으로 프레임 가운데를 맞춘다. 전신 등장·복귀 연출은 폭과 높이의 배율을 따로 반영한다.
 - 청명 대화 전신은 전신 대화 무대를 처음 넣은 `d11e9a3`의 `hero.webp` 원본으로 복원한다. 처음 대화에서 쓰인 얼굴 초상 `portraits/qing.webp`도 같은 원본이다.
+
+## 전장 대화가 아래 메뉴에 가려짐 · 2026-12-04
+- `#btalk`이 #stage 안에 붙어 z 60이어도 바깥의 #battlefooter(z30)·#apstrip(z31) 아래 깔렸다. document.body에 붙이고 `btalkPlace()`(hudStack 첫머리·btalk 열 때)가 보이는 #battlefooter·#apstrip 중 가장 높은 top 위로 bottom을 맞춘다. 320·390·844·1280에서 가림 없음.
