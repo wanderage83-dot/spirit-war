@@ -856,3 +856,12 @@
 - 사용자 「대화가 딱딱하다, 요즘 웹툰 말투로. 부하가 다쳤는데 '어느 손이야? 손가락이 안 움직여?' 이게 군주가 할 말인가」. 지침 `notes/2026-12-04_대사말투개정지침.md`(입말·짧고 센 문장·리액션, 군주는 결정·명령·책임으로 말함, 자잘한 신체·생활 묘사 걷어냄, 유행어·밈·외래어 금지).
 - index.html 안의 모든 `[화자,대사]` 줄(SAGA_Q/X pre·post·pov·선택, BONDS, ACT_INTRO, DRAMA·THIRD·GCMD 전장 대화, 전투 음성) 1307줄 중 1055줄을 고쳤다. 화자·줄 수·순서·조건 칸·사건·숫자·호칭 체계·말투 등급(남성 해요체 금지, 서진 하게체 등)·보호 문구·「아버지」 반전 규칙 불변. 귀왕·흑철 고정 대사 제외. 전투 음성 첫머리 「청명,」은 battleVoice 치환용이라 유지. 사신기.md 같은 문장으로 동기화.
 - 방법: 정규식으로 `[화자,"대사"]` 위치를 뽑아 6묶음으로 나눠 고친 뒤 검사(60자·남성 「~요」 어미·금지어·보호 문구·따옴표)를 통과한 것만 뒤에서부터 위치 치환.
+
+## 대기 단추·공병 대포·상점 폐지·창병 색·전장 대화 정지 · 2026-12-04
+- 사용자 「대기를 고르면 그 이전까지 명령은 수행하고 그 이후 대기, 대기 뒤 메뉴 다시 안 뜨게, 이전 명령 취소 금지」: hold가 남은 AP 전부(apAdd 비용 목록에 hold), AP_NAMES hold 「대기」. 원형 메뉴 최상단은 공격·이동·기술 묶음 + 바로 실행되는 🛡 대기(left>0일 때) + 다음 부대. 옛 대기 묶음(진형·주둔·매복·방향)은 이동 묶음으로 옮김(방향 하위의 뒤로는 mov). 대기 뒤 남은 AP 0이라 apConfirm이 apNext로 넘어간다.
+- 공병: 투석기(cat) 생성 폐지. engTick이 공병 부대 중심 속도 EMA<30이면 설치 진행 `ENG_SET`9초(백호 ENG_BOOST.build 6), 끝나면 `e.ready`·멈춰 있는 동안 `ENG_CD`5초마다 `ENG_RANGE`1100(×rng) 안 적에게 catShots(피해 stats.cat[1]×공병 공격 비율×dmg, CAT_R 120, 성문·목책·본진 1.6배·장수 .5). 속도 EMA>45면 해체(e.ready=false·p=0). engObjs가 대포(코드 그림, 진영색 깃발·발사 섬광)·설치 막대를 그림. stats.eng 속도 50→34. catStep은 빈 함수(cat 유닛은 더 생기지 않음). tests/engineers.cjs 갱신.
+- 상점 폐지: 출진 준비 탭 편성·장비 둘(tab>1이면 1), 천하도 안내판 상점 단추·#rcoin 제거, gearPick의 상점 단추·안내 문구, openShop은 즉시 return. 장비는 전리품으로만. shopBody/buyItem/sellItem·ITEMS 가격은 남아 있음(호출 없음).
+- 「청병」= 창병(오타로 해석): 민트빛 갑옷을 다른 청룡군(방패병) 남색으로. `tools/soldier-recolor-blue.py`(색상 125~200° 채도 .08 이상 → 222°, 채도×1.5+.28, 밝기×.74)로 spear.webp·soldier-dir/spear 3장·soldier-walk/spear 16장을 덮어씀. 적 TINT hue-rotate도 방패병과 같은 기준이 됨.
+- 전장 대화(btalk): 열릴 때 state playing이면 paused(BT.paused), 끝나면 playing으로. 열려 있는 동안 pause() 무시. body.btalk-on이 #battlefooter·#apstrip·#ring·#ringback·#battlevoice·#tutcoach를 숨겨 어떤 경우에도 아래 메뉴와 겹치지 않음(btalkPlace 유지).
+- 1장 대사 중복: Codex가 c1 pre에 넣은 「망자 궁병대장이 손을 들었다…」 서술이 전투 중 GCMD c1 see 대사와 같아 pre에서 뺐다(사신기.md 동기화). GCMD/DRAMA/THIRD와 SAGA 대사의 8자 겹침을 검사해 다른 중복은 없음.
+- 병사 개인 안부 장면 축소: 석두(연백·홍염 방패병) 등 개인 병사 안부 32줄을 부대 피해 규모(부상 17명, 방패대 절반 등)로 바꿨다. 백호 기술자 사고도 한 사람 대신 여러 기술자 부상으로. 사신기.md 동기화.
