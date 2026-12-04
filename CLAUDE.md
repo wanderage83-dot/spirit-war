@@ -869,3 +869,4 @@
 
 ## 부두를 항구답게 · 2026-12-04
 - 사용자 「이 맵의 어디가 항구 같지?」(c2 부두가 작은 잔교 하나·쪽배 둘). drawDock(지면층): 물가 쪽 돌 선창(950 길이)·잔교 셋(가운데 460·양옆 300)·배 넷(`DOCK_SHIPS`[lx,ly,방향,크기])·밧줄. `dockPt(d,lx,ly)`(dock 각도 기준 국소→월드), `dockObjs(objs)`(goalObjs 첫머리): 배마다 세운 돛대·돛(.75배, 알파 .92, 바람에 살짝 흔들림), 뭍 쪽 창고 둘(house 'depot', 물이면 생략), 짐 상자 다섯, 「浦」 청룡 깃발. 동작 줄이기면 흔들림 없음. 판정·통행·저장 불변.
+- 후속 「호수잖아, 바다를 모르니」: 동해포(marsh 지형, donghae만 사용)를 바다로. `seaCoast(y)`(지형 캐시 2400 좌표, 2170±물결, y1360 중심 포구 만이 x≈1770까지 들어옴): terrainAt marsh는 x>seaCoast면 water(눈 와도 얼지 않음), 동쪽 호수 삭제, 서쪽 호수는 갯벌(marsh/비 ford/눈 가운데 ice). marsh E 진군로는 만 안쪽 (3300,2600)·(3300,3300)·(3500,3800)로. c2 goal at {x:3300,y:2720}(만 가장자리, dockSpot이 물가로 옮김). 그림: pixelRegionBackground 지형 루프가 marsh면 y 0~2400 전체(바다가 위·아래 끝까지), 해안 모래 50·물가 거품·먼 바다 짙게·잔물결, 가장자리 나무와 바다 위 소품은 genProps 뒤에서 제거, drawPixelMapSkirt·drawReliefEdge의 바다 쪽 단면을 바닷물 색. waveEvent가 출발점이 물이면 nearestCell(동쪽 기병 기습·보급소 습격). 판정은 terrainAt 그대로(길찾기·사격 공통).
