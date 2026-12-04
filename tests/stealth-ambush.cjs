@@ -2,7 +2,7 @@
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),errs=[],URL=process.argv[2]||'http://127.0.0.1:8782/';
 const p=await b.newPage({viewport:{width:1280,height:800}});p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(1200);
-const r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));const o={};const L=u=>u.hp>0&&!['keep','gate','cart','boss'].includes(u.type)&&!u.structure&&!u.fence;
+const r=await p.evaluate(async()=>{RING_SIMPLE=false;DAM_ON=true;const wait=t=>new Promise(r=>setTimeout(r,t));const o={};const L=u=>u.hp>0&&!['keep','gate','cart','boss'].includes(u.type)&&!u.structure&&!u.fence;
 const open=async id=>{closeModal();setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id===id);R.saga.act=c.act;launchChapter(c);await wait(200)};
 const vis=()=>{visAt=0;computeVision()};const step=(n=.025)=>advancePhase(n);
 const place=(us,x,y,dir)=>us.forEach((u,i)=>{u.x=x+(i%4)*60-90;u.y=y+Math.floor(i/4)*60;u.tx=u.x;u.ty=u.y;u.dir=dir;u.holdDir=dir;u.path=null;u.goal=null;u.order='hold';u.lfx=null;u.rx=u.x;u.ry=u.y});

@@ -2,7 +2,7 @@
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),assert=require('node:assert/strict');(async()=>{const b=await chromium.launch();const URL=process.argv[2]||'http://127.0.0.1:8782/';
 for(const vp of[{width:390,height:844,hasTouch:true,isMobile:true},{width:1280,height:800}]){const p=await b.newPage({viewport:{width:vp.width,height:vp.height},hasTouch:!!vp.hasTouch,isMobile:!!vp.isMobile});await p.goto(URL);await p.waitForTimeout(1500);
-await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));closeModal();CHRON=false;setRoute('qing');newRealm();storyState().intro=true;showRealm();launchChapter(SAGA.find(c=>c.id==='c2'));await wait(4500);document.querySelectorAll('#powerup').forEach(e=>e.classList.add('hidden'))});
+await p.evaluate(async()=>{RING_SIMPLE=false;DAM_ON=true;const wait=t=>new Promise(r=>setTimeout(r,t));closeModal();CHRON=false;setRoute('qing');newRealm();storyState().intro=true;showRealm();launchChapter(SAGA.find(c=>c.id==='c2'));await wait(4500);document.querySelectorAll('#powerup').forEach(e=>e.classList.add('hidden'))});
 let ok=0,fail=0,why=[];
 for(let it=0;it<24;it++){const g=1+it%3,delay=[0,40,80,120,160,220,300,500][it%8];
  await p.evaluate(g=>{closeRing();ring.pick=false;mode=null;apReadyClose&&apReadyClose();selected=-1;choose(g)},g);

@@ -1,7 +1,7 @@
 // 필살기: 장수 12명 각자 고유 효과(화살비·창벽·도발·대돌격·질풍·저격·회복·공성·사거리·창벽 기절·수레 엄호·사기 꺾기)와 군주 두 개(청명 청룡강림·청류 회복진 / 서진 현무진동·현무 귀갑진), 원형 메뉴 「필살기」, 이름 띄우기. 「도술」 문구 없음.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),p=await b.newPage({viewport:{width:390,height:844}}),errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(process.argv[2]||'http://127.0.0.1:8782/');await p.waitForTimeout(1000);
-const r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t)),o={};const start=async(route,id)=>{closeModal();setRoute(route);newRealm();showRealm();const c=SAGA.find(c=>c.id===id);R.saga.act=c.act;launchChapter(c);hideBattleVoice();await wait(2500);closeRing()};
+const r=await p.evaluate(async()=>{RING_SIMPLE=false;DAM_ON=true;const wait=t=>new Promise(r=>setTimeout(r,t)),o={};const start=async(route,id)=>{closeModal();setRoute(route);newRealm();showRealm();const c=SAGA.find(c=>c.id===id);R.saga.act=c.act;launchChapter(c);hideBattleVoice();await wait(2500);closeRing()};
  await start('qing','c3');o.noDosul=!document.body.innerHTML.includes('도술');
  const g=1,us0=apUnits(g),gate=units.find(u=>u.side&&u.hp>0&&u.type==='gate');
  const setup=(id)=>{// 부대를 관문 앞에 두고 적 몇 명을 둘레에

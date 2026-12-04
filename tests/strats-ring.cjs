@@ -2,7 +2,7 @@
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),errs=[],URL=process.argv[2]||'http://127.0.0.1:8782/';
 const p=await b.newPage({viewport:{width:1280,height:800}});p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(1200);
-const r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));const o={};const L=u=>u.hp>0&&!['keep','gate','cart'].includes(u.type)&&!u.structure;
+const r=await p.evaluate(async()=>{RING_SIMPLE=false;DAM_ON=true;const wait=t=>new Promise(r=>setTimeout(r,t));const o={};const L=u=>u.hp>0&&!['keep','gate','cart'].includes(u.type)&&!u.structure;
 const open=async id=>{closeModal();setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id===id);R.saga.act=c.act;launchChapter(c);await wait(200)};
 const run=()=>{selected=-1;closeRing();apSkip();if(!apReady)apReadyOpen();document.querySelector('#apready-run').click();for(let i=0;i<18/.025&&state==='playing';i++)advancePhase(.025)};
 // FIRE: o_un (g2) in c7 forest
@@ -23,7 +23,7 @@ assert(r.waterAP>=3&&r.floodPending&&r.floodDone&&r.waterLoss>0,'수공은 다�
 assert(r.lureOk.foeVul===r.lureOk.foeN&&r.lureOk.foeMoved>100&&r.lureOk.mineVul===0,'유인 성공: 적이 끌려오고 취약');assert(r.lureFail.mineVul>0&&r.lureFail.foeVul===0,'유인 실패: 우리가 취약');
 // 고리 메뉴: 장수별 항목·숨김·취소 환불·3화면
 for(const vp of[{width:390,height:844},{width:844,height:390},{width:1280,height:800}]){const q=await b.newPage({viewport:vp});q.on('pageerror',e=>errs.push(String(e)));await q.goto(URL);await q.waitForTimeout(1000);
-const o=await q.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));closeModal();setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id==='c2');R.saga.act=c.act;launchChapter(c);await wait(2900);const o={};
+const o=await q.evaluate(async()=>{RING_SIMPLE=false;DAM_ON=true;const wait=t=>new Promise(r=>setTimeout(r,t));closeModal();setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id==='c2');R.saga.act=c.act;launchChapter(c);await wait(2900);const o={};
 for(let g=0;g<groups.length;g++){if(!apUnits(g).length)continue;choose(g);await wait(30);const el=$('#ring'),rr=el.getBoundingClientRect(),items=[...el.querySelectorAll('.ring-item')];o[g]={id:groupLeaderId(g),open:!el.classList.contains('hidden'),keys:ringKeys(g),inside:items.every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})};openRing(g,'strat');await wait(20);o[g].strat=[...document.querySelectorAll('#ring .ring-item')].map(b=>b.dataset.k).filter(k=>k.startsWith('strat-'))}
 // 취소 환불
 gold=500;const g=groups.findIndex(x=>x.leader==='o_muk');choose(g);await wait(20);const t=units.filter(u=>u.side&&u.hp>0&&!['gate','keep','boss'].includes(u.type)&&!u.structure).sort((a,b)=>a.y-b.y).at(-1);const cc=centroid(apUnits(g));t.x=cc.x+100;t.y=cc.y-500;mode='lure';stratTarget(t.x,t.y+24);o.after=gold;apCancelAdvance();selected=g;apUndo();o.refund=gold;
