@@ -2015,7 +2015,71 @@ function natureMesh(kind,seed,theme){
    }
   }
  }
- if(kind==='rock'){
+ if(kind==='lantern'||kind==='scenery-cart'){
+  const stone=['#777c74','#5f6760','#a8aaa0'],boards=['#9a7049','#6a492f','#b58c5e'];
+  const plate=(x,y,w,h,z)=>[[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z]].map(turn);
+  const tier=(x,y,w,h,low,high,tw,th,colors)=>{
+   const base=plate(x,y,w,h,low),top=plate(x,y,tw,th,high);
+   for(let j=0;j<4;j++)face([base[j],base[(j+1)%4],top[(j+1)%4],top[j]],colors[j%2]);
+   face(top,colors[2]);
+  };
+  if(kind==='lantern'){
+   tier(0,0,26,26,0,8,24,24,stone);
+   tier(0,0,13,13,8,31,11,11,stone);
+   tier(0,0,24,24,31,37,25,25,stone);
+   tier(0,0,19,19,37,54,19,19,['#695138','#57462f','#c8a563']);
+   const light=['#d4a253','#a97b43','#dfbd72'];
+   for(const sign of [-1,1]){
+    tier(sign*9.6,0,1.4,10,41,51,1.4,10,light);
+    tier(0,sign*9.6,10,1.4,41,51,10,1.4,light);
+    for(const side of [-1,1])tier(sign*10,side*10,4,4,37,55,4,4,stone);
+   }
+   tier(0,0,34,34,54,58,32,32,stone);
+   tier(0,0,32,32,58,70,10,10,stone);
+   tier(0,0,8,8,70,77,3,3,stone);
+  }else{
+   tier(0,0,53,31,14,21,53,33,boards);
+   for(const side of [-1,1]){
+    tier(-4,side*15,47,3,21,36,47,3,boards);
+    tier(41,side*10,40,3,16,19,40,3,boards);
+    const y=side*20,segments=10,wheel=(a,r,dy)=>turn([-10+Math.cos(a)*r,y+dy,13+Math.sin(a)*r]);
+    for(let j=0;j<segments;j++){
+     const a=j*2*Math.PI/segments,b=(j+1)*2*Math.PI/segments;
+     for(const dy of [-2,2])face([wheel(a,13,dy),wheel(b,13,dy),wheel(b,9.5,dy),wheel(a,9.5,dy)],boards[1]);
+     face([wheel(a,13,-2),wheel(b,13,-2),wheel(b,13,2),wheel(a,13,2)],boards[0]);
+    }
+    for(let j=0;j<5;j++){
+     const a=j*2*Math.PI/5,dy=side*1.8;
+     face([wheel(a-.15,2,dy),wheel(a-.08,10,dy),wheel(a+.08,10,dy),wheel(a+.15,2,dy)],boards[2]);
+    }
+    tier(-10,y,6,6,10,16,6,6,boards);
+   }
+   tier(-23,0,4,30,20,37,4,30,boards);
+   tier(-9,2,19,18,21,39,19,18,['#857554','#6a5d40','#ab9567']);
+  }
+ }else if(kind==='pine'){
+  branch([0,0,0],[0,0,55],6,3);
+  const greens=theme==='xuan'?['#426367','#567d79','#74968b']:['#3f5c43','#52744b','#718858'];
+  for(const [r,z,h] of [[27,19,30],[21,33,28],[15,47,28]]){
+   const ring=Array.from({length:7},(_,j)=>{
+    const a=j*Math.PI*2/7;
+    return turn([Math.cos(a)*r,Math.sin(a)*r,z+(j%2)*3]);
+   });
+   for(let j=0;j<7;j++)face([ring[j],ring[(j+1)%7],turn([0,0,z+h])],greens[j%3]);
+  }
+ }else if(kind==='flowers'){
+  const petals=theme==='bai'?['#ecbf79','#f3d69a','#dc9862']:['#e9b991','#e7d2a4','#c496bb'];
+  for(let j=0;j<8;j++){
+   const x=(random()-.5)*61,y=(random()-.5)*40,h=9+random()*13,r=3+random()*3;
+   face([[x,y,0],[x+2,y,0],[x+2,y+1,h],[x,y+1,h]].map(turn),'#6b894b');
+   const ring=Array.from({length:6},(_,i)=>{
+    const a=i*Math.PI/3;
+    return turn([x+Math.cos(a)*r,y+Math.sin(a)*r,h+(i%2)*2]);
+   });
+   const center=turn([x,y,h-1]);
+   for(let i=0;i<6;i++)face([ring[i],ring[(i+1)%6],center],petals[(j+i)%3]);
+  }
+ }else if(kind==='rock'){
   const colors=theme==='bai'?['#8e7663','#a68c70','#c0a082','#776357']:
    theme==='xuan'?['#657781','#8295a1','#b6c1bf','#51636c']:['#6a7364','#858e77','#aeb296','#505a55'];
   for(const [x,y,r] of [[0,0,38],[31,17,19],[-26,-16,17]]){
@@ -2064,7 +2128,10 @@ function battleNature(){
   if(![[0,0],[-50,0],[50,0],[0,50],[0,-50]].every(([dx,dy])=>suitable(x+dx,y+dy))
     ||nearRoad(x,y,margin)||nearBattleScenery(x,y,props))continue;
   const t=terrainAt(x,y),wet=t==='marsh'||[[145,0],[-145,0],[0,145],[0,-145]].some(([dx,dy])=>terrainAt(x+dx,y+dy)==='water');
-  const kind=wet&&choice<.76?'reed':choice<.33?'rock':choice<.53?'log':choice<.73?'snag':'reed';
+  const villageEdge=Math.hypot(x-KEEP.x,y-KEEP.y)<600;
+  const kind=wet&&choice<.76?'reed':
+   !wet&&choice<.17&&(villageEdge||nearRoad(x,y,260))?(choice<.11?'lantern':'scenery-cart'):
+   choice<.26?'rock':choice<.42?'log':choice<.56?'snag':choice<.69?'pine':choice<.85?'flowers':'reed';
   items.push({x,y,kind,size,faces:natureMesh(kind,seed,theme)});
  }
  natureCache={region:preparedRegion,width:WW,chapter,items};
@@ -2078,7 +2145,7 @@ function nearBattleScenery(x,y,props){
 }
 function drawBattleNature(item){
  const {x,y,size,faces,kind}=item,z=reliefHeight(x,y),[lx,ly]=flowLift();
- const shadow=kind==='rock'?45:kind==='log'?38:26;
+ const shadow=kind==='rock'?45:kind==='log'||kind==='scenery-cart'?38:kind==='lantern'?17:26;
  ellipse(x+lx*z,y+ly*z,shadow*size,shadow*.55*size,'#202c2940');
  const draw=faces.map(({points,color},order)=>{
   let depth=0;
