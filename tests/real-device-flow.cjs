@@ -31,7 +31,12 @@ assert.ok(L.total<7000,'그림 도착 중 멈춘 시간 합 '+L.total+'ms');
 assert.equal(await p.evaluate(()=>state),'realm');
 assert.equal(await p.evaluate(()=>artStale),1,'천하도에서는 전장 배경을 다시 그리지 않고 미뤄 둔다');
 // 출진 → 장 제목 → 대화 → 전투
-assert.ok(await tapText('#rmodal button',/출진/),'출진 단추');
+// 출진 단추를 연달아 두 번 눌러도 장 제목 화면은 한 번만, 누르지 않아도 제때(2.7초) 대화로 넘어간다
+const sb=await (await p.$('#rmodal .rbtn.primary')).boundingBox();await p.evaluate(()=>{window.__cc=0;const cc0=chapterCard;chapterCard=function(c,t){window.__cc++;return cc0(c,t)}});
+const tc=Date.now();await p.touchscreen.tap(sb.x+sb.width/2,sb.y+sb.height/2);await p.evaluate(()=>{const b=[...document.querySelectorAll('#rmodal button')].find(x=>/출진/.test(x.textContent));if(b)b.click();else startChapter('c1')});
+await p.waitForFunction(()=>!!VN,null,{timeout:15000,polling:100});const cardMs=Date.now()-tc;
+assert.equal(await p.evaluate(()=>window.__cc),1,'장 제목 화면은 한 번');assert.ok(cardMs<6000,'장 제목 화면이 제때 넘어간다 '+cardMs+'ms');
+assert.ok(await p.evaluate(()=>document.querySelector('#chapcard').classList.contains('hidden')),'장 제목 화면 닫힘');
 let ok=false;for(let i=0;i<160&&!ok;i++){await p.waitForTimeout(350);const s=await p.evaluate(()=>({state,vn:!!VN,card:!!document.querySelector('#chapcard')&&!document.querySelector('#chapcard').classList.contains('hidden')}));if(s.state!=='realm'){ok=true;break}if(s.card)await p.tap('#chapcard').catch(()=>{});else if(s.vn)await p.touchscreen.tap(195,330)}
 assert.ok(ok,'대화를 넘겨 전투에 들어간다');await p.waitForTimeout(2500);
 const B=await p.evaluate(()=>({state,units:units.length,stale:artStale,ring:!!document.querySelector('#ring')}));
