@@ -899,3 +899,4 @@
 
 ## 원형 메뉴 넷으로 · 2026-12-04
 - 사용자 「배워야 할 게 너무 많다」→ 정리안 중 3번(원형 메뉴 넷)만. `RING_SIMPLE=true`: ringItems가 공격(지난 대상 있고 AP 2 이상이면 apContinue, 아니면 attack 고르기)·이동·필살기(장수 하나면 바로, 군주는 sub 'ult'로 dragon/heal)·대기(`holdKind(g)`: 확보 보급소 370 안+다친 병사면 garrison, 기병 아닌 부대가 coverNear면 ambush, 그 밖 hold; AP 0이면 다음 부대). 잠행·후퇴·진형·방향·계략·돌격 버튼 없음(코드·AP 행동은 남음, RING_SIMPLE=false면 옛 다섯 묶음). `DAM_ON=false`: flowEnsure가 저수지를 만들지 않아 둑 그림·적 둑 AI·미리 보기 모두 없음(수공 계략 물길 코드는 남음). 튜토리얼·HELP 문구 갱신. 옛 메뉴를 검사하는 시험은 RING_SIMPLE=false·DAM_ON=true로 연다.
+- 2026-12-05 후속 「둑은 살려, 양쪽 다 전략적으로」: `DAM_ON=true`. 간단 메뉴에서 apPoint가 damNear(280) 안이고 AP 2 이상이면 「💧 둑 터뜨리기」(dam)가 다섯째로 나온다. 적 둑 AI·미리 보기(문구 「280 안으로 가면 메뉴에 둑 터뜨리기」)는 그대로. `tests/dam-simple.cjs`.

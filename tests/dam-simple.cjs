@@ -1,0 +1,8 @@
+// 간단 원형 메뉴의 둑: 저수지 280 안에서만 「💧 둑 터뜨리기」가 나오고, 누르면 dam 예약. 적 둑 AI는 water-flow가 검사.
+// Requires Playwright and Chromium. Serve the repository and pass its URL.
+const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),errs=[],URL=process.argv[2]||'http://127.0.0.1:8782/';
+for(const vp of[{width:390,height:844},{width:844,height:390},{width:1280,height:800}]){const p=await b.newPage({viewport:vp});p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(1200);
+const r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t)),o={};closeModal();titleHide();CHRON=false;setRoute('qing');newRealm();storyState().intro=true;showRealm();R.saga.cleared=['c1'];launchChapter(SAGA.find(c=>c.id==='c2'));await wait(400);flowEnsure();o.dams=dams.length;
+choose(1);await wait(80);openRing(1);o.far=ringKeys(1);const d=dams[0];for(const u of apUnits(1)){u.x=d.x+60;u.y=d.y+40}choose(1);await wait(80);openRing(1);o.near=ringKeys(1);const b=document.querySelector('#ring .ring-item[data-k=dam]'),rc=b.getBoundingClientRect();o.inView=rc.left>=0&&rc.right<=innerWidth&&rc.top>=0&&rc.bottom<=innerHeight;b.click();await wait(1300);o.plan=apPlan(1).map(a=>a.kind);return o});
+console.log(vp.width,JSON.stringify(r));assert.equal(r.dams,2);assert(!r.far.includes('dam'),'멀면 없음');assert(r.near.includes('dam'),'가까우면 있음');assert(r.inView);assert.deepEqual(r.plan,['dam']);await p.close()}
+assert.deepEqual(errs,[]);console.log('PASS dam in simple ring only near a reservoir, schedules dam, 3 viewports');await b.close()})();
