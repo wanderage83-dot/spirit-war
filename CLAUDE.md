@@ -900,3 +900,9 @@
 ## 원형 메뉴 넷으로 · 2026-12-04
 - 사용자 「배워야 할 게 너무 많다」→ 정리안 중 3번(원형 메뉴 넷)만. `RING_SIMPLE=true`: ringItems가 공격(지난 대상 있고 AP 2 이상이면 apContinue, 아니면 attack 고르기)·이동·필살기(장수 하나면 바로, 군주는 sub 'ult'로 dragon/heal)·대기(`holdKind(g)`: 확보 보급소 370 안+다친 병사면 garrison, 기병 아닌 부대가 coverNear면 ambush, 그 밖 hold; AP 0이면 다음 부대). 잠행·후퇴·진형·방향·계략·돌격 버튼 없음(코드·AP 행동은 남음, RING_SIMPLE=false면 옛 다섯 묶음). `DAM_ON=false`: flowEnsure가 저수지를 만들지 않아 둑 그림·적 둑 AI·미리 보기 모두 없음(수공 계략 물길 코드는 남음). 튜토리얼·HELP 문구 갱신. 옛 메뉴를 검사하는 시험은 RING_SIMPLE=false·DAM_ON=true로 연다.
 - 2026-12-05 후속 「둑은 살려, 양쪽 다 전략적으로」: `DAM_ON=true`. 간단 메뉴에서 apPoint가 damNear(280) 안이고 AP 2 이상이면 「💧 둑 터뜨리기」(dam)가 다섯째로 나온다. 적 둑 AI·미리 보기(문구 「280 안으로 가면 메뉴에 둑 터뜨리기」)는 그대로. `tests/dam-simple.cjs`.
+
+## 손맛 보강: 공격 방향·격파·장수 한마디 · 2026-12-05
+- 사용자 「손맛·재미」 제안 중 1·3·5. 판정·저장 불변, 그림·소리만. 블록은 drawDropFx 앞.
+- ① `ASPECT_HINT`·`ASPECT_TAG`·`drawAspectHints(top)`: planning·선택 부대·mode apengage/apcharge 또는 apTarget(그 부대)일 때. 땅층(drawCmdFx 뒤, top 없음)은 apTarget이면 apPoint→적 중심 점선 화살표(색=방향), 위층(drawSquadFlags 뒤 `drawAspectHints(1)`)은 보이는(seen≠false) 적 squad마다 2600 안이면 attackAspect({apPoint},지휘관) 배지 「정면/측면 ×1.5/뒤 ×2」(머리 위 −200, 뒤는 맥박). 배지가 땅층에 있으면 병사·이름표에 묻혀 안 보였다. modeBanner: apengage/apcharge는 「공격할(돌격할) 적 부대를 누르세요」, STRATS는 계략 이름, 필살기는 lordUlt 이름(예전엔 mode가 무엇이든 「회복진」).
+- ③ `squadBreakFx(x,y)`(dropTick의 squadDrop 앞, side 1 적 부대 붕괴 때): 같은 ap.round면 `brk.n`++ 연속, playing·화면 안이면 slowmo .45, shake 6, chunk 10, fx `brk`(drawDropFx: 「격파!」 명조 큰 글씨·「연속 격파 ×n」, upright 목록에 추가), impact-heavy 소리, barkNear(break). 동작 줄이기면 흔들림·슬로우·흙덩이·팝 없음.
+- ⑤ 장수 한마디 `BARK_ON`·`BARKS`(o_hero_qing/xuan·장수 12명 back/break/low, 남성 해요체 없음)·`BARK_DEF`·`bark(u,text,force)`(u.shout{dur 2.4}, 전역 1.5초·장수 5초 간격, inView만)·`barkNear`(화면 안 가장 가까운 아군 지휘관)·`barkTick`(update, dropTick 뒤 .5초, 이야기 전투, 부대 체력 35% 아래 한 번 `lowSaid`)·`barkFall`(shotDown 첫머리, 아군 장수 전사 시 화면 안 가장 가까운 지휘관이 「이름!」, g0 제외)·rearShock에 배후 한마디. drawCmdBubbles가 s.dur를 따른다. dropReset이 brk·lowSaid 초기화. `tests/feel-plus.cjs`.
