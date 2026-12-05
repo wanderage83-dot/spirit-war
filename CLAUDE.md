@@ -932,3 +932,11 @@
 - ② 발각 `caughtSquad(v,o)`: computeVision에서 stealth(매복·같은 턴 매복 발동 제외)인데 상대 시야에 들면 부대 전체 stealth 해제·`exposedT`(1턴 다시 숨지 못함)·`caughtT`(4초)·기절 `CAUGHT_STUN`1.1·사기 −`CAUGHT_MOR`25(0이면 붕괴)·hidT 지움(기습 없음). 그동안 받는 피해 ×`CAUGHT_MUL`1.35(attackDamage). 아군이면 붉은 alertBanner 「⚠ 발각!」, 적이면 금빛 powerBanner 「👁 적 잠행 부대 발견!」, cineEvent.
 - ③ 적 우회 `flankRound()`(apEndRound의 thirdRound 뒤): 이야기 판에서 c.amb 또는 c.front이고 `FLANK_TURN`(2)턴 끝에 한 번, 적 보병 4명 이상 부대 중 `coverRoute(a,b)`(160칸 다익스트라, 덤불 1·트인 곳 3.5, 덤불 비율 반환)가 본진 옆(KEEP±420, −260)까지 덤불 35% 이상인 가장 좋은 부대를 order wave·`sneakAI`·route로 보낸다. 운학 출진·봉화대 확보면 「잠행?」 흔적(ghost label)과 알림. `flankState`는 visionReset에서 초기화.
 - ④ 정면 방패진 `c.front`(c7·c8·c10·x9, 덤불 길이 적장 뒤까지 39~64%): `battleCfg.frontHard`, `frontHard(u,t)`가 적장·호위·hold 중인 적(구조물 제외)의 정면 피해 ×`FRONT_HARD`.45. 브리핑 「🛡 정면 방패진 · 돌아가라」, 시작 배너 「🛡 적 정면 피해 ×0.45 · 숲길로 돌아 옆·뒤를 쳐라」, HELP 상성 한 줄(320×568 무스크롤). 저장 구조 불변. `tests/stealth-auto.cjs`.
+
+## 출진 준비 뒤 화면 얼어붙음(그림 도착 처리)·화면 갱신 보호 · 2026-12-05
+- 사용자 「천하도에서 진행이 안 된다, 안정성 철저히」. 원인: 전투 그림 받기를 부팅에서 출진 준비 뒤로 미룬 뒤, 「출진 준비」를 누르고 0.8초 뒤 그림 344장이 도착할 때마다 무거운 처리가 돌았다. HD 지형 그림 56장이 한 장 올 때마다 전장 배경 전체(`background()`)를 다시 그렸고, 지면 그림 6장도 같았고, 지도 그림은 천하도 바탕(`buildRealmRaster`)까지 다시 만들었고, 장수 그림마다 흑화 사본(shadowBlur 캔버스)을 만들었다. CPU 4배 느림 기준 16.4초(한 번에 최대 1.4초) 화면이 멈춰 누르기가 먹지 않았다. 자동 검사 브라우저는 부팅 때 그림을 받아(navigator.webdriver) 이 경로를 한 번도 타지 않았다.
+- `artRefresh(realm)`·`artFlush()`·`artStale`·`ART_WAIT`1200: 그림 로더(loadMapArt·loadHdArt·loadBattleGroundArt)는 표시만 하고 1.2초에 한 번 묶어 처리한다. 천하도(state realm)에서는 전장 배경을 그리지 않고 미뤄 두며(`artStale` 유지), `prepareBattlefield`가 같은 지역이어도 artStale이면 배경을 다시 그린다. 천하도 바탕 재생성은 풍경화(realmArt)가 없을 때만. 새 전투 그림 로더의 onload에서 `background()`를 직접 부르지 않고 `artRefresh()`를 쓴다.
+- `compArt(id)`: 흑화 장수 그림(`id:dark`)은 처음 쓸 때 만든다(companionArt에 캐시). drawCompanionArt는 companionArt.get 대신 compArt.
+- 결과(같은 조건): 멈춘 시간 합 16.4→3.2초, 한 번에 최대 1389→150ms.
+- 화면 갱신 보호: `loop`는 `loop0`(옛 본문)를 try로 감싸고 항상 다음 프레임을 예약한다. 그리기 중 오류가 나도 게임이 영영 멈추지 않고(이전에는 한 번의 오류로 화면 갱신이 끝났다), 캔버스 상태를 되돌린 뒤 2초에 한 번 콘솔에 남긴다(`loopErrN`).
+- `tests/real-device-flow.cjs`: navigator.webdriver를 끄고 CPU 4배 느리게, 타이틀→새 게임→서막→연대기→천하도→출진 준비→대화→전투를 실제로 눌러 간다. 그림 도착 중 긴 작업(한 번 <700ms·합 <7초), 천하도에서 배경 미룸, 전투 진입 시 배경 갱신, 늦은 그림 12장→배경 1번, 흑화 그림 지연 생성, 그리기 오류 3번 뒤에도 계속 그림, 새로 고침→이어하기. 배포용 `dist/`에도 돌린다. 부하에 민감하니 단독으로 실행한다. **미루거나 조건부로 실행되는 코드를 바꾸면 이 검사를 돌린다.**
