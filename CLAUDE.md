@@ -915,3 +915,7 @@
 - 사용자 「청명 크기 문제, 너무 느려졌다」. Codex 27957fc의 3인 무대 규칙 `.vn-p{max-width:31%}` 때문에 칼을 든 넓은 그림 hero.webp가 폭에 걸려 키가 줄었다(390 화면 133→84px). `max-width:none`으로 바꿔 세 인물의 높이를 같게 했다(칼 끝이 옆 인물과 조금 겹친다). 말하지 않는 인물의 `drop-shadow`·`saturate` 필터를 없애고 `brightness(.9)`만 남겼다(휴대폰에서 큰 그림의 그림자 필터는 비싸다).
 - 속도 측정(헤드리스, CPU 4배 느리게): 대화 누름→그리기, 전투 프레임, 출진 시간이 Codex 변경 전(2ecbd8d)과 같다. 출진은 넓은 판에서 0.6~1초(c9: buildBlock 0.8초·flowEnsure 0.23초)로 원래부터 무겁다. 누른 뒤 1초쯤 늦게 반응하는 경우는 인물 첫 등장 소개(0.32초 쉼+1.1초 날아옴)다.
 - tests/vn-facing.cjs: 첫 화자가 왼쪽에 설 수 있게 되어(3인 무대) 자리와 상관없이 「왼쪽 자리는 오른쪽을, 오른쪽 자리는 왼쪽을 본다」로 검사.
+
+## 스토리·천하도 화면 느려짐 · 2026-12-05
+- 사용자 「전투 들어가기 전, 스토리 진행 화면이 심각하게 느리다」(인물 소개 창 위 배경 전체가 흐린 휴대폰 화면). 원인: 천하도(state realm)는 창·대화가 지도를 덮고 있어도 draw가 매 프레임 drawRealm을 불렀고, 그 위에 `backdrop-filter:blur`(#rmodal·#rpanel·#rzoom·veil 등 15곳)가 걸려 휴대폰이 매 프레임 화면 전체를 다시 흐리게 계산했다. 배경 atlas에도 blur(22px)·(18px) 필터가 있었다.
+- `realmCovered()`(200ms 캐시: VN 열림, #rmodal.on, #chronscreen·#chapcard·#prologue·#titlescreen 보임)면 덮인 첫 프레임만 그리고 지도 다시 그리기를 멈춘다(닫으면 바로 재개). backdrop-filter는 전부 삭제(#rmodal 바탕 #16120ed9로 진하게), #rmapwrap::before·#chronscreen::before의 blur 필터 삭제(밝기만). 새 UI에 backdrop-filter·큰 blur 필터를 쓰지 않는다.
