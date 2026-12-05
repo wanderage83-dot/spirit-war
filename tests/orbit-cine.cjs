@@ -18,7 +18,7 @@ const r2=await p.evaluate(()=>{const o={again:!!sweep};
 const r3=await p.evaluate(()=>{launchChapter(SAGA[0]);hideBattleVoice();events=[];nextRaid=1e9;nextWave=null;sweep=null;while(apPending().length)apSkip();$('#apready-run').click();const o={state:state};const tick=n=>{for(let i=0;i<n;i++){cineTick(1/40)}};
  const L=units.find(u=>!u.side&&u.type==='hero'),a0=battleAngle,z0=zoom;
  // ② 기울기: 사건 지점을 화면에 붙잡은 채 15~25° 돌고, 다음 사건은 반대쪽
- cine.last=-1e9;cine.user=-1e9;cine.cool=0;cineEvent(L.x,L.y,3,'t');tick(36);o.tilt=+yawWrap(battleAngle-a0).toFixed(3);const sp=project(L.x,L.y);o.pinned=Math.round(Math.hypot(sp.x-camX-VW/2,sp.y-camY-VH*.45));
+ CINE_YAW=true;cine.last=-1e9;cine.user=-1e9;cine.cool=0;cineEvent(L.x,L.y,3,'t');tick(36);o.tilt=+yawWrap(battleAngle-a0).toFixed(3);const sp=project(L.x,L.y);o.pinned=Math.round(Math.hypot(sp.x-camX-VW/2,sp.y-camY-VH*.45));
  tick(200);o.back=cine.z0===null&&battleAngle===a0&&Math.abs(zoom-z0)<.01;
  cine.last=-1e9;cine.cool=0;cineEvent(L.x,L.y,2,'t2');tick(36);o.tilt2=+yawWrap(battleAngle-a0).toFixed(3);tick(200);o.back2=battleAngle===a0;
  // ③ 등 뒤(남쪽)에서 온 적: 그 방향이 화면 위로

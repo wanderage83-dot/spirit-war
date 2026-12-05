@@ -1,7 +1,7 @@
 // 실행 중 자동 클로즈업: 첫 교전에서 화면이 그 지점으로 다가가며 확대되고 1.8초 뒤 원래 배율로 돌아온다. 같은 부대 쌍은 한 번만, 화면을 만지면 즉시 멈추고 3초간 끼어들지 않으며, 계획 단계로 넘어가면 배율을 되돌린다.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),assert=require('node:assert/strict');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium'}),p=await b.newPage({viewport:{width:390,height:844}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(process.argv[2]||'http://127.0.0.1:8797/');await p.waitForTimeout(600);
-const r=await p.evaluate(()=>{window.requestAnimationFrame=()=>0;setRoute('qing');newRealm();showRealm();launchChapter(SAGA[0]);hideBattleVoice();events=[];nextRaid=1e9;const out={};const z0=zoom;
+const r=await p.evaluate(()=>{window.requestAnimationFrame=()=>0;setRoute('qing');newRealm();showRealm();launchChapter(SAGA[0]);bossIntro=true;hideBattleVoice();events=[];nextRaid=1e9;const out={};const z0=zoom;
  const g=1,us=apUnits(g),c=centroid(us),e=units.find(v=>v.side&&v.hp>0&&!['keep','gate','boss'].includes(v.type));const sq=units.filter(v=>v.squad===e.squad),ec=centroid(sq);sq.forEach(v=>{v.x+=c.x+260-ec.x;v.y+=c.y-260-ec.y;v.seen=true});
  selected=g;apAdd('engage',{target:e,x:e.x,y:e.y});apCancelAdvance();while(apPending().length)apSkip();$('#apready-run').click();
  let i=0,cam0=null;for(;i<400&&state==='playing'&&!cine.n;i++){cam0=[camX,camY];advancePhase(1/40);cineTick(1/40)}out.fired=cine.n;out.pairs=cine.pairs.size;
