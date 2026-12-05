@@ -910,3 +910,8 @@
 ## 클로즈업 정리·중요 인물 정면 등장 · 2026-12-05
 - 사용자 「클로즈업 3/4로, 클로즈업 때 조금 느려지게, 끝나면 원래 화면으로, 지금은 난잡」. `CINE_ZK`.75: cineEvent 목표 배율 z0+(옛 목표−z0)×.75, dramaShot z1도 같은 비율. `SLOW_K`.5(loop의 슬로우 배율, 이전 .35), cineEvent slowmo=hold+.2(클로즈업 내내). `CINE_GAP`3.5초(이전 1.8)·쿨다운 6초(이전 4.2). `CINE_YAW=false`(클로즈업 회전 끔, 복귀는 기존 c0·a0·z0). dramaShot 기본 선회 ±.45(이전 .9).
 - 「중요 인물 등장 때 다른 각도에서 정면」: dramaShot `o.face`(unit, 3D일 때) → `faceAngle(u)`(u.dir가 화면 아래를 향하는 각도, 72 표본) 쪽으로 IN 동안 회전(spin=그 각도−현재), z1=max(z0×1.9,1.2)≤1.6, shotTick 동안 face.vback=false(정면 그림). 연결: gcmdTick 첫 발견(hold 1.6), `bossIntroTick`(update, gcmdTick 뒤; 이야기 전투·playing·적장 보이고 아군 1100 안·판마다 한 번 `bossIntro`, dropReset 초기화) 「적장 ○○ 등장」. `bossTitle(b)`(지휘관 이름) — 적장 전사 장면 제목도 같은 함수(예전엔 battleCfg.boss가 문자열이 아니라 이름이 비었다).
+
+## 3인 대화 청명 크기·대화 그림 그림자 · 2026-12-05
+- 사용자 「청명 크기 문제, 너무 느려졌다」. Codex 27957fc의 3인 무대 규칙 `.vn-p{max-width:31%}` 때문에 칼을 든 넓은 그림 hero.webp가 폭에 걸려 키가 줄었다(390 화면 133→84px). `max-width:none`으로 바꿔 세 인물의 높이를 같게 했다(칼 끝이 옆 인물과 조금 겹친다). 말하지 않는 인물의 `drop-shadow`·`saturate` 필터를 없애고 `brightness(.9)`만 남겼다(휴대폰에서 큰 그림의 그림자 필터는 비싸다).
+- 속도 측정(헤드리스, CPU 4배 느리게): 대화 누름→그리기, 전투 프레임, 출진 시간이 Codex 변경 전(2ecbd8d)과 같다. 출진은 넓은 판에서 0.6~1초(c9: buildBlock 0.8초·flowEnsure 0.23초)로 원래부터 무겁다. 누른 뒤 1초쯤 늦게 반응하는 경우는 인물 첫 등장 소개(0.32초 쉼+1.1초 날아옴)다.
+- tests/vn-facing.cjs: 첫 화자가 왼쪽에 설 수 있게 되어(3인 무대) 자리와 상관없이 「왼쪽 자리는 오른쪽을, 오른쪽 자리는 왼쪽을 본다」로 검사.
