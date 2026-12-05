@@ -27,6 +27,6 @@ const r=await p.evaluate(async()=>{const open=async id=>{setRoute(id[0]==='x'?'x
 console.log(JSON.stringify(r));
 assert.ok(r.kinds.length>=4,'증원 종류 다양');assert.ok(r.grow[1]>r.grow[0],'증원이 갈수록 커짐');assert.equal(r.income0,0);assert.equal(r.income1,4,'서쪽 보급소 군량 +4/초');assert.ok(r.raidToWest,'보급 습격대는 우리가 쥔 보급소로');
 assert.ok(/턴/.test(r.chipHidden)&&/기병/.test(r.chipHidden),'봉화대 없이도 종류 표시(증원 예보)');assert.ok(/기병/.test(r.chipShown),'봉화대 있으면 종류 표시');assert.equal(r.siege,3,'공성대 구조물 3배');
-assert.equal(r.towerBuild,12);assert.ok(r.towerDone&&r.towerDmg>0,'망루 완공 후 사격');assert.ok(r.towerFx.pillars>0&&/망루 완공/.test(r.towerFx.banner),'망루 완공 빛기둥·알림 띠');assert.ok(r.towerCam<80,'턴 끝 완공도 카메라가 망루를 비춤');assert.ok(r.repair.wall&&r.repair.blocks&&r.repair.need===160,'무너진 성벽 재건');
+assert.equal(r.towerBuild,12);assert.ok(r.towerDone&&r.towerDmg>0,'망루 완공 후 사격');assert.ok(r.towerFx.pillars>0&&/망루 완공/.test(r.towerFx.banner),'망루 완공 빛기둥·알림 띠');/* 2026-12-05: 계획 첫 화면은 고른 부대(tests/plan-focus.cjs), 턴 끝 완공 비추기는 하지 않는다 */assert.ok(r.repair.wall&&r.repair.blocks&&r.repair.need===160,'무너진 성벽 재건');
 assert.ok(r.cine.z>=r.cine.z0*1.5&&r.cineCenter<60&&r.cineBack===r.cine.z0,'큰 사건 빠른 확대·복귀');assert.ok(r.passJoin.after>r.passJoin.before&&r.passJoin.behind&&r.passJoin.hold,'관문 뒤 수비대 합류');assert.ok(new Set(r.launched).size>=2,'실제 증원 종류 2가지 이상');assert.deepEqual(errors,[]);
 console.log('PASS varied escalating waves, supply raids and income, siege x3, watchtowers, wall rebuild, fast event close-up, gate-line reinforcement');await b.close()})();

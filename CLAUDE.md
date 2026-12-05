@@ -921,3 +921,7 @@
 - `realmCovered()`(200ms 캐시: VN 열림, #rmodal.on, #chronscreen·#chapcard·#prologue·#titlescreen 보임)면 덮인 첫 프레임만 그리고 지도 다시 그리기를 멈춘다(닫으면 바로 재개). backdrop-filter는 전부 삭제(#rmodal 바탕 #16120ed9로 진하게), #rmapwrap::before·#chronscreen::before의 blur 필터 삭제(밝기만). 새 UI에 backdrop-filter·큰 blur 필터를 쓰지 않는다.
 - 2026-12-05 후속(「서막 화면이 여전히 느리다」): 부팅 때 전투용 그림 344개·24MB(지형 HD 5.9MB·장수 일러스트 4.4MB·병사 걷기 4.3MB 등)를 한꺼번에 받아, 휴대폰에서는 서막·대화 그림이 그 뒤에 줄 서서 늦게 떴다. `battleAssets()`(한 번만: loadUnitArt·loadCompanionArt·loadAnim·loadPfx·loadMapArt·loadHdArt·loadBattleGroundArt)로 묶어 launchRealmBattle 첫머리, startChapter0 2.5초 뒤, openChapter 0.8초 뒤에 부른다. 부팅 때 받는 양 57개·4.4MB. 자동 검사 브라우저(navigator.webdriver)에서는 부팅 때 바로 부른다(그림이 미리 있다고 가정하는 검사 유지). 새 전투 그림 로더는 battleAssets에 넣는다.
 - 이 작업 전 main에서도 실패하던 검사: asset-library·hd-cliff·tap-feel·zoc-pathing.
+
+## 계획 단계 첫 화면은 고른 부대 · 2026-12-05
+- 사용자 「전략 모드로 돌아와 캐릭터 움직임을 정할 때 첫 화면은 무조건 그 캐릭터를 가운데」. 원인: apEndRound가 choose로 첫 부대를 비춘 뒤 cineTick이 실행 중 클로즈업을 정리하며 `cineHome(1)`로 클로즈업 전 화면(c0, 실행 시작 군주 시점)으로 되돌렸고, 턴 끝 완공의 `cine.plan`·큰 장면(dramaShot)도 카메라를 옮겼다.
+- cineTick은 planning이면 cineHome을 하지 않는다. apEndRound가 `cine.plan=null`·`planFocus=1`, `planFocusTick()`(loop, shotTick 뒤)이 shot·sweep·cine.plan·클로즈업·전장 대화가 모두 끝난 뒤 한 번 고른 부대 중심으로 focusPoint 미끄럼. 큰 장면은 그대로 보이고 끝나면 부대로 돌아온다. 턴 끝 시설 완공의 계획 중 비추기는 없어졌다(완공 배너·빛기둥은 그대로). `tests/plan-focus.cjs`, waves-defense의 towerCam 검사 삭제.
