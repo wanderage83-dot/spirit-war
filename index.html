@@ -2165,6 +2165,13 @@ function background(){withBaseMap(pixelRegionBackground)}
 const propCache=new Map();
 // Decorative meshes are kept separate from the terrain and pathfinding grids.
 let natureCache={region:'',width:0,chapter:null,items:[]};
+const FIELD_PROP_SETS={
+ city:['split-rock','moss-slab','rock-cairn','river-pebbles','quartz','shrub','supply-crates','stone-well'],
+ interior:['quartz','split-rock','supply-crates','stone-well'],
+ desert:['split-rock','rock-cairn','quartz','sand-spire','supply-crates'],
+ wet:['moss-slab','river-pebbles','split-rock','mushrooms','shrub','stone-well'],
+ field:['split-rock','moss-slab','rock-cairn','river-pebbles','quartz','mushrooms','shrub','supply-crates','stone-well']
+};
 function natureMesh(kind,seed,theme){
  const faces=[];
  let n=seed;
@@ -2192,14 +2199,76 @@ function natureMesh(kind,seed,theme){
    }
   }
  }
- if(['lantern','scenery-cart','townhouse','hall-column','desert-ruin'].includes(kind)){
-  const stone=['#777c74','#5f6760','#a8aaa0'],boards=['#9a7049','#6a492f','#b58c5e'];
-  const plate=(x,y,w,h,z)=>[[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z]].map(turn);
-  const tier=(x,y,w,h,low,high,tw,th,colors)=>{
-   const base=plate(x,y,w,h,low),top=plate(x,y,tw,th,high);
-   for(let j=0;j<4;j++)face([base[j],base[(j+1)%4],top[(j+1)%4],top[j]],colors[j%2]);
-   face(top,colors[2]);
-  };
+ const stone=['#777c74','#5f6760','#a8aaa0'],boards=['#9a7049','#6a492f','#b58c5e'];
+ const plate=(x,y,w,h,z)=>[[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z]].map(turn);
+ const tier=(x,y,w,h,low,high,tw,th,colors)=>{
+  const base=plate(x,y,w,h,low),top=plate(x,y,tw,th,high);
+  for(let j=0;j<4;j++)face([base[j],base[(j+1)%4],top[(j+1)%4],top[j]],colors[j%2]);
+  face(top,colors[2]);
+ };
+ function boulder(x,y,z,rx,ry,h,palette){
+  const bottom=[],shoulder=[],top=[];
+  for(let j=0;j<6;j++){
+   const a=j*Math.PI/3,shape=.85+random()*.29,dx=Math.cos(a)*rx*shape,dy=Math.sin(a)*ry*shape;
+   bottom.push(turn([x+dx*.83,y+dy*.83,z]));
+   shoulder.push(turn([x+dx,y+dy,z+h*.52]));
+   top.push(turn([x+dx*.62-2,y+dy*.58,z+h*(.87+random()*.13)]));
+  }
+  for(let j=0;j<6;j++){
+   const k=(j+1)%6;
+   face([bottom[j],bottom[k],shoulder[k],shoulder[j]],palette[j%2]);
+   face([shoulder[j],shoulder[k],top[k],top[j]],palette[j%2+1]);
+  }
+  face(top,palette[2]);
+ }
+ if(kind==='split-rock'){
+  const gray=theme==='bai'?['#8c7255','#ad8d68','#c7ab82']:['#616b69','#848f8b','#b3b9aa'];
+  boulder(-14,-2,0,26,26,49,gray);boulder(24,9,0,20,18,30,gray);
+ }else if(kind==='moss-slab'){
+  boulder(0,0,0,44,26,22,['#555f54','#748472','#96a65e']);
+  boulder(12,8,15,20,12,10,['#64734a','#7d9853','#aabd6f']);
+ }else if(kind==='rock-cairn'){
+  const ash=['#65665c','#858474','#b3aa8e'];
+  boulder(0,0,0,24,20,11,ash);boulder(-2,0,9,17,15,11,ash);
+  boulder(2,0,18,12,11,10,ash);boulder(0,1,27,8,7,10,ash);
+ }else if(kind==='river-pebbles'){
+  const wet=['#516d71','#7a9699','#a7bfc0'];
+  for(let j=0;j<6;j++)boulder((j%3-1)*22,(Math.floor(j/3)-.5)*22+(j%2)*5,0,9+random()*6,7+random()*4,5+random()*6,wet);
+ }else if(kind==='quartz'){
+  const pale=['#78828b','#afb8bf','#d9e5e8'];
+  boulder(-10,0,0,22,17,26,pale);boulder(16,7,0,15,13,16,pale);
+  boulder(-26,-14,0,10,8,13,pale);
+ }else if(kind==='sand-spire'){
+  const sand=['#93664a','#bc8b5d','#d8ad78'];
+  boulder(0,0,0,27,21,16,sand);boulder(-3,0,11,17,15,49,sand);
+  boulder(25,12,0,13,11,25,sand);
+ }else if(kind==='mushrooms'){
+  const cap=theme==='gui'?['#807194','#ad8db4','#d6a7c8']:['#904938','#bb684c','#e79c6e'];
+  for(const [x,y,h] of [[-14,0,16],[9,9,23],[17,-12,12]]){
+   tier(x,y,5,5,0,h,4,4,['#9c8976','#806c64','#cdb99b']);
+   boulder(x,y,h-2,10,9,8,cap);
+  }
+ }else if(kind==='shrub'){
+  branch([0,0,0],[5,2,24],4,2);
+  const leaves=['#753e3d','#a75646','#c47754'];
+  for(const [x,y,z] of [[-15,-2,6],[17,1,6],[3,13,8],[0,-5,18]])boulder(x,y,z,17,13,18,leaves);
+ }else if(kind==='supply-crates'){
+  for(const [x,y,w,h,z] of [[-12,4,29,24,0],[16,-7,21,22,0],[-11,4,18,17,24]]){
+   tier(x,y,w,w-3,z,z+h,w,w-3,boards);
+   for(const d of [-1,1])tier(x+d*w*.28,y,4,w-1,z+h,z+h+2,4,w-1,['#77543a','#62422c','#d1a36c']);
+  }
+ }else if(kind==='stone-well'){
+  const rim=['#737969','#5e685b','#a6ad93'],n=8;
+  const ring=(r,z)=>Array.from({length:n},(_,j)=>turn([r*Math.cos(j*2*Math.PI/n),r*Math.sin(j*2*Math.PI/n),z]));
+  const low=ring(24,0),outer=ring(25,26),inner=ring(16,26),water=ring(16,13);
+  face(water,'#477c86');
+  for(let j=0;j<n;j++){
+   const k=(j+1)%n;
+   face([low[j],low[k],outer[k],outer[j]],rim[j%2]);
+   face([water[j],water[k],inner[k],inner[j]],'#505e53');
+   face([outer[j],outer[k],inner[k],inner[j]],rim[2]);
+  }
+ }else if(['lantern','scenery-cart','townhouse','hall-column','desert-ruin'].includes(kind)){
   if(kind==='townhouse'){
    const plaster=['#ddc498','#b9a483','#f0d6aa'],tile=['#427c72','#365c59','#8ab5a3'];
    tier(0,0,86,71,0,10,82,67,stone);
@@ -2321,7 +2390,7 @@ function natureMesh(kind,seed,theme){
 function battleNature(){
  const chapter=battleCfg.campaign?.saga||null;
  if(natureCache.region===preparedRegion&&natureCache.width===WW&&natureCache.chapter===chapter)return natureCache.items;
- const items=[],props=[...forestProps,...borderProps],theme=regionMap().theme,setting=battleSetting();
+ const sites=[],props=[...forestProps,...borderProps],theme=regionMap().theme,setting=battleSetting();
  let seed=5329+Object.keys(REGION_MAPS).indexOf(battleRegion)*293;
  const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  const spacing=380*Math.pow(WS,.25),margin=90;
@@ -2338,8 +2407,25 @@ function battleNature(){
    wet&&choice<.76?'reed':
    !wet&&choice<.17&&(villageEdge||nearRoad(x/WS,y/WS,260/WS))?(choice<.11?'lantern':'scenery-cart'):
    choice<.26?'rock':choice<.42?'log':choice<.56?'snag':choice<.69?'pine':choice<.85?'flowers':'reed';
-  items.push({x,y,kind,size,faces:natureMesh(kind,seed,theme)});
+  sites.push({x,y,kind,size,wet,seed,shoulder:villageEdge||nearRoad(x/WS,y/WS,275/WS)});
  }
+ // Reuse existing decoration positions so the extra models keep each map's density.
+ const layout=battleLayout();
+ const set=FIELD_PROP_SETS[setting]||FIELD_PROP_SETS[layout==='marsh'?'wet':'field'];
+ const featured=[];
+ for(let i=0;i<set.length*3&&featured.length<10;i++){
+  const kind=set[i%set.length],building=kind==='stone-well'||kind==='supply-crates';
+  const start=Math.floor(sites.length*((i*.61803398875+.17)%1));
+  for(let offset=0;offset<sites.length;offset++){
+   const site=sites[(start+offset)%sites.length];
+   if(featured.some(p=>Math.hypot(site.x-p.x,site.y-p.y)<470))continue;
+   if(building&&(!site.shoulder||site.wet))continue;
+   if(kind==='river-pebbles'&&!site.wet&&layout==='marsh')continue;
+   if(site.kind==='townhouse'||site.kind==='desert-ruin')continue;
+   site.kind=kind;featured.push(site);break;
+  }
+ }
+ const items=sites.map(({x,y,kind,size,seed})=>({x,y,kind,size,faces:natureMesh(kind,seed,theme)}));
  natureCache={region:preparedRegion,width:WW,chapter,items};
  return items;
 }
