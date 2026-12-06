@@ -981,3 +981,8 @@
 ## 절벽 꼭대기 고원 꾸미기 · 2026-12-06
 - 사용자 「모래관(c6) 맵 퀄리티가 왜 이렇지, 숲 정도로」. 사용자 화면은 github.io 주소라 바닥 그림이 안 입혀진 옛 화면일 수 있다(공개 주소는 vercel). 그와 별개로 협곡·관문길·골짜기(`CLIFF_FORESTLESS`)의 절벽 꼭대기가 넓은 맨바닥이라 단조로웠다.
 - `MESA_DRESS`(false면 이전 그림): battleNature가 절벽 꼭대기(가운데와 상하좌우 80이 모두 cliff·높이 CLIFF_Z) 210×WS^.25 간격에 장식을 더한다(사막 바위·고사목·마른 풀·폐허, 귀왕 고사목·바위, 그 밖 소나무·바위·고사목·들꽃, 절반은 1~2개 곁 바위·소나무). drawBattleNature가 reliefHeight로 꼭대기 높이에 세운다. drawCliffRelief: 꼭대기 클립 안에 `mesaPattern(desert)`(256px 얼룩·금·풀 무늬, 사막 .8·그 밖 .55) 덧칠, `mesaRim`이 꼭대기 가장자리에 밝은 선(북·서)·그늘 선(남·동), 모래관(battleSetting desert)은 절벽 면 사암색 #a8784a·층리 갈색, 층리는 배율 .2 이상에서, 칸 테두리 선은 없앰. `CLIFF_SMOOTH`: cliffGrid 높이를 3×3 평균과 원래 값 중 작은 쪽으로(안쪽으로만 깎여 걷는 땅 높이는 그대로) 계단 모서리를 누그러뜨림. 판정·통행·저장 불변. `tests/mesa-dress.cjs`.
+
+## 신병 즉시 행군·절벽 면 세부 · 2026-12-06
+- 사용자 「신병은 소집 즉시 본대를 향해 출발, 중간에 적이 있으면 자동전투」. `JOIN_MARCH`(false면 옛 규칙)·`JOIN_AGGRO`260·`joinFoe(u,live)`(사거리+260 안·보이는·사격 선이 트인 가장 가까운 적, 구조물 제외). joining 아군은 합류 턴 정지(joinedRound)를 받지 않고 걷고, apCanStrike는 언제나 참·apStrike는 AP를 쓰지 않음(첫 타격에 「신병 · 길을 막은 적과 교전」 cue). update가 joinFoe를 목표로 삼아 대상에게 다가가 싸우고(regroup 끔), 적이 없으면 기존 joining 행군(본대 반경 .85 안이면 joining 해제). royal-guards의 신병 기대값 `!u.can`→`u.can`. `tests/recruit-march.cjs`(합류 턴 이동·막힌 길 자동 교전·뒤에 합류).
+- 사용자 「3D 절벽을 좀 더 디테일하게」. `CLIFF_DETAIL`(false면 이전 그림): drawCliffRelief가 모든 비탈 칸을 Path2D 하나로 바탕색+`cliffRockPattern(desert)`(128px 얼룩·짧은 금 무늬, 면을 따라 늘어나 결이 됨) 한 번 칠한 뒤 칸 묶음별 명암만 칠하고(묶음마다 7번 칠하던 것을 줄여 그리기 시간 유지), 층리 구간에 어두운 띠 둘·밝은 띠 하나(`bandD`·`bandL`)와 세로 균열(`crack`), `cliffFoot(c,B)`가 높이 0 모서리(절벽 발치)에 40px 그늘. 판정·충돌 불변. mesa-dress가 질감·발치 그늘 호출을 확인.
+
