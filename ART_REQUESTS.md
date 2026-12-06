@@ -818,7 +818,9 @@ Canva 크레딧이 없어 `tools/pixel-walk.py`로 장수 20명×4방향×4동�
 
 ---
 
-## 요청 12 · 단심 기마 그림(대화 전신 + 전장 4방향) — 상태: 요청서 작성(2026-12-06), 그림 대기
+## 요청 12 · 단심 기마 그림(대화 전신 + 전장 4방향) — 상태: ✓ 완료(2026-12-06, 게임 연결)
+
+> 2026-12-06 연결: `art-requests/request-12-dansim-ride/` 4장을 `tools/illust-ride.py`로 처리. 전장 `characters/illust/dir/dansim/<방향>.webp`(창끝~말발굽 키 330, 말발굽 중심 정렬, 같은 상자), 대화 전신 `characters/dansim.webp`·`fc/characters/dansim.webp`(fr, 키 489, 재채색 없음)를 덮어씀. `ILLUST_META.dansim` 갱신·`ILLUST_CAV`에 dansim 추가, 소개 「기병 지휘관」. 옛 걷는 그림은 git 기록에 남음.
 
 ### 왜 필요한가
 2026-12-06에 단심이 창병에서 **기병(「벽뢰 기병대」)**으로 바뀌었다. 그런데 대화 전신(`characters/dansim.webp`)과 전장 일러스트(`characters/illust/dir/dansim/*`)는 걸어 다니는 모습이라 말 탄 느낌이 없다. 비연·호연·사율처럼 **말을 탄 같은 인물**로 다시 그린다. 얼굴 초상(`portraits/companions/dansim.webp`)은 그대로 쓴다.
