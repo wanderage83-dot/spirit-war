@@ -1375,14 +1375,14 @@ function reliefHeight(x,y){
  return Math.max(height,cliffZ(x,y));
 }
 // 3D 절벽: 협곡·관문·골짜기 전장의 절벽 칸을 실제 높이로 올린다(그림 조각 대신 지형 메시라 어느 각도에서도 이어진다)
-const CLIFF_Z=96,CLIFF_G=40;let cliffRel={key:null};
-function cliffGrid(){const lay=battleLayout(),key=battleRegion+'|'+lay+'|'+WS+'|'+WW;if(cliffRel.key===key)return cliffRel;const on=CLIFF_FORESTLESS.includes(lay);cliffRel={key,on};if(!on)return cliffRel;const G=CLIFF_G,nx=Math.ceil(WW/G)+1,ny=Math.ceil(WH/G)+1,Z=new Float32Array(nx*ny),cl=(x,y)=>terrainAt(x,y)==='cliff'?1:0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*G,y=j*G;let n=0;for(const [dx,dy] of [[0,0],[-14,-14],[14,-14],[-14,14],[14,14]])n+=cl(x+dx,y+dy);Z[j*nx+i]=CLIFF_Z*Math.min(1,n/4)}Object.assign(cliffRel,{nx,ny,Z});return cliffRel}
+const CLIFF_Z=96,CLIFF_G=40,CLIFF_SMOOTH=true;let cliffRel={key:null};
+function cliffGrid(){const lay=battleLayout(),key=battleRegion+'|'+lay+'|'+WS+'|'+WW;if(cliffRel.key===key)return cliffRel;const on=CLIFF_FORESTLESS.includes(lay);cliffRel={key,on};if(!on)return cliffRel;const G=CLIFF_G,nx=Math.ceil(WW/G)+1,ny=Math.ceil(WH/G)+1,Z=new Float32Array(nx*ny),cl=(x,y)=>terrainAt(x,y)==='cliff'?1:0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*G,y=j*G;let n=0;for(const [dx,dy] of [[0,0],[-14,-14],[14,-14],[-14,14],[14,14]])n+=cl(x+dx,y+dy);Z[j*nx+i]=CLIFF_Z*Math.min(1,n/4)}if(CLIFF_SMOOTH){const S=Z.slice();for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(!S[k])continue;let t=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)t+=S[k+dj*nx+di]*(di||dj?1:4);Z[k]=Math.min(S[k],t/12)}}Object.assign(cliffRel,{nx,ny,Z});return cliffRel}
 function cliffZ(x,y){const c=cliffGrid();if(!c.on)return 0;const G=CLIFF_G,fx=Math.max(0,Math.min(c.nx-1.001,x/G)),fy=Math.max(0,Math.min(c.ny-1.001,y/G)),i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,k=j*c.nx+i,Z=c.Z;return(Z[k]*(1-u)+Z[k+1]*u)*(1-v)+(Z[k+c.nx]*(1-u)+Z[k+c.nx+1]*u)*v}
-function drawCliffRelief(){if(!hasRelief())return;const c=cliffGrid();if(!c.on)return;const {nx,ny,Z}=c,G=CLIFF_G,[lx,ly]=flowLift(),w=worldBounds(),i0=Math.max(0,Math.floor(w.x/G)-4),i1=Math.min(nx-2,Math.ceil((w.x+w.w)/G)+4),j0=Math.max(0,Math.floor(w.y/G)-4),j1=Math.min(ny-2,Math.ceil((w.y+w.h)/G)+4),col=pixelColors(),base=col.rock||'#6c6458',B=Array.from({length:7},()=>[]),top=[];
+function drawCliffRelief(){if(!hasRelief())return;const c=cliffGrid();if(!c.on)return;const {nx,ny,Z}=c,G=CLIFF_G,[lx,ly]=flowLift(),w=worldBounds(),i0=Math.max(0,Math.floor(w.x/G)-4),i1=Math.min(nx-2,Math.ceil((w.x+w.w)/G)+4),j0=Math.max(0,Math.floor(w.y/G)-4),j1=Math.min(ny-2,Math.ceil((w.y+w.h)/G)+4),col=pixelColors(),desert=battleSetting()==='desert',base=desert?'#a8784a':col.rock||'#6c6458',B=Array.from({length:7},()=>[]),top=[];
  const P=(i,j)=>{const z=Z[j*nx+i];return[i*G+lx*z,j*G+ly*z]};
  for(let j=j0;j<=j1;j++){let run=-1;for(let i=i0;i<=i1+1;i++){const k=j*nx+i,a=i<=i1?Z[k]:0,b=i<=i1?Z[k+1]:0,cc=i<=i1?Z[k+nx]:0,d=i<=i1?Z[k+nx+1]:0,full=i<=i1&&a>=CLIFF_Z&&b>=CLIFF_Z&&cc>=CLIFF_Z&&d>=CLIFF_Z;if(full){if(run<0)run=i}else{if(run>=0){top.push([run,j,i]);run=-1}if(i<=i1&&(a||b||cc||d)){const gx=((b-a)+(d-cc))/(2*G),gy=((cc-a)+(d-b))/(2*G),sh=(-(-.42)*gx-(-.55)*gy)*.9;B[Math.max(0,Math.min(6,Math.round(3+sh*3)))].push([i,j])}}}}
- ctx.save();for(let q=0;q<7;q++){if(!B[q].length)continue;ctx.beginPath();for(const [i,j] of B[q]){const a=P(i,j),b=P(i+1,j),cc=P(i+1,j+1),d=P(i,j+1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(cc[0],cc[1]);ctx.lineTo(d[0],d[1]);ctx.closePath()}ctx.fillStyle=base;ctx.fill();const t=(q-3)/3;ctx.fillStyle=t<0?'rgba(10,14,22,'+(-t*.55)+')':'rgba(255,240,200,'+(t*.32)+')';ctx.fill();ctx.strokeStyle='rgba(20,18,14,.18)';ctx.lineWidth=1.2;ctx.stroke()}
- if(viewScale>=.65){
+ ctx.save();for(let q=0;q<7;q++){if(!B[q].length)continue;ctx.beginPath();for(const [i,j] of B[q]){const a=P(i,j),b=P(i+1,j),cc=P(i+1,j+1),d=P(i,j+1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(cc[0],cc[1]);ctx.lineTo(d[0],d[1]);ctx.closePath()}ctx.fillStyle=base;ctx.fill();const t=(q-3)/3;ctx.fillStyle=t<0?'rgba(10,14,22,'+(-t*.55)+')':'rgba(255,240,200,'+(t*.32)+')';ctx.fill();if(!MESA_DRESS){ctx.strokeStyle='rgba(20,18,14,.18)';ctx.lineWidth=1.2;ctx.stroke()}}
+ if(viewScale>=(MESA_DRESS?.2:.65)){
   // Rock bands follow the sloped surface rather than the screen axes.
   ctx.beginPath();
   const blend=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -1398,9 +1398,19 @@ function drawCliffRelief(){if(!hasRelief())return;const c=cliffGrid();if(!c.on)r
     ctx.moveTo(...l);ctx.lineTo(m[0]+1.5,m[1]-2);ctx.lineTo(...r);
    }
   }
-  ctx.strokeStyle='#24282c50';ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle=desert?'#5a361c66':'#24282c50';ctx.lineWidth=2;ctx.stroke();
  }
- if(top.length){ctx.beginPath();for(const [i0r,j,i1r] of top){const x0=i0r*G+lx*CLIFF_Z,y0=j*G+ly*CLIFF_Z;ctx.rect(x0,y0,(i1r-i0r)*G,G)}ctx.clip();ctx.imageSmoothingEnabled=!pixelBattlefield();ctx.drawImage(bg,lx*CLIFF_Z,ly*CLIFF_Z,WW,WH);ctx.fillStyle='rgba(255,245,220,.06)';ctx.fillRect(lx*CLIFF_Z,ly*CLIFF_Z,WW,WH)}ctx.restore()}
+ if(top.length){ctx.beginPath();for(const [i0r,j,i1r] of top){const x0=i0r*G+lx*CLIFF_Z,y0=j*G+ly*CLIFF_Z;ctx.rect(x0,y0,(i1r-i0r)*G,G)}ctx.clip();ctx.imageSmoothingEnabled=!pixelBattlefield();ctx.drawImage(bg,lx*CLIFF_Z,ly*CLIFF_Z,WW,WH);ctx.fillStyle='rgba(255,245,220,.06)';ctx.fillRect(lx*CLIFF_Z,ly*CLIFF_Z,WW,WH);if(MESA_DRESS){const mp=mesaPattern(desert);if(mp){ctx.save();ctx.translate(lx*CLIFF_Z,ly*CLIFF_Z);ctx.fillStyle=mp;ctx.globalAlpha=desert?.8:.55;ctx.fillRect(i0*G,j0*G,(i1-i0+2)*G,(j1-j0+2)*G);ctx.restore()}}}ctx.restore();if(MESA_DRESS&&top.length)mesaRim(c,top,lx,ly,desert)}
+// 협곡·관문길·골짜기 절벽 꼭대기(고원) 꾸미기: 바위 무늬·금·풀 얼룩 무늬를 덧칠하고, 꼭대기 가장자리에 밝은 테두리와 그늘을 둘러 단조로운 평면을 없앤다(그림만, 판정 불변)
+let MESA_DRESS=true;const mesaPats={};
+function mesaPattern(desert){const k=desert?'d':'r';if(mesaPats[k]!==undefined)return mesaPats[k];const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d');let sd=desert?77:91;const R=()=>((sd=(Math.imul(sd,1664525)+1013904223)>>>0)/4294967296);
+ const blot=(n,cols,r0,r1,a)=>{for(let i=0;i<n;i++){const x=R()*N,y=R()*N,r=r0+R()*(r1-r0);g.globalAlpha=a*(.5+R()*.5);g.fillStyle=cols[i%cols.length];for(const [ox,oy] of [[0,0],[N,0],[-N,0],[0,N],[0,-N]]){g.beginPath();g.ellipse(x+ox,y+oy,r,r*(.55+R()*.4),R()*3,0,7);g.fill()}}};
+ if(desert){blot(14,['#c79a62','#b8864f'],40,90,.55);blot(18,['#6e4524','#8a5a30'],14,40,.32);blot(26,['#f1d29a','#e6be7e'],8,22,.35);blot(16,['#7c7a3c','#5f6a34'],4,9,.6)}else{blot(18,['#2b2e2a','#3c403a'],14,40,.3);blot(22,['#c8c4b4','#a8a898'],8,20,.28);blot(20,['#4d6a3a','#3d5a30'],5,12,.5)}
+ g.globalAlpha=desert?.5:.45;g.strokeStyle=desert?'#4a2a12':'#1c1e1c';g.lineWidth=1.4;for(let i=0;i<9;i++){let x=R()*N,y=R()*N;g.beginPath();g.moveTo(x,y);for(let s=0;s<5;s++){x+=(R()-.5)*44;y+=(R()-.5)*44;g.lineTo(x,y)}g.stroke()}
+ g.globalAlpha=1;try{return mesaPats[k]=ctx.createPattern(cv,'repeat')}catch(e){return mesaPats[k]=null}}
+function mesaRim(c,top,lx,ly,desert){const {nx,Z}=c,G=CLIFF_G,full=(i,j)=>Z[j*nx+i]>=CLIFF_Z&&Z[j*nx+i+1]>=CLIFF_Z&&Z[(j+1)*nx+i]>=CLIFF_Z&&Z[(j+1)*nx+i+1]>=CLIFF_Z,ox=lx*CLIFF_Z,oy=ly*CLIFF_Z,lit=new Path2D(),dark=new Path2D();
+ for(const [a,j,b] of top)for(let i=a;i<b;i++){const x=i*G+ox,y=j*G+oy;if(!full(i,j-1)){lit.moveTo(x,y);lit.lineTo(x+G,y)}if(i===a&&!full(i-1,j)){lit.moveTo(x,y);lit.lineTo(x,y+G)}if(!full(i,j+1)){dark.moveTo(x,y+G);dark.lineTo(x+G,y+G)}if(i===b-1&&!full(i+1,j)){dark.moveTo(x+G,y);dark.lineTo(x+G,y+G)}}
+ ctx.save();ctx.lineCap='round';ctx.strokeStyle=desert?'rgba(255,232,180,.75)':'rgba(235,235,220,.55)';ctx.lineWidth=5;ctx.stroke(lit);ctx.strokeStyle=desert?'rgba(70,40,18,.45)':'rgba(15,18,20,.45)';ctx.lineWidth=4;ctx.stroke(dark);ctx.restore()}
 function project(x,y,z=reliefHeight(x,y)){
  if(!battleAngle)return{x:(x-y)*ISO+WH*ISO,y:(x+y)*.5-z};
  const c=battleCos,d=battleSin,wx=x-WW/2,wy=y-WH/2;
@@ -2463,6 +2473,10 @@ function battleNature(){
    site.kind=kind;featured.push(site);break;
   }
  }
+ if(MESA_DRESS&&CLIFF_FORESTLESS.includes(layout)){const sp=210*Math.pow(WS,.25),high=(x,y)=>[[0,0],[-80,0],[80,0],[0,80],[0,-80]].every(([dx,dy])=>terrainAt(x+dx,y+dy)==='cliff'&&cliffZ(x+dx,y+dy)>=CLIFF_Z-1);
+  for(let y0=sp/2;y0<WH;y0+=sp)for(let x0=sp/2;x0<WW;x0+=sp){const x=x0+(rng()-.5)*sp*.85,y=y0+(rng()-.5)*sp*.85,ch=rng(),size=.8+rng()*.6;if(!high(x,y))continue;
+   const kind=setting==='desert'?(ch<.46?'rock':ch<.68?'snag':ch<.9?'reed':'desert-ruin'):theme==='gui'?(ch<.55?'snag':ch<.85?'rock':'reed'):(ch<.4?'pine':ch<.68?'rock':ch<.84?'snag':'flowers');
+   sites.push({x,y,kind,size,seed});for(let q=ch<.55&&kind!=='desert-ruin'?1+(ch<.25):0;q>0;q--){const a=rng()*6.3,d=60+rng()*60,x2=x+Math.cos(a)*d,y2=y+Math.sin(a)*d;if(high(x2,y2))sites.push({x:x2,y:y2,kind:kind==='pine'?'pine':'rock',size:.55+rng()*.35,seed:seed+7})}}}
  const items=sites.map(({x,y,kind,size,seed})=>({x,y,kind,size,faces:natureMesh(kind,seed,theme)}));
  natureCache={region:preparedRegion,width:WW,chapter,items};
  return items;
