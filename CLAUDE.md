@@ -959,3 +959,11 @@
 - `frontHard(u,t)`를 일반화: 우리 편(side 0)이 적·제3세력(side≥1)을 정면(attackAspect 'front')에서 치면 ×`FRONT_ALL`.5, 궁병·공병·사거리 360 초과는 ×`FRONT_RANGED`.7. 정면 방패진 판(c.front)의 적장·호위·hold 적은 기존 `FRONT_HARD`.45. 구조물·수레·패주·잠든 적 제외, 적의 공격은 그대로. 옆 ×1.5·뒤 ×2는 기존(정면 대비 옆 3배·뒤 4배). 표식 「정면 ×½」, 공격 대상 고르기 띠·HELP 상성 「정면은 절반(활 ×0.7)」.
 - 목적지 도달(goal reach, 지금 c5): `reachHarass(h,s)`를 goalTick reach 분기에서 호출. 군주와 목적지 첫 거리 `s.d0`(최소 900)의 70%·45%·22% 안으로 들어올 때마다(`REACH_WAVES`) 군주~목적지 선 55% 지점 좌우에 저지대(창8·활6 / 방패8·기병6 / 창10·방패8·활6, 적 배율 .8~1.6)를 spawnAt(1,10)로 세우고 군주를 노리게(order attack·focus 군주·`harass`), 군주 1600 안의 가까운 적 부대 둘도 군주에게 돌린다. 첫 번째는 붉은 경보, 그 뒤는 주황 배너, 클로즈업 pri2. `REACH_HARASS=false`면 끔. 전투 임시 상태라 저장 불변.
 - 검사 `tests/front-reach.cjs`(정면 = 뒤의 1/4·활 정면 0.7·적 공격 불변·저지대 세 번·다가갈수록 늘어남·군주를 노림). matchups·cohesion-flanks는 옛 상성 수치를 재므로 시작 때 `FRONT_ALL=FRONT_RANGED=1`.
+
+## 본진 정문·건물 전멸 패배 · 2026-12-06
+- 사용자 「기지의 문을 뚫어야, 업그레이드 건물이 파괴되면 업그레이드가 사라짐, 모든 건물이 다 파괴되면 게임 오버」. initFort가 앞 성벽 사이 빈틈(본진 기준 x2400·y3900, 280×60)에 `structure:'wall'`+`door:1` 정문(체력 2400)을 둔다. 성벽 수 5→6(fortress-smoke·big-map 기대값 갱신).
+- `doorTick`(update의 baseAlarmTick 뒤, .25초): 적·제3세력 병사(구조물·패주·잠듦 제외)가 `DOOR_R`600 안이면 닫고 아니면 연다. 문 사각형+22 안에 아무 유닛이나 있으면 닫지 않고 `u.jam`(이름표 「병사가 있어 못 닫음」). `fortBlocked`가 열린 정문을 막힘으로 보지 않고, 바꿀 때 `doorCells`가 문 둘레 칸의 blockGrid·cellOK만 다시 계산한다(buildBlock 전체 재계산 없음). 길찾기 격자는 양 편 공통이라 닫힌 동안 우리 부대도 못 나간다.
+- 그리기: 3D는 queueReliefWall 대신 `drawBaseDoor`→`drawReliefGate(u,open)`(열리면 문짝 없이 기둥·지붕만), 평면은 기둥·문짝 코드 그림. 부서지면 「정문 터」.
+- `fortDown`: 정문 붕괴는 alertBanner 「정문이 뚫렸다」, 시설 붕괴는 `branch=null`(강화 사라짐·다시 지을 때 새로 고르고 낸다), 본진 건물 붕괴는 남은 시설·망루 수 경보. 패배 판정 `baseFallen()`: 본진(baseMain)과 살아 있는 시설·망루가 모두 없을 때(성벽·정문 제외), loseReason 'keep'. 본진이 무너지면 기존대로 충원·건설·보수는 막힌다.
+- `tests/base-gate.cjs`(처음 열림·병사 있으면 못 닫음·적이 오면 닫힘·길 없음·멀어지면 열림·부수면 길·시설 강화 사라짐·건물 남으면 계속·모두 무너지면 패배). c4·c2·x3 실전 시뮬레이션에서 적이 문을 닫게 한 뒤 3~10턴에 정문을 부수고 본진을 친다.
+
