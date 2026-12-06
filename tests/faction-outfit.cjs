@@ -7,7 +7,7 @@ out[on]=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t))
 console.log(JSON.stringify(out));const A=out[true],B=out[false];
 assert.equal(A.comp.o_muk,'fc/characters/pixel/mukcheol.webp');assert.equal(A.comp.o_seol,'fc/characters/pixel/seolhwa.webp');assert.equal(A.comp.o_bi,'fc/characters/pixel/biyeon.webp');assert.equal(A.comp.o_heuk,'characters/pixel/heukcheol.webp','귀왕군 그대로');assert.equal(A.comp.o_baek,'characters/pixel/baekryun.webp','통일파 그대로');
 for(const f of['qing','xuan','bai','zhu'])assert(A.ruler[f].startsWith('fc/'),f);assert(!A.ruler.gui.startsWith('fc/'));assert(A.dir.startsWith('fc/characters/pixel/dir/hero/'));assert(!A.dirGui.startsWith('fc/'));assert(A.walk.startsWith('fc/characters/pixel/walk/mukcheol/'));
-assert.deepEqual(A.vn,['characters/dialogue/cheongmyeong-sd-v10.webp','characters/factions/mujin.webp']);assert(!A.face.startsWith('fc/'),'초상 그대로');
+assert.deepEqual(A.vn,['hero.webp','characters/factions/mujin.webp']);assert(!A.face.startsWith('fc/'),'초상 그대로');
 for(const v of Object.values(B.comp).concat(Object.values(B.ruler),[B.dir,B.walk],B.vn))assert(!String(v).startsWith('fc/'),'끄면 원래 그림 '+v);
 assert.deepEqual(A.bad,[]);assert.deepEqual(B.bad,[]);assert.deepEqual(A.errs,[]);assert.deepEqual(B.errs,[]);
 // 사본은 원본과 같은 크기·투명도이고 그림이 실제로 달라졌다
