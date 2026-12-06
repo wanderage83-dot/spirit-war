@@ -967,3 +967,5 @@
 - `fortDown`: 정문 붕괴는 alertBanner 「정문이 뚫렸다」, 시설 붕괴는 `branch=null`(강화 사라짐·다시 지을 때 새로 고르고 낸다), 본진 건물 붕괴는 남은 시설·망루 수 경보. 패배 판정 `baseFallen()`: 본진(baseMain)과 살아 있는 시설·망루가 모두 없을 때(성벽·정문 제외), loseReason 'keep'. 본진이 무너지면 기존대로 충원·건설·보수는 막힌다.
 - `tests/base-gate.cjs`(처음 열림·병사 있으면 못 닫음·적이 오면 닫힘·길 없음·멀어지면 열림·부수면 길·시설 강화 사라짐·건물 남으면 계속·모두 무너지면 패배). c4·c2·x3 실전 시뮬레이션에서 적이 문을 닫게 한 뒤 3~10턴에 정문을 부수고 본진을 친다.
 
+## 임무 확인 단추 · 2026-12-06
+- 사용자 「미션 확인할 수 있는 버튼」. setupBattleHUD가 #phasehud의 본진 단추 앞에 `#missionbtn`(「📜 임무」), #goalchip은 pointer-events auto·onclick으로 같은 창을 연다. `openMission()`은 도움말 창(#hmodal)을 빌려 쓰고 openHelp와 같은 helpPaused로 멈췄다가 closeHelp로 이어 간다. `missionHTML()`: 장 번호·제목, 🏆 goalHeadline, 진행 goalText·dramaText, 패배 조건(군주 전사·본진·시설·망루 전멸·호송 수레·턴 제한, 받침 `jo`로 이/가), 이 판의 특징(FORM_INFO·정면 반감·정면 방패진·매복·쫓기는 몸·항복·thirdText·passText·정문 상태), raidText, 「📍 목표 위치 보기」(`missionLook`, goalMarks 첫 표식으로 focusPoint 미끄럼). 높이 ≤500이면 두 칸(.mis grid). 320·390·844×390·1280 무스크롤. `tests/mission-panel.cjs`.
