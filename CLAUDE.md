@@ -969,3 +969,11 @@
 
 ## 임무 확인 단추 · 2026-12-06
 - 사용자 「미션 확인할 수 있는 버튼」. setupBattleHUD가 #phasehud의 본진 단추 앞에 `#missionbtn`(「📜 임무」), #goalchip은 pointer-events auto·onclick으로 같은 창을 연다. `openMission()`은 도움말 창(#hmodal)을 빌려 쓰고 openHelp와 같은 helpPaused로 멈췄다가 closeHelp로 이어 간다. `missionHTML()`: 장 번호·제목, 🏆 goalHeadline, 진행 goalText·dramaText, 패배 조건(군주 전사·본진·시설·망루 전멸·호송 수레·턴 제한, 받침 `jo`로 이/가), 이 판의 특징(FORM_INFO·정면 반감·정면 방패진·매복·쫓기는 몸·항복·thirdText·passText·정문 상태), raidText, 「📍 목표 위치 보기」(`missionLook`, goalMarks 첫 표식으로 focusPoint 미끄럼). 높이 ≤500이면 두 칸(.mis grid). 320·390·844×390·1280 무스크롤. `tests/mission-panel.cjs`.
+
+## 정문은 아군만 통과·두꺼운 성벽·본진 함락·기병 밸런스 · 2026-12-06
+- 사용자 「벽을 부술 때까지 적은 못 들어가고 아군은 들어감, 두꺼운 벽 또는 잘 부서지는 문, 가운데 본진 건물을 부수면 함락, 망루·시설은 강화만 취소, 청명 쪽 한 명을 기병으로, 기병은 적으면 유격대·많으면 강함, 직선 돌격 강·옆 취약, 방향 전환 지연」. 위 「본진 정문·건물 전멸 패배」 항목의 닫힘·격자 교체·모두 무너져야 패배 규칙은 이것으로 대체.
+- 정문: `fortBlocked`가 정문을 막힘으로 보지 않는다. `doorFill()`(buildBlock 끝)이 살아 있는 정문 둘레를 `doorGrid`(FINE 칸)·`doorCellG`(길찾기 칸)에 표시하고, `walkSide`가 0이 아닐 때만 walkable·findPath가 그 칸을 막는다. update의 유닛 루프가 이동 직전 `walkSide=u.side`, 루프 첫머리·이동 뒤·separateUnits 앞에서 0으로. 아군은 언제나 통과, 적·제3세력은 정문이 부서질 때까지 막힘. doorTick은 그림만(적 600 안이면 닫힌 그림), 정문 체력 1800. `WALL_DMG`.3: 정문이 아닌 아군 성벽은 hit 피해 ×.3(공성 ×3은 그대로).
+- 패배 `baseFallen()`=본진 건물(baseMain) hp≤0. 시설·망루 붕괴는 강화만 사라짐(branch=null). 임무 창·패배 문구·HELP 갱신.
+- 기병: `HORSE_MASS`·`horseCount(u)`(같은 편 기병 `HORSE_MASS_R`420 안)·`horseMass` = clamp(.55+(n−3)×.115, .55, 1.7)를 matchupInfo `mass`로 total에 곱함(라벨 「적은 기병 · 유격」/「기병 대군」). 기병이 맞을 때 측면 ×`HORSE_SIDE`1.5·후방 ×`HORSE_BACK`1.3 추가(측면 2.25·후방 2.6, 표시 「기병 측면 ×」). 진행 방향이 크게 바뀌면(dot<.65) `u.turnT=HORSE_TURN`.6초 동안 속도 ×`HORSE_TURN_SPD`.35, run 0.
+- 단심(o_dan) 창병→기병: HERO_TYPES·SQUAD_NAME 「벽뢰 기병대」·COMPANIONS type/role·연습 편성. 전장 일러스트는 걷는 그림 그대로(말 탄 그림 필요). 필살기 「벽뢰 창진」은 그대로.
+- 옛 수치 검사는 시작 때 끈다: matchups·cohesion-flanks·movement-cavalry `HORSE_MASS=false;HORSE_SIDE=HORSE_BACK=1;HORSE_TURN=0`, flank-wrap `HERO_TYPES.o_dan='spear'`. `tests/base-gate.cjs`(편별 통과·성벽 ×.3·돌파·시설 강화만·본진 함락) 재작성, `tests/cavalry-balance.cjs` 추가. 실전(c4) 정문 10~14턴에 돌파.

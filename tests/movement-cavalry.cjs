@@ -1,7 +1,7 @@
 // 나무 사이 통과, 기병 첫 돌격/재돌격/정지 피해 단계와 치고 빠지기, 방패·호위대 1 AP 공격, 12초 턴.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),assert=require('node:assert/strict');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium'}),p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(process.argv[2]||'http://127.0.0.1:8797/');await p.waitForTimeout(800);
-const r=await p.evaluate(()=>{const o={};const go=c=>{setRoute('qing');newRealm();showRealm();launchChapter(c);hideBattleVoice&&hideBattleVoice();events=[];nextRaid=1e9};
+const r=await p.evaluate(()=>{const o={};const go=c=>{setRoute('qing');newRealm();showRealm();HORSE_MASS=false;HORSE_SIDE=HORSE_BACK=1;HORSE_TURN=0;launchChapter(c);hideBattleVoice&&hideBattleVoice();events=[];nextRaid=1e9};
  o.turn=AP_TURN;o.runLabel=$('#apready-run')?.textContent||'';
  // 1) 나무 줄기 막힘 비율: 장 0·2·3의 나무 4그루씩, 바로 아래에서 위로 통과 (최대 4턴)
  let tot=0,fail=0,whole=0;for(const ci of [0,2,3]){for(let k=0;k<4;k++){go(SAGA[ci]);units.filter(v=>v.side&&v.type!=='boss').forEach(v=>v.hp=0);const boss=units.find(v=>v.type==='boss');boss.x=200;boss.y=200;boss.speed=0;boss.damage=0;const t=forestProps.filter(t=>t.block&&t.x>700&&t.x<WW-700&&t.y>700&&t.y<WH-700&&walkable(t.x,t.y+330)&&walkable(t.x,t.y-330))[k];if(!t)continue;const us=apUnits(1),c=centroid(us);us.forEach(u=>{u.x+=t.x-c.x;u.y+=t.y+330-c.y;if(!walkable(u.x,u.y)){const q=nearestCell(u.x,u.y);u.x=q.x;u.y=q.y}u.tx=u.x;u.ty=u.y;u.order='hold';u.path=null});
