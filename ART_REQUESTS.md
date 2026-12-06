@@ -815,3 +815,52 @@ Canva 크레딧이 없어 `tools/pixel-walk.py`로 장수 20명×4방향×4동�
 ### 게임에 넣기(그림이 올라오면 Claude가 연결)
 - 공병: fr은 루트 `eng.webp`(지금 `artSrc`의 eng→spear 대체를 없앰), fl·br·bl은 `characters/soldier-dir/eng/`에 높이 384로 넣고 `SOLDIER_DIR_READY.eng`·`SOLDIER_FOOT.eng`(눈으로 잰 발)를 더한다. `tools/soldier-dir.py`의 병종 목록에 eng 추가. 망치 표시(`engBadge`)는 뺀다.
 - 투석기: `characters/props/catapult-{ready,fire}.webp`, `drawCatapult`가 코드 그림 대신 쏜 뒤 약 2초 동안 fire, 그 밖 ready를 그리고 진영색 깃발·체력 막대는 지금처럼 코드로 얹는다. 그림이 없으면 지금 코드 그림을 쓴다.
+
+---
+
+## 요청 12 · 단심 기마 그림(대화 전신 + 전장 4방향) — 상태: 요청서 작성(2026-12-06), 그림 대기
+
+### 왜 필요한가
+2026-12-06에 단심이 창병에서 **기병(「벽뢰 기병대」)**으로 바뀌었다. 그런데 대화 전신(`characters/dansim.webp`)과 전장 일러스트(`characters/illust/dir/dansim/*`)는 걸어 다니는 모습이라 말 탄 느낌이 없다. 비연·호연·사율처럼 **말을 탄 같은 인물**로 다시 그린다. 얼굴 초상(`portraits/companions/dansim.webp`)은 그대로 쓴다.
+
+### 첨부 파일
+| 단계 | 첨부 | 용도 |
+|---|---|---|
+| 12-1 | `fc/characters/dansim.webp` | 단심 본인(얼굴·머리·청룡 남색 갑옷·창·허리 장부 주머니) |
+| 12-1 | `characters/biyeon.webp` | 화풍·말 크기·기수 비율 참고(말 탄 SD) |
+| 12-2 | 12-1 결과 `dansim-ride.png` | 같은 인물·같은 말 |
+| 12-2 | `art-requests/request-10-standing/exports/hoyeon/hoyeon-{fl,br,bl}.png` 중 같은 방향 1장 | 말이 그 방향으로 돌았을 때의 각도 참고(인물·말 생김새는 따라 하지 않음) |
+
+### 만들 그림 4장
+| 파일 이름 | 방향 | 쓰는 곳 |
+|---|---|---|
+| `dansim-ride.png` | fr(앞-오른쪽) | 대화 전신·인물 소개·컷인, 전장 오른쪽 앞 |
+| `dansim-ride-fl.png` | fl(앞-왼쪽) | 전장 |
+| `dansim-ride-br.png` | br(뒤-오른쪽 위) | 전장 |
+| `dansim-ride-bl.png` | bl(뒤-왼쪽 위) | 전장 |
+
+### ChatGPT 프롬프트
+
+**12-1 · 기본 기마 그림 (첨부: `fc/characters/dansim.webp`, `characters/biyeon.webp`)**
+> The first attached image is the character "Dansim", a young woman cavalry commander of the Azure Dragon kingdom. Draw the SAME character riding a horse, in the exact art style of the second attached image (cute chibi SD anime illustration, about 2.5 heads tall, clean dark-brown outlines, soft cel shading, bright colors). Keep her face, brown shoulder-length hair, calm serious expression, dark navy-blue lamellar armor with blue cloth details, the small ledger pouch at her hip, and her long spear with the red-and-blue tassel held in the same hand as in the first image, now held upright like a cavalry lance. She sits firmly in the saddle, both legs on the horse, one hand on the reins. The horse: a sturdy dark bay war horse (deep brown body, black mane and tail) in the same cute chibi proportions as the horse in the second image, with navy-blue and silver tack, a small blue cloth saddle blanket with a simple dragon-scale pattern, and two small grain sacks tied behind the saddle. Front three-quarter view at 45 degrees, rider and horse turned to face the viewer's RIGHT (toward the lower right), seen slightly from above. The whole horse is visible including all four hooves. Same overall size and framing as the second image. Single character with her horse only, transparent background, no shadow, no ground, no text, no border, nothing cropped. Not pixel art, not 3D, not realistic.
+
+저장: `dansim-ride.png`
+
+**12-2 · 나머지 방향 3장 (첨부: `dansim-ride.png` + 같은 방향 호연 그림 1장, 방향마다 한 번)**
+> The first attached image is the character "Dansim" on her horse. Draw the SAME rider and the SAME horse, {방향}. Use the second attached image ONLY as a reference for how a chibi horse and rider look from this angle; do not copy its character, colors or horse. Keep exactly: her face, hair, dark navy-blue armor, ledger pouch, the long spear with the red-and-blue tassel in the same hand as in the first image (do not mirror the character), the dark bay horse with black mane and tail, navy-blue and silver tack, blue saddle blanket and grain sacks. Rider and horse face the same way. Same chibi proportions, same size as the first image, clean dark-brown outlines, soft cel shading, anime illustration. The whole horse is visible including all four hooves. Transparent background, no shadow, no ground, no text, nothing cropped.
+
+`{방향}` 자리:
+- **fl** (저장 `dansim-ride-fl.png`, 호연 `hoyeon-fl.png` 첨부) → `turned to face the viewer's LEFT: front three-quarter view at 45 degrees, face and chest visible, rider and horse looking toward the lower left`
+- **br** (저장 `dansim-ride-br.png`, 호연 `hoyeon-br.png` 첨부) → `seen from behind at a 45-degree back diagonal, rider and horse turned away from the viewer toward the upper RIGHT, the back of her head and the horse's hindquarters visible`
+- **bl** (저장 `dansim-ride-bl.png`, 호연 `hoyeon-bl.png` 첨부) → `seen from behind at a 45-degree back diagonal, rider and horse turned away from the viewer toward the upper LEFT, the back of her head and the horse's hindquarters visible`
+
+### 확인 기준
+- [ ] 네 장 모두 같은 얼굴·남색 갑옷·창(같은 손)·같은 말(짙은 갈색, 검은 갈기, 남색 마구)
+- [ ] 방향: fl은 얼굴이 왼쪽 아래, br·bl은 뒤통수와 말 엉덩이가 보이고 각각 오른쪽 위·왼쪽 위로 향함
+- [ ] 말발굽 네 개까지 전부 보임, 투명 배경(안 되면 흰 단색), 글자·그림자·바닥 없음
+- [ ] 비연 그림과 나란히 놓았을 때 말 크기·기수 비율이 비슷함
+
+### 게임에 넣기(그림이 오면 Claude가 연결)
+- `dansim-ride.png` → `characters/dansim-ride.webp`(대화 전신, COMPANIONS `o_dan.sprite` 교체). 이미 청룡 남색이라 `fc/` 재채색은 하지 않는다(`FC_NAMES`에서 이 그림은 빼거나 같은 그림을 둔다).
+- 네 방향 → `tools/illust-leaders.py`로 잘라 `characters/illust/dir/dansim/<fr|fl|br|bl>.webp` 덮어쓰기, `ILLUST_META.dansim` 다시 재고 `ILLUST_CAV`에 `dansim` 추가(코드 걸음 대신 기병 한 장 그림).
+- 함께 고칠 것: 단심 소개(bio)의 「창병 지휘관」 문구를 기병 지휘관에 맞게.
