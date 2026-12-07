@@ -14,7 +14,7 @@ powerBanner('★ 시설 강화','x','#ffd34d');o.kept=pu().textContent.includes(
 // 같은 순간 이어진 적 기습은 경보를 다시 띄우지 않음(매복 경보 유지)
 const s0=sq[0];s0.hidT=time;surpriseMul(s0,foot,{total:1});o.keptSurp=pu().textContent.includes('적의 매복')}
 // 적의 기습(따로): 3초 뒤
-time+=4;await wait(50);{const v=units.find(u=>u.hp>0&&!u.side&&u.type==='bow'&&!u.royalGuard)||units.find(u=>u.hp>0&&!u.side&&!u.structure&&u.type!=='keep'),e=units.find(u=>u.hp>0&&u.side&&!u.structure&&u.type!=='gate'&&u.type!=='boss');surprised.clear();e.hidT=time;surpriseMul(e,v,{total:1});await wait(120);o.surp=look()}
+time+=4;await wait(50);{const v=units.find(u=>u.hp>0&&!u.side&&u.type==='bow'&&!u.royalGuard)||units.find(u=>u.hp>0&&!u.side&&!u.structure&&u.type!=='keep'),e=units.find(u=>u.hp>0&&u.side&&!u.structure&&u.type!=='gate'&&u.type!=='boss');surprised.clear();e.hidT=time;const n0=fx.filter(f=>f.small&&/기습/.test(f.label||'')).length;surpriseMul(e,v,{total:1});await wait(120);o.surp=look();o.surpSmall=fx.filter(f=>f.small&&/기습/.test(f.label||'')).length>n0;o.forestNoSurp=(()=>{const w=units.find(u=>u.hp>0&&u.side&&!u.structure&&u.type!=='gate'&&u.type!=='boss'&&!u.stealth&&!u.ambush);if(!w)return true;w.hidT=-99;w.hid=true;visAt=0;computeVision();return w.hidT===-99||w.stealth||w.ambush})()}
 // 3.4초 뒤 사라짐, 그 뒤 일반 배너는 정상
 await wait(3600);o.gone=pu().classList.contains('hidden');powerBanner('★ 시설 강화','x','#ffd34d');o.normal=!pu().classList.contains('alert')&&pu().textContent.includes('시설');
 // 우리 기습은 경보가 아님
@@ -22,6 +22,6 @@ time+=10;{const v=units.find(u=>u.hp>0&&u.side&&!u.structure&&u.type!=='gate'&&u
 return o});
 console.log(vp.width,JSON.stringify(r));
 assert(/매복 주의/.test(r.goal),'시작 안내 매복 주의');assert(r.amb.alert&&/적의 매복/.test(r.amb.txt)&&r.amb.flash,'적 매복 큰 경보');assert(r.amb.fs>=29,'큰 글씨 '+r.amb.fs);assert(r.amb.inView,vp.width+' 화면 안');
-assert(r.kept,'경보 중 일반 배너가 덮지 않음');assert(r.keptSurp,'이어진 기습이 매복 경보를 덮지 않음');assert(r.surp.alert&&/적의 기습|적의 후방 기습/.test(r.surp.txt)&&r.surp.inView,'적 기습 경보');
+assert(r.kept,'경보 중 일반 배너가 덮지 않음');assert(r.keptSurp,'이어진 기습이 매복 경보를 덮지 않음');assert(!(r.surp.alert&&/적의 기습|적의 후방 기습/.test(r.surp.txt)),'적 기습은 큰 경보 없음');assert(r.surpSmall,'적 기습은 머리 위 작은 글씨');assert(r.forestNoSurp,'숲 은폐만으로는 기습 아님');
 assert(r.gone&&r.normal,'경보 끝나면 일반 배너 정상');assert(r.ours,'우리 기습은 금빛 배너');await p.close()}
-assert.deepEqual(errs,[]);console.log('PASS enemy ambush/surprise big red alert + edge flash, not overwritten, ours unchanged, start-of-battle ambush warning, 3 viewports');await b.close()})();
+assert.deepEqual(errs,[]);console.log('PASS enemy ambush big red alert once, surprise small text + edge flash, not overwritten, ours unchanged, start-of-battle ambush warning, 3 viewports');await b.close()})();
