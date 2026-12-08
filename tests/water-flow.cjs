@@ -2,7 +2,7 @@
 // 시점: ⟲⟳ 45° 단추·, . 키·두 손가락 비틀기·실행 중 회전, 손으로 돌린 각도는 클로즈업이 되돌리지 않는다.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),base=(process.argv[2]||'http://127.0.0.1:8782').replace(/\/?$/,'/');
-const errors=[],open=async(q,v={width:1280,height:800},o={})=>{const p=await b.newPage({viewport:v,...o});p.on('pageerror',e=>errors.push(String(e)));await p.goto(base+q,{waitUntil:'load'});await p.waitForFunction(()=>typeof launchChapter==='function');await p.evaluate(()=>{RING_SIMPLE=false;DAM_ON=true});await p.evaluate(()=>{window.requestAnimationFrame=()=>0;CINE_OPEN=false;window.goTurn=()=>{apCancelAdvance();for(const g of [...apPending()])apMark(g);closeRing(true);resumeCombat(true)};setRoute('qing');newRealm();showRealm();titleHide();launchChapter(SAGA[0]);hideBattleVoice()});return p};
+const DAMS_EXPECT={c2:1,c5:1,c8:1,c11:1,c14:1,x2:1,x5:1,x9:1},errors=[],open=async(q,v={width:1280,height:800},o={})=>{const p=await b.newPage({viewport:v,...o});p.on('pageerror',e=>errors.push(String(e)));await p.goto(base+q,{waitUntil:'load'});await p.waitForFunction(()=>typeof launchChapter==='function');await p.evaluate(()=>{RING_SIMPLE=false;DAM_ON=true;DAM_EVERY=true});await p.evaluate(()=>{window.requestAnimationFrame=()=>0;CINE_OPEN=false;window.goTurn=()=>{apCancelAdvance();for(const g of [...apPending()])apMark(g);closeRing(true);resumeCombat(true)};setRoute('qing');newRealm();showRealm();titleHide();launchChapter(SAGA[0]);hideBattleVoice()});return p};
 // 3D는 기본으로 켜져 있고 ?relief=0이면 꺼진다
 {const p=await open('?relief=0');assert.equal(await p.evaluate(()=>hasRelief()||flowEnsure()),false,'?relief=0이면 3D·물길 없음');await p.close()}
 const p=await open('');
@@ -26,14 +26,14 @@ const r=await p.evaluate(()=>{const o={relief:hasRelief()};flowEnsure();o.dams=d
  for(let i=0;i<300&&FLOW.live;i++){time+=.05;flowTick(.05)}o.drained=!FLOW.live&&!FLOW.D.some(x=>x>.05);
  // 같은 둑은 다시 터뜨릴 수 없다
  o.again=damNear(d.x,d.y)===null;return o});
-assert.equal(r.relief,true,'버들골은 기본 3D');assert.equal(r.dams,2,'저수지 둘');for(const [a,b2] of r.zone){assert.ok(a>150&&a<1200,'물길 범위 '+a);assert.ok(b2>20,'급류 범위 '+b2)}
+assert.equal(r.relief,true,'버들골은 기본 3D');assert.equal(r.dams,1,'저수지 하나');for(const [a,b2] of r.zone){assert.ok(a>150&&a<1200,'물길 범위 '+a);assert.ok(b2>20,'급류 범위 '+b2)}
 assert.deepEqual(r.ringNear,['dam'],'가까우면 둑 터뜨리기');assert.deepEqual(r.ringMid,['dam:off'],'조금 멀면 흐린 안내');assert.ok(r.plan.includes('dam'),'계획에 들어감');assert.equal(r.pickMode,'dam','방향 고르기 상태');assert.equal(r.firstQ,r.opp,'처음 누른 쪽');assert.equal(r.secondQ,r.Q,'다른 쪽을 누르면 바뀜');assert.ok(!r.planBefore,'한 번만 누르면 아직 안 터뜨림');assert.equal(r.planQ,r.Q,'같은 쪽 두 번이면 그 방향으로 계획');assert.equal(r.modeAfter,null);
 for(const D of r.dir){const bad=D.filter(x=>x>.12);assert.ok(bad.length===0,'고른 반대쪽으로 새는 물 12% 이하 '+JSON.stringify(D.map(x=>+x.toFixed(2))))}
 if(r.behind){assert.equal(r.behindWet,0,'반대쪽 비탈은 젖지 않음');assert.ok(r.behindLost<.001,'반대쪽 피해 없음')}assert.ok(r.deepFound>0);
 assert.ok(r.armed&&r.armedBy===0,'실행하면 둑을 터뜨림');assert.ok(r.broken,'둑 붕괴');assert.ok(r.maxWet>100,'물이 퍼짐 '+r.maxWet);assert.ok(r.wade&&r.slowK<.9,'물 속 감속 '+r.slowK);
 assert.ok(r.lost>.08&&r.lost<.6,'급류 피해 '+r.lost.toFixed(3));assert.ok(r.swept>=3,'휩쓸림 '+r.swept);assert.equal(r.dryWet,0,'고지는 섬');assert.ok(r.dryLost<.001,'고지 피해 없음');assert.ok(r.drained,'물이 빠짐');assert.ok(r.again,'둑은 한 번');
 // 적: 우리 병사가 물길에 몰려 있고 적이 둑 곁에 있으면 터뜨린다
-const ai=await p.evaluate(()=>{setRoute('qing');newRealm();showRealm();titleHide();launchChapter(SAGA[0]);hideBattleVoice();flowEnsure();const d=dams[1];const o={};o.before=d.at;let Q=2,bn=-1;for(let q=0;q<8;q++){const n=damZone(d,q).deep.length;if(n>bn){bn=n;Q=q}}o.Q=Q;const deep=damZone(d,Q).deep.map(k=>({x:(k%FLOW.nx)*60+30,y:Math.floor(k/FLOW.nx)*60+30})).filter(c=>Math.hypot(c.x-d.x,c.y-d.y)>250);for(const u of apUnits(1)){const c=deep[0];u.x=c.x+Math.random()*30;u.y=c.y+Math.random()*30}
+const ai=await p.evaluate(()=>{setRoute('qing');newRealm();showRealm();titleHide();launchChapter(SAGA[0]);hideBattleVoice();flowEnsure();const d=dams[0];const o={};o.before=d.at;let Q=2,bn=-1;for(let q=0;q<8;q++){const n=damZone(d,q).deep.length;if(n>bn){bn=n;Q=q}}o.Q=Q;const deep=damZone(d,Q).deep.map(k=>({x:(k%FLOW.nx)*60+30,y:Math.floor(k/FLOW.nx)*60+30})).filter(c=>Math.hypot(c.x-d.x,c.y-d.y)>250);for(const u of apUnits(1)){const c=deep[0];u.x=c.x+Math.random()*30;u.y=c.y+Math.random()*30}
  FLOW.ai=0;flowTick(.05);o.noFoe=!d.at;const foe=units.find(u=>u.side&&u.hp>0&&isSoldier(u));foe.x=d.x+120;foe.y=d.y;FLOW.ai=0;flowTick(.05);o.at=d.at>0;o.by=d.by;o.q=d.q;{const[own,foe2]=damCount(d,d.q,1);o.inZone=foe2;o.own=own;let mx=0;for(let q=0;q<8;q++){const[a,f]=damCount(d,q,1);mx=Math.max(mx,f*2-a*3)}o.best=mx;o.score=foe2*2-own*3}return o});
 assert.ok(ai.noFoe,'적이 멀면 안 터뜨림');assert.ok(ai.at&&ai.by===1,'적이 둑을 터뜨림');assert.ok(ai.inZone>=5&&ai.own<=ai.inZone/3&&ai.score===ai.best,'적은 우리 병사가 가장 많이 몰리고 자기 병사는 적은 쪽으로 튼다 '+JSON.stringify(ai));
 // 수공 계략도 3D 전장에서는 흐르는 물이 된다
@@ -55,7 +55,10 @@ for(const v of [{width:390,height:844},{width:844,height:390}]){const q=await op
  assert.ok(t.mid-t.a0>.5&&t.mid-t.a0<.8,'비틀면 회전 '+JSON.stringify(t));assert.ok(near(t.end,Q),'놓으면 45°에 붙음 '+t.end);assert.ok(t.fits&&t.wide,'시점 단추가 화면 안 '+JSON.stringify(v));await q.close()}
 // 모든 장: 3D·저수지 둘·물길 범위
 const all=await p.evaluate(()=>{const out=[];for(const r of ['qing','xuan']){setRoute(r);for(const c of SAGA){newRealm();showRealm();titleHide();R.saga.act=c.act;launchChapter(c);hideBattleVoice();flowEnsure();out.push([c.id,hasRelief(),dams.length,Math.min(...dams.map(d=>Math.max(damZone(d,2).deep.length,damZone(d,6).deep.length)))])}}return out});
-for(const [id,rel,n,deep] of all){assert.ok(rel,id+' 3D');assert.equal(n,2,id+' 저수지');assert.ok(deep>20,id+' 급류 '+deep)}assert.equal(all.length,26);
+for(const [id,rel,n,deep] of all){assert.ok(rel,id+' 3D');assert.equal(n,1,id+' 저수지');assert.ok(deep>20,id+' 급류 '+deep)}assert.equal(all.length,26);
+// 실제 배치: 한 판에 둑은 하나 이하, 둑 없는 판이 더 많다
+const real=await p.evaluate(()=>{DAM_EVERY=false;const out={};for(const r of ['qing','xuan']){setRoute(r);for(const c of SAGA){newRealm();showRealm();titleHide();R.saga.act=c.act;launchChapter(c);hideBattleVoice();flowEnsure();out[c.id]=dams.length}}DAM_EVERY=true;return out});
+{const v=Object.values(real);assert.ok(v.every(n=>n<=1),'한 판에 둑 하나 이하 '+JSON.stringify(real));const on=v.filter(n=>n===1).length;assert.ok(on>=4&&on<=13,'둑 있는 판 '+on);for(const id of Object.keys(DAMS_EXPECT))assert.equal(real[id],1,id+' 둑')}
 // 동작 줄이기: 단추 회전은 즉시
 {const q=await open('',{width:1280,height:800},{reducedMotion:'reduce'});const a=await q.evaluate(()=>{orbitStep(1);return battleAngle});assert.ok(near(a,Q),'동작 줄이기면 바로');await q.close()}
 assert.deepEqual(errors,[]);console.log('water-flow ok',JSON.stringify({zone:r.zone,maxWet:r.maxWet,lost:+r.lost.toFixed(3),slowK:+r.slowK.toFixed(2)}));await b.close()})().catch(e=>{console.error(e);process.exit(1)});
