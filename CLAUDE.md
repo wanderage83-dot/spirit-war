@@ -1046,3 +1046,7 @@
 - `fortTick`(update의 fallTick 뒤): FORT_CAP 260 안 병사 수로 한 편만 있으면 cap이 ±1/FORT_T(8초)씩, ±1이면 그 편 소유(dramaShot pri2 또는 배너). 곁에 소유 편 병사가 있어야(crew) FORT_CD 6초마다 FORT_RANGE 1350 안(CAT_MIN 이상)에서 CAT_R 안 같은 편 수가 가장 많은 적에게 catShots(피해 stats.cat[1]×FORT_DMG 1.5, side=소유 편, catTick이 처리). 아군 쪽은 보이는(seen) 적만, 적 쪽은 숨지 않은 아군만. 적 AI(2초): 소유가 적이 아니고 아군이 점령 중이거나 곁에 있으면 2400 안 hold 수비 부대 하나(적장·호위·잠듦·매복 제외)를 order wave·route [투석대 곁]으로 보내고, 220 안에 오면 hold·post로 바꾼다.
 - 그리기: `drawFortRing`(지면층, drawFall 뒤: 점선 고리·점령 호·계획 중 아군 소유면 사거리), `fortObjs`(goalObjs에서: catapult-ready/fire 그림 폭 300, 표적 쪽으로 좌우, 위에 「고지 투석대 · 중립/아군/적 · 점령 n% · 쉼」). 브리핑·시작 배너·임무 창 문구. 저장 불변.
 - `tests/hill-fort.cjs`(겹침 없음, 네 판: 자리·관문 너머·임무 창·점령 진행·적 수비 부대 출동·아군 점령·포격 명중·곁을 비우면 쉼·적이 빼앗음·다시 하면 중립, 다른 판엔 없음).
+
+## 공격 확인 창·발밑 원 단순화 · 2026-12-08
+- 사용자 「적을 공격할 때 밑의 원에 나타나는 정보가 너무 많다, 단순화」. 적 발밑 `facingArc`는 정면(옅은 빨강)·뒤(초록) 부채꼴만, 글자 넷(정면·측면 ×1.5 둘·후방 ×2) 삭제. 지금 위치의 배율은 기존 drawAspectHints 배지 하나로만. `drawSightCones`는 apTarget이 있거나 mode apengage/apcharge이면 그리지 않는다.
+- `apTargetUI` 확인 창: 「⚔ 적 ○○ 공격」 + 판정 한 줄(matchupPreview의 `word` 유리/보통/주의 · 지금 각도 정면 ×½/측면 ×1.5/뒤 ×2 · `why`(상성 이유) 중 방향·혼성 아닌 것 하나) + 단추 셋(제자리 공격 · 다가가 공격 · 이동만). 거리·범위·AP 줄, 단추 아래 설명, 각도·지형·「확정 전 AP 소모 없음」 줄 삭제. 제자리 공격이 안 되면 그 단추 아래에만 이유. 「접근 후 공격」을 「다가가 공격」으로. 동작(apTargetCommit)·판정 불변. cohesion-flanks 기대 문구 「뒤 ×2」.
