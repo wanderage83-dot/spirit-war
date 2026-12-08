@@ -1053,3 +1053,4 @@
 
 ## 청명 대화 그림 교체(SD v10) · 2026-12-08
 - 사용자 「그동안 그린 청명 대화모드 그림 중 다른 캐릭터와 가장 위화감 없는 것으로」. git 이력의 후보 16장(7dc551b 전용 전신, hero.webp 원본·남색, cheongmyeong-sd~sd-v10, blue-saber·v2)을 운학·묵철·비연·단심·서진·강현과 나란히 비교. 칼을 옆으로 크게 뻗은 그림(hero·blue-saber)은 다른 인물이 모두 선 자세라 폭·동작이 튀었고, 7dc551b·5fafc0f는 화풍이 달랐다. `characters/dialogue/cheongmyeong-sd-v10.webp`(9f60f93, 왕관·턱선을 동료에 맞춘 SD판)를 git에서 되살려 vnActor 대화 전신 경로로 쓴다. blue-saber-v2 파일은 되돌리기용으로 남김. faction-outfit 검사 경로 갱신.
+- 2026-12-08 후속(사용자가 고른 그림 「이걸로, 비율 맞춰서」): 칼을 옆으로 뻗은 남색 hero.webp(a9e0f98)로 되돌림. 웅크린 자세라 같은 높이면 얼굴이 운학보다 약 1.25배 커서, 위쪽에 투명 여백을 더해 몸을 0.8배로 줄인 대화 전용 `characters/dialogue/cheongmyeong-saber.webp`(555×480)를 vnDialogueImage가 쓴다. 전장·초상·천하도의 hero.webp는 그대로. 바꾸려면 hero.webp에서 같은 방식(높이 384/0.8, 아래 맞춤)으로 다시 만든다.

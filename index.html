@@ -2962,7 +2962,7 @@ function vnSprite(id){if(id==='o_hero')return rulerSprite(ROUTE_CFG[ROUTE].facti
 // 대화 이등신 원본이 왼쪽을 보는 그림(전장 도트 그림 방향과 별개). 오른쪽 자리에서는 거울 없이, 왼쪽 자리에서는 거울로 그려 서로 마주 보게 한다
 function vnDialogueImage(id,src){
  return id==='ruler:qing'||(id==='o_hero'&&ROUTE_CFG[ROUTE].faction==='qing')
-  ?'characters/dialogue/cheongmyeong-sd-v10.webp':fcSrc(src);
+  ?'characters/dialogue/cheongmyeong-saber.webp':fcSrc(src);
 }
 const VN_FACE_LEFT=/(baekryun|dogyeom)\.webp/;
 function vnActor(el,id){if(!id){el.hidden=true;return}const src=vnSprite(id);if(el.dataset.sprite!==src){el.src=vnDialogueImage(id,src);el.dataset.sprite=src;el.classList.remove('entering');void el.offsetWidth;el.classList.add('entering')}el.classList.toggle('lf',artFacesLeft(src)||VN_FACE_LEFT.test(src));el.alt=vnName(id);el.hidden=false;el.classList.toggle('fallen',id.startsWith('fallen:')||id.startsWith('fallenh:'))}
