@@ -8,7 +8,7 @@ const r=await p.evaluate(()=>{const o={};setRoute('qing');newRealm();showRealm()
  // 높이 배율: 낮은 각일수록 땅이 눌리고 높이는 커진다
  setBattlePitch(PITCH_MIN);const lowSq=project(1000,1100,0).y-project(1000,1000,0).y,lowZ=project(1000,1000,0).y-project(1000,1000,100).y;setBattlePitch(PITCH_MAX);const hiSq=project(1000,1100,0).y-project(1000,1000,0).y,hiZ=project(1000,1000,0).y-project(1000,1000,100).y;o.sq=lowSq<hiSq;o.z=lowZ>hiZ;setBattlePitch(PITCH_DEF);
  // 단추·키: 화면 가운데 지점 유지
- draw();const c0=unproject(camX+VW/2,camY+VH/2),btn=$('#battle-orbit [data-orbit="up"]');o.btn=!!btn&&!$('#battle-orbit').hidden;btn.click();for(let i=0;i<20;i++)tiltTick(1/40);o.up=+(pitchAngle-PITCH_DEF).toFixed(3);const c1=unproject(camX+VW/2,camY+VH/2);o.keep=Math.round(Math.hypot(c1.x-c0.x,c1.y-c0.y));
+ draw();const c0=unproject(camX+VW/2,camY+VH/2),btn=$('#battle-orbit [data-orbit="up"]');o.btn=!!btn&&!$('#battle-orbit').hidden&&(innerWidth<=520?btn.offsetParent===null:btn.offsetParent!==null);if(btn.offsetParent)btn.click();else tiltStep(1);for(let i=0;i<20;i++)tiltTick(1/40);o.up=+(pitchAngle-PITCH_DEF).toFixed(3);const c1=unproject(camX+VW/2,camY+VH/2);o.keep=Math.round(Math.hypot(c1.x-c0.x,c1.y-c0.y));
  dispatchEvent(new KeyboardEvent('keydown',{key:'['}));dispatchEvent(new KeyboardEvent('keydown',{key:'['}));for(let i=0;i<20;i++)tiltTick(1/40);o.down=+(pitchAngle-PITCH_DEF).toFixed(3);
  for(let i=0;i<12;i++)tiltStep(-1);for(let i=0;i<40;i++)tiltTick(1/40);o.min=Math.abs(pitchAngle-PITCH_MIN)<1e-9;
  $('#battle-orbit [data-orbit="reset"]').click();for(let i=0;i<20;i++){tiltTick(1/40);orbitTick(1/40)}o.reset=Math.abs(pitchAngle-PITCH_DEF)<1e-9;
