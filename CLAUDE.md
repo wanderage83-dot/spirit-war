@@ -1050,3 +1050,6 @@
 ## 공격 확인 창·발밑 원 단순화 · 2026-12-08
 - 사용자 「적을 공격할 때 밑의 원에 나타나는 정보가 너무 많다, 단순화」. 적 발밑 `facingArc`는 정면(옅은 빨강)·뒤(초록) 부채꼴만, 글자 넷(정면·측면 ×1.5 둘·후방 ×2) 삭제. 지금 위치의 배율은 기존 drawAspectHints 배지 하나로만. `drawSightCones`는 apTarget이 있거나 mode apengage/apcharge이면 그리지 않는다.
 - `apTargetUI` 확인 창: 「⚔ 적 ○○ 공격」 + 판정 한 줄(matchupPreview의 `word` 유리/보통/주의 · 지금 각도 정면 ×½/측면 ×1.5/뒤 ×2 · `why`(상성 이유) 중 방향·혼성 아닌 것 하나) + 단추 셋(제자리 공격 · 다가가 공격 · 이동만). 거리·범위·AP 줄, 단추 아래 설명, 각도·지형·「확정 전 AP 소모 없음」 줄 삭제. 제자리 공격이 안 되면 그 단추 아래에만 이유. 「접근 후 공격」을 「다가가 공격」으로. 동작(apTargetCommit)·판정 불변. cohesion-flanks 기대 문구 「뒤 ×2」.
+
+## 청명 대화 그림 교체(SD v10) · 2026-12-08
+- 사용자 「그동안 그린 청명 대화모드 그림 중 다른 캐릭터와 가장 위화감 없는 것으로」. git 이력의 후보 16장(7dc551b 전용 전신, hero.webp 원본·남색, cheongmyeong-sd~sd-v10, blue-saber·v2)을 운학·묵철·비연·단심·서진·강현과 나란히 비교. 칼을 옆으로 크게 뻗은 그림(hero·blue-saber)은 다른 인물이 모두 선 자세라 폭·동작이 튀었고, 7dc551b·5fafc0f는 화풍이 달랐다. `characters/dialogue/cheongmyeong-sd-v10.webp`(9f60f93, 왕관·턱선을 동료에 맞춘 SD판)를 git에서 되살려 vnActor 대화 전신 경로로 쓴다. blue-saber-v2 파일은 되돌리기용으로 남김. faction-outfit 검사 경로 갱신.
