@@ -50,7 +50,7 @@ def checks(L, blocks):
             nb = [L[j]['sp'] for j in b[max(0, n - 1):n] + b[n + 1:n + 2]]
             if len(t) > 60: add('길이60초과', i)
             if re.search('["\'—–]', t): add('따옴표·줄표', i)
-            if sp in MALE and re.search(r'(?<!지)요$', end_of(t)): add('남성해요체', i)
+            if re.search(r'(소|구려|겠소|하오|리다)$', end_of(t)) or re.search(r'(?<!십)(?<!니)시오$', end_of(t)): add('옛말투', i)
             # 아랫사람 → 군주
             if sp in SUB and any(s in LORD for s in nb):
                 e = end_of(t)
@@ -80,7 +80,7 @@ def main():
             print(f"#{i} [{L[i]['ch']}] " + ' / '.join(('>>' if c['i'] == i else '') + f"[{c['sp'] or '서술'}] {c['t']}" for c in ctx))
         return
     print('대사', len(L), '줄')
-    for k in ['길이60초과', '따옴표·줄표', '남성해요체', '신하하대', '신하무례', '군주챙김', 'AI_아니라대조', 'AI_한줄맺음', 'AI_격언']:
+    for k in ['길이60초과', '따옴표·줄표', '옛말투', '신하하대', '신하무례', '군주챙김', 'AI_아니라대조', 'AI_한줄맺음', 'AI_격언']:
         print(f'{k}\t{len(res.get(k, []))}')
 
 if __name__ == '__main__':
