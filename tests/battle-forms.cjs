@@ -26,7 +26,7 @@ console.log(JSON.stringify(r));
 assert.deepEqual(r.out.forms,{c4:'siege',c7:'field',c11:'raid',x3:'siege',x5:'siege',x7:'raid',x8:'field'});assert(Object.keys(r.out.ev).length>=15,'사건 15장 이상');
 assert.equal(r.sg.towers,2,'포위: 망루 완성');assert.equal(r.sg.dirs,'ensw','포위: 4방향');assert(r.sg.grow>0&&r.sg.waveDirs>=3,'포위: 여러 방향 증원 실제 투입');
 assert(r.fd.ay<.66&&r.fd.ey>.33&&r.fd.gap<1100*r.fd.ws&&!r.fd.pass,'야전: 가운데에서 마주 봄');assert(r.fd.aLoss+r.fd.eLoss>0&&r.fd.aHurt>0&&r.fd.eHurt>0,'야전: 3턴 안에 맞붙음 '+JSON.stringify(r.fd));
-assert(r.rd.sleep>=r.rd.all-1&&r.rd.slots===3&&!r.rd.pass,'야습: 잠든 적·3부대');assert.equal(r.rd.mult,2.5);assert(r.rd.stillAsleep>=r.rd.sleep&&!r.rd.waves,'야습: 다가가기 전엔 그대로·증원 없음');assert(r.rd.alarm&&r.rd.after1<r.rd.sleep&&r.rd.after3===0,'야습: 경보 뒤 모두 깸');
+assert(r.rd.sleep>=r.rd.all-1&&r.rd.slots===2&&!r.rd.pass,'야습: 잠든 적·3부대(장수 둘)');assert.equal(r.rd.mult,2.5);assert(r.rd.stillAsleep>=r.rd.sleep&&!r.rd.waves,'야습: 다가가기 전엔 그대로·증원 없음');assert(r.rd.alarm&&r.rd.after1<r.rd.sleep&&r.rd.after3===0,'야습: 경보 뒤 모두 깸');
 assert.equal(r.ev.rearAt,4);assert.equal(r.ev.rearDir,'s');assert(r.ev.rearSpawned>0,'배후 기습 투입');assert(r.ev.aidGain>0&&r.ev.healed,'원군 합류·회복');
 assert.equal(r.ev.restartForm,'field');assert.equal(r.ev.restartGoal,'boss');assert(r.ev.restartPass,'재시작해도 관문선');assert(r.ev.brief.includes('야전 조우전'),r.ev.brief);
 assert(r.ev.goalBanner.on&&r.ev.goalBanner.title==='부두 4턴 지키기'&&r.ev.goalBanner.sub.startsWith('승리 조건'),JSON.stringify(r.ev.goalBanner));assert(r.ev.heads.every(h=>h&&!/undefined/.test(h)),r.ev.heads.join('|'));assert.deepEqual(errors,[]);console.log('PASS battle forms: siege/field/raid start+play, scripted rear/aid events, restart keeps chapter setup, briefing label');await b.close()})();
