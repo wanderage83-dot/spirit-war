@@ -1063,3 +1063,5 @@
 ## 거점 소유 표시·건물 붕괴 연출 · 2026-12-09
 - 사용자 「건물이 부서지면 부서지는 연출, 우리 편 건물인지 중립인지 확실히」. `OWN_COL`·`ownState(p,r,v)`(200ms 캐시, r 안의 아군·적(제3세력 포함) 수와 확보 값 v로 ally/contest/enemy/taking/neutral)·`ownText`·`ownPill`(고리 아래 둥근 이름표, 축소할수록 커짐 최대 2.4배)·`ownFlag`(건물 옆 깃발, 아·적·중·!). `captureRing`은 소유 색(아군 청록 실선·중립 회색 점선·적 빨강·교전 노랑)과 이름표. 깃발: drawDepotSite·평면 보급소·영맥(HD·평면)·봉화대·군량소. 효과 규칙은 그대로(updatePoint: 한 번 확보하면 떠나도 유지, 적만 있을 때 5초에 걸쳐 0으로 빼앗김, 주둔 회복만 주둔 부대 필요).
 - `collapseFx(u)`(hit 사망 분기, keep·gate만, fortDown 앞): `ruins`에 잔해 기록(reset이 비움), 충격파·흙덩이 16×크기·「💥 ○○ 붕괴」·흔들림 14(본진 1.6배)·실행 중 화면 안이면 slowmo .4. `drawRuins`(drawStructures 첫머리): 그을린 바닥·돌 18개·대들보, upright 돌무더기 14개·부러진 기둥 2개, 3.2초 흙먼지·12초 연기. 동작 줄이기면 잔해만. 판정·저장 불변. `tests/structure-ownership.cjs`.
+- 원장 결정(2026-12-09): 거점 효과는 병사가 서 있지 않아도 유지한다(지금 규칙 그대로).
+- 오래 실패하던 검사 정리(게임 코드 변경 없음): waves-defense(본진 곁 남은 적이 보수를 막음·보수 비추기가 클로즈업 간격에 걸림), hd-cliff(모래관은 사막 바닥), tap-feel(적을 옮긴 자리에 우리 병사가 겹침), asset-library(주소 `/asset-library/`로 실행), zoc-pathing(통과). 자세한 내용은 notes/2026-12-09_인계.md.
