@@ -1069,3 +1069,8 @@
 ## 병사 챙기기·행정 대화 줄이기 · 2026-12-09
 - 원장 「병사 챙기는 대화와 행정 대화가 대부분이다, 1/10만. 왕인에 대한 생각·세계관·각자의 생각·극적 분위기를」. 예시집 10번·원칙 1-4·대사 스킬에 규칙 추가.
 - 2100줄 중 233줄 개정(SAGA·DUOS·BONDS·전투 대화). 손실·명단·교대·부상자·보급·조건 줄을 왕인을 두고 갈리는 입장(청명 파괴, 서진 연구, 강현 통제, 백륜·도겸 통일, 설화 반대, 주작 방어)과 「같은 망자가 십 년째 다시 일어난다」는 세계의 무게로 바꿨다. 화자·줄 수·순서·사건·목표·숫자·보호 문구·반전 규칙(c9/x6 전 「아버지」 금지)·망자 장수·귀왕·흑철 줄 불변. 옛말투 몇 줄 정리. 사신기.md 동기화. dialogue-stage·story-death·duo-scenes·battle-drama·gui-commanders·third-drama 통과.
+
+## 1대1 토막 무대·2장 부두 6턴·총공세 · 2026-12-09
+- 사용자 「둘이 하는 인연 대화엔 둘만, 항구 지키기는 6턴, 적 공세를 처음부터 거세게」. `vnStageCast`: 현재 줄이 든 토막(서술 줄 사이)의 화자가 둘이면(한 명이면 바로 앞 토막과 합쳐 둘인 경우) 무대에 그 둘만, leftActor 우선. 셋 이상 토막은 기존 최대 3명.
+- c2: goal turns 4→6, foe .95, `rush:1`, ev 1턴 elite n·2 flank w·3 flank e·4 rear s·5 elite n. formInit: `c.rush&&RUSH_ON`이면 script 증원의 마지막 경로점을 부두 지점으로, center/west/east 태그 적(적장·호위·잠듦 제외)을 tag 'rush'로 묶어 1초에 부두로 진격(그 태그 행진 event 삭제). `RUSH_ON=false`면 옛 증원 `ev0`([[3,'flank','e']])만, 총공세 없음(c2를 일반 전장으로 쓰는 cine-alarm·recruit-join·walk-facing 검사용). 사신기·README 6턴. `tests/duo-cast-dock.cjs`.
+- 이 작업 전부터 실패: game-speed·strats-ring(따로 확인 필요).

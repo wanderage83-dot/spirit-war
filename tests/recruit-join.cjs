@@ -2,7 +2,7 @@
 // 이전: 앞에 나가 있는 부대에 신병이 붙으면 장수가 「대형 유지 · 뒤처진 병사 대기」로 멈추고 신병 쪽으로 멀어지는 이동도 막혀 앞에서 아무것도 못 했다.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),p=await b.newPage({viewport:{width:1280,height:800}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(process.argv[2]||'http://127.0.0.1:8782/');await p.waitForTimeout(1500);
-const r=await p.evaluate(async()=>{setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id==='c2');R.saga.act=c.act;launchChapter(c);hideBattleVoice&&hideBattleVoice();await new Promise(r=>setTimeout(r,300));
+const r=await p.evaluate(async()=>{setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id==='c2');R.saga.act=c.act;RUSH_ON=false;launchChapter(c);hideBattleVoice&&hideBattleVoice();await new Promise(r=>setTimeout(r,300));
  const g=groups.map((_,i)=>i).find(g=>g>0&&apUnits(g).some(isBattleLeader)),us=apUnits(g),L=us.find(isBattleLeader);
  // 부대를 본진에서 멀리 앞(위쪽)으로 옮기고 적은 멀리 둔다
  let o=null;for(let d=1500;d>800&&!o;d-=50){const q=nearestCell(KEEP.x,KEEP.y-d);if(Math.hypot(q.x-KEEP.x,q.y-KEEP.y)>700)o=q}const c0=centroid(us);for(const v of us){const q=nearestCell(o.x+(v.x-c0.x),o.y+(v.y-c0.y));v.x=v.rx=q.x;v.y=v.ry=q.y;v.path=null;v.order='hold';v.squadSlot=null}

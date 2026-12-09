@@ -1,7 +1,7 @@
 // 클로즈업 순간 슬로우모션·유지 3.2초·1.8초 안 겹침 무시, 위기·적 진격 클로즈업, 본진 피습 경보 띠와 주기 알림.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(process.argv[2]||'http://127.0.0.1:8782/');await p.waitForTimeout(1200);
-const r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));closeModal();setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id==='c2');R.saga.act=c.act;launchChapter(c);await wait(300);
+const r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));closeModal();setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id==='c2');R.saga.act=c.act;RUSH_ON=false;launchChapter(c);await wait(300);
 selected=-1;apSkip();if(!apReady)apReadyOpen();document.querySelector('#apready-run').click();await wait(100);const o={};
 // slow-mo: trigger cine and measure sim time vs wall
 const t0=time;cineEvent(KEEP.x,KEEP.y-600,3,'시험');o.slow=slowmo;await wait(500);o.simIn500=+(time-t0).toFixed(3);o.hold=+cine.hold.toFixed(2);
