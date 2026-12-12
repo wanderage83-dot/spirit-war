@@ -17,6 +17,11 @@ const r=await p.evaluate(()=>{const o={ok:M3D_KEYS.filter(k=>M3D.mod[k]?.ok).len
  const os=onScreen;onScreen=()=>true;for(let i=0;i<8;i++){m3dFrame(canvas.width/VW,0,0);M3D.budget=60;M3D.bt=-1e9;const objs=[];for(const u of units)if(u.structure==='wall'&&u.hp>0&&!u.door)queueReliefWall(objs,u);for(const ob of objs){ctx.save();ob.render();ctx.restore()}for(const u of units.filter(u=>u.door||u.fence)){ctx.save();u.door?drawBaseDoor(u):drawFence(u);ctx.restore()}ctx.save();drawKeep();for(const d of supplySites)drawDepotSite(d);ctx.restore();for(const it of battleNature().slice(0,20))drawBattleNature(it);for(const f of units.filter(u=>u.structure==='facility'||u.structure==='tower')){f.hp=f.max||100;if(f.structure==='facility')f.branch??=0;f.buildLeft=0;ctx.save();drawFortPart(f);ctx.restore()}}onScreen=os;
  m3dDraw=real;o.cnt=cnt;return o});
 console.log(JSON.stringify(r));
+// 미리 굽기: 같은 화면을 몇 프레임 그린 뒤 45°·한 단계(2.8°) 돌리면 그 프레임에 새로 구울 것이 없다
+const pre=await p.evaluate(()=>{setBattleAngle(0);setBattlePitch(PITCH_DEF);const k=baseMain();centerOn(k.x,k.y-300);for(let i=0;i<40;i++)draw();let n=0,prev;const b=m3dBake;m3dBake=function(m,q,pq,kb,S){const base=Object.keys(M3D.mod).find(k=>M3D.mod[k]===m)+'|'+pq+'|'+kb+'|'+S.map(v=>v.toFixed(4)).join(',');if(prev.has(base))n++;return b.apply(this,arguments)};const res={};
+ for(const [nm,a] of [['step',Math.PI*2/128],['snap',Math.PI/4]]){prev=new Set(M3D.want.keys());n=0;const keep=m3dPre;m3dPre=()=>{};setBattleAngle(a);draw();m3dPre=keep;res[nm]=n;setBattleAngle(0);for(let i=0;i<10;i++)draw()}
+ m3dBake=b;res.want=M3D.want.size;return res});
+console.log('pre',JSON.stringify(pre));assert.ok(pre.want>0,'그린 모델 기록');assert.equal(pre.step,0,'한 단계 돌린 각도를 미리 굽지 않음');assert.equal(pre.snap,0,'45° 각도를 미리 굽지 않음');
 assert.equal(r.ok,33,'모델 로드 '+r.bad);
 for(const [k,v] of Object.entries(r.fill))assert.ok(v>=3,k+' 구운 그림이 비었음 '+v);
 assert.ok(r.rot,'각도가 바뀌면 새로 굽지 않음');assert.ok(r.tilt,'기울기가 바뀌면 새로 굽지 않음');
