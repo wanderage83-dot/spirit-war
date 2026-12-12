@@ -1081,3 +1081,12 @@
 - 연결: drawBattleNature(natureMesh 크기 `natureBox`에 fit, yaw는 좌표 해시 8방향), queueReliefWall→`m3dWall`(약 180 길이 조각·모서리탑), drawReliefGate(정문·관문, 열림 상태도 같은 모델), drawFence 목책(130 조각), drawFortPart 망루, pixelHouse(3D면 HD_HOUSE 종류는 그 모델, 그 밖은 townhouse; 본진·시설·보급소). 평면(?relief=0)·`M3D_ON=false`(주소 ?m3d=0)면 옛 그림. 자동 검사 브라우저(navigator.webdriver)에서는 꺼지고 `?m3d=1`이면 켜진다(기존 검사의 그림 호출 수 유지). 그림 판정·저장 불변. 2D 그림 소품(나무 그림 forestProps·인물)은 그대로.
 - 2026-12-12 후속(「시점을 돌릴 때 3D가 살짝 늦게 돈다」): 새 각도는 한 프레임 6개까지만 구워 나머지가 옛 각도 그림으로 남았다. `m3dPre`(m3dFrame에서 매 프레임 6ms까지): 지난 프레임에 그린 모델(`M3D.want`, 각도 뺀 기준 키 base)마다 지금 각도 ±1~4·6·8단계와 45° 눈금 8각도를 미리 굽는다(캐시가 70% 넘으면 ±2 밖·눈금은 건너뜀). 아직 없는 각도는 같은 모델의 가장 가까운 구운 각도(`M3D.idx`)로 그린다. 한 프레임 즉석 굽기 16개·10ms, 캐시 2000만 픽셀. m3d-models가 한 단계·45° 돌린 프레임에 새로 굽는 것이 0인지 검사.
 - 검사 `tests/m3d-models.cjs`(swiftshader: 33개 로드·구운 그림 채움·회전/기울기 재굽기·전장 구조물/자연물 모델 사용·?m3d=0 옛 그림). 이 작업 전부터 실패: hd-common·fortress-smoke. 모델 다시 만들기는 notes/2026-12-12_3D모델생성.md.
+
+## 리듬·기세: 북 박자·총공격·호령·도미노·반복 · 2026-12-12
+- 사용자 「플레이가 리드믹하고 순간 쾌감이 있었으면」→ 제안 1~5 전부. 블록은 squadBreakFx 앞 「리듬·기세」. `RHY_ON`(자동 검사 브라우저에서는 꺼짐, 주소 `?rhythm=1`이면 켬; 기존 수치 검사 유지), 상태 `rhy`(dropReset→`rhyReset`). 저장 불변.
+- ① 박자: `rhyTick`(update의 barkTick 뒤)이 ap.elapsed/`BEAT_LEN`4로 박(0~2)을 세고 `rhyBeat`가 북소리(gate-thud)와 함께 남은 공격 대기 u.cd가 `BEAT_SYNC`.9 이하인 양군 유닛의 cd를 0~.1로 맞춘다(일제 공격).
+- ② 기세: `rhyGain`. 아군의 측면 +3·뒤 +6(`rhyFlank`, 대상 부대·종류별 1초), 기습 +15(surpriseMul), 적 부대 격파 +20(squadBreakFx), 연쇄 붕괴 +10, 완벽 호령 +10. `MOM_MAX`100이면 계획 중 `#mombtn`을 눌러 `rhyArm`(다시 누르면 취소), resumeCombat(true)의 `rhyGo`가 `rhy.allOut=time+AP_TURN`. 효과는 `bfv`에 곱하는 `rhyBf(u,k)`(아군만 atk ×`ALLOUT_ATK`1.25·spd ×`ALLOUT_SPD`1.2, 호령 atk). 총공격 중에는 기세가 쌓이지 않는다.
+- ③ 호령: `rhyCry`(실행 중 턴당 한 번, `#rhyact`). 박자 ±`CRY_WIN`.5초 또는 첫 교전(cineFirstClash가 `rhy.clashAt`) .8초 안이면 완벽: 4초 ×`CRY_PERF`1.6+아군 220 안 적 병사 기절 .7, 아니면 3초 ×`CRY_ATK`1.3. 단추의 고리(em)가 다음 박자까지 조여든다.
+- ④ 도미노: routSquad가 적(side 1) 붕괴 때 `rhyDomino`: `DOMINO_R`520 안의 다른 적 부대(적장·호위 부대·잠듦·제3세력 제외) 사기 −`DOMINO_MOR`22, 0 이하면 `rhy.dom`에 넣어 .4초(+.25초씩) 뒤 rhyTick이 routSquad(fx brk `dom:1` 「연쇄 붕괴!」·「연쇄 ×n」).
+- ⑤ 반복: `rhyRepeatList`(2턴부터, 아직 지정 안 한 부대 중 ap.intent 대상이 살아 있고 보이는 부대)·`rhyRepeat`(apAdd를 거치지 않고 남은 AP 전부의 attack/engage 계획을 넣고 apMark, 남은 부대가 있으면 choose, 없으면 apNext→실행 확인). 계획 중 `#rhyact` 「⟳ 지난 공격 반복 n」.
+- UI `rhyUI`(hudStack 첫머리): `#rhyhud`(오른쪽 위 군량·상자 표시 아래, 기세 막대 단추+행동 단추), 튜토리얼·큰 장면·전장 대화 중 숨김. `tests/rhythm.cjs`(3화면).
