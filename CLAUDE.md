@@ -1139,3 +1139,10 @@
 
 ## 무료 효과음(Kenney CC0) · 2026-12-13
 - 사용자 「무료 효과음으로 바꿔줘」. 합성음 24개 중 19개를 Kenney CC0 소리(Interface·RPG·Impact·Jingles)로 같은 이름 교체(앞 무음 제거·2.5초 자름·옛 소리 최대 음량에 맞춤, ogg+m4a). 코드 변경 없음. 목록·출처 `audio/sfx/LICENSE-kenney.txt`. arrow-release·hoofbeat·magic-cast·heal·alert는 받을 수 있는 CC0 원본이 없어 합성음 그대로. audio 검사 최소 크기 2000→1000바이트(짧은 클릭음).
+
+## 살아 있는 전장(바람·물·구름·날림·새·연기) · 2026-12-13
+- 사용자 「맵이 너무 움직이지 않는다」→ 7가지 전부. 그림만, 판정·저장 불변. 블록은 drawMist 앞 「살아 있는 전장」. `AMB_ON`(false면 끔), 동작 줄이기(rReduced)면 전부 없음.
+- 공용 바람 `windA()`(방향)·`windS()`(세기, 돌풍), 실제 시간 기준. `swayK(x,y,amp)`/`swayAt(bx,by,amp)`: 밑동 고정 기울임(돌풍이 x를 따라 지나감). drawPixelProp(바위 제외)·m3dDraw `o.sway`(화면 변환 기울임)·drawBattleNature(pine 1·shrub .8·reed 1.5·flowers 1.2·snag .35). ownFlag 펄럭임이 바람 세기를 따름.
+- `drawAmbientGround`(drawFlow 뒤 지면층): `ambWater()`(지역·날씨·크기 키 캐시, 70px 표본, 물가 sh) 위에 흐르는 반짝 물결선·물가 거품 호, 구름 그림자 5개(바람 쪽으로 이동, 어두운 방사 그라데이션).
+- `drawAmbientSky`(drawHD 뒤 화면 공간): `ambKind()` 눈/재(귀왕)/모래(사막)/먼지(도성·궁)/낙엽(숲·골짜기, 비)/꽃잎 입자 36(가벼운 모드 16), 20~45초마다 화면을 가로지르는 새 떼, 실행 중 숲·덤불에서 움직이는 병사 곁에서 새 5마리가 날아오름(`ambBirdPop`, 5~10초 간격).
+- `ambSmoke`: 3D 마을집 절반의 굴뚝 연기(바람 쪽으로 기욺), `ambLantern`: 등롱 불빛 깜박임(가산). 
