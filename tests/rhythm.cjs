@@ -1,7 +1,7 @@
 // 리듬·기세: 북 박자, 기세→총공격, 호령, 붕괴 도미노, 지난 공격 반복
 const {chromium}=require('playwright');const url=(process.argv[2]||'http://127.0.0.1:8782')+'/?rhythm=1';
 (async()=>{const b=await chromium.launch();const errs=[];let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}};
-for(const vp of[{width:390,height:844},{width:844,height:390},{width:1280,height:800}]){const p=await b.newPage({viewport:vp});p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForFunction(()=>typeof startNewRealm==='function'&&typeof rhyTick==='function');await p.evaluate(()=>{KEEP_FORCE=false});
+for(const vp of[{width:390,height:844},{width:844,height:390},{width:1280,height:800}]){const p=await b.newPage({viewport:vp});p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForFunction(()=>typeof startNewRealm==='function'&&typeof rhyTick==='function');await p.evaluate(()=>{KEEP_FORCE=false;CRY_ON=true});
 const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));const o={};startNewRealm('qing',true);titleHide();launchChapter(SAGA.find(c=>c.id==='c3'));await W(300);o.on=RHY_ON;hudStack();o.hud=!!document.querySelector('#rhyhud')&&!document.querySelector('#rhyhud').hidden;
 // 기세
 const al=units.find(u=>!u.side&&u.hp>0&&isSoldier(u)),en=units.filter(u=>u.side===1&&u.hp>0&&isSoldier(u)&&canRout(u));const e0=en[0];
