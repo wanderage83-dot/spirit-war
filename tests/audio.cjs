@@ -5,7 +5,7 @@ const BGM=['title','town','exploration','planning','battle','tension','aftermath
 let p=await b.newPage({viewport:{width:1280,height:800}}),errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(1200);
 // 파일
 const files=await p.evaluate(async BGM=>{const out=[];for(const k of[...BGM.map(n=>'bgm/'+n),...SOUND.SFX.map(n=>'sfx/'+n)])for(const e of['ogg','m4a']){const r=await fetch('audio/'+k+'.'+e);out.push([k+'.'+e,r.status,(await r.arrayBuffer()).byteLength])}return out},BGM);
-assert.equal(files.length,62);for(const[f,s,n]of files){assert.equal(s,200,f);assert.ok(n>2000,f+' 크기')}
+assert.equal(files.length,62);for(const[f,s,n]of files){assert.equal(s,200,f);assert.ok(n>1000,f+' 크기')}
 // 첫 터치 전에는 소리 없음, 터치 뒤 타이틀 음악
 assert.equal(await p.evaluate(()=>SOUND.ctx),null,'터치 전 AudioContext 없음');assert.ok(await p.evaluate(()=>!!document.querySelector('#titlescreen .snd-title')),'타이틀 소리 버튼');
 await p.mouse.click(4,400);await p.waitForTimeout(1500);

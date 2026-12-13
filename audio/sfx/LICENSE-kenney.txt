@@ -1,0 +1,5 @@
+아래 효과음은 Kenney(www.kenney.nl)의 CC0(퍼블릭 도메인) 소리를 잘라 음량을 맞춘 것이다.
+Interface Sounds · RPG Audio · Impact Sounds · Music Jingles — License: Creative Commons Zero (CC0)
+http://creativecommons.org/publicdomain/zero/1.0/  (출처 표기는 의무 아님)
+ui-click ui-hover confirm cancel denied menu-open order-issued page-turn step-gravel metal-clash impact impact-light impact-heavy shield-block gate-thud whoosh charge-pass turn-start reward
+나머지(arrow-release hoofbeat magic-cast heal alert)는 기존 합성음.

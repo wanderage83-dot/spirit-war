@@ -1136,3 +1136,6 @@
 ## 상성 다시 맞춤 · 2026-12-13
 - 원장 「기병은 공병에 매우 큰 피해, 창병은 기병에 매우 큰 피해, 방패는 균형, 화살은 모두에게 별로·대신 장거리」. `MU`{spearHorse 2.2, spearHorseBraced 3.2, horseEng 2.6, bowAll .75}을 matchupInfo가 쓴다(궁병→창병 +35% 삭제, 궁병은 모든 대상 ×.75·방패 정면 −45%는 그대로). 기병→궁병 +40%는 유지. HELP 상성 갱신. 옛 수치 검사(matchups·cohesion-flanks)는 `MU={…,old:1}`로 옛 값.
 - 적도 매복(장 데이터 amb, 숨으면 우리에게 안 보임)·화공(foeFireRound)을 이미 쓴다.
+
+## 무료 효과음(Kenney CC0) · 2026-12-13
+- 사용자 「무료 효과음으로 바꿔줘」. 합성음 24개 중 19개를 Kenney CC0 소리(Interface·RPG·Impact·Jingles)로 같은 이름 교체(앞 무음 제거·2.5초 자름·옛 소리 최대 음량에 맞춤, ogg+m4a). 코드 변경 없음. 목록·출처 `audio/sfx/LICENSE-kenney.txt`. arrow-release·hoofbeat·magic-cast·heal·alert는 받을 수 있는 CC0 원본이 없어 합성음 그대로. audio 검사 최소 크기 2000→1000바이트(짧은 클릭음).
