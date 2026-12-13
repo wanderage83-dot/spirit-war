@@ -1,5 +1,5 @@
 // 1대1 토막 무대·2장 부두 6턴: 여럿이 말하는 장면 안에서도 서술로 나뉜 한 토막에 두 사람만 말하면 무대에 그 둘만 선다(2장 밤배의 청명·비연).
-// 2장 부두는 6턴을 지켜야 하고, 첫 턴부터 적이 부두로 몰려오며 1~5턴 매 턴 증원이 부두를 노린다.
+// 2장 부두는 6턴을 지켜야 하고, 첫 턴부터 적이 부두로 몰려오며 2·4턴 증원이 부두를 노리고 3턴에 원군이 온다(2026-12-13 완화).
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
 (async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),url=process.argv[2]||'http://127.0.0.1:8782';
@@ -24,7 +24,7 @@ console.log(JSON.stringify(r));
 for(const c of r.night)assert.deepEqual([...c].sort(),['o_bi','o_hero'],'밤배 토막은 청명·비연만');
 assert(r.group.length===3,'여럿이 말하는 토막은 셋 무대 유지');
 assert.equal(r.turns,6);assert(/6턴/.test(r.brief));
-const at=r.ev.map(e=>e[0]);for(const t of [11,23,35,47,59])assert(at.includes(t),'매 턴 증원 '+t);assert(at.includes(1),'첫 턴 총공세');
+const at=r.ev.map(e=>e[0]);for(const t of [23,47])assert(at.includes(t),'증원 '+t);assert(at.includes(1),'첫 턴 총공세');
 for(const e of r.ev)assert(Math.hypot(e[2].x-r.spot.x,e[2].y-r.spot.y)<1,'증원 목적지 = 부두');
-assert(r.rushN>0);assert(!r.left,'총공세 출발');assert(r.d1<r.d0-200,'첫 턴에 부두로 진격 '+Math.round(r.d0)+'→'+Math.round(r.d1));
+assert(r.rushN>0);assert(!r.left,'총공세 출발');assert(r.d1<r.d0-120,'첫 턴에 부두로 진격 '+Math.round(r.d0)+'→'+Math.round(r.d1));
 assert.deepEqual(errs,[]);console.log('PASS duo-cast-dock');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
