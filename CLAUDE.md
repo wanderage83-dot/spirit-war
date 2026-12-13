@@ -1125,3 +1125,10 @@
 
 ## 대포 효과 강화 · 2026-12-13
 - `cannonBlast(x,y)`(catTick 착탄): pfx slam 1.9·crit 1.6·poof 셋, 지면 `boom`(불빛 원+그을음)·충격파 두 겹(fx shock `s` 배율), 위층 `fball`(drawDropFx, 솟는 불덩이+연기), 흙덩이 16, 흔들림 12, impact-heavy 소리. `cannonMuzzle(x,y,face)`(공병 대포·고지 투석대 발사): 포구 불덩이·연기·흔들림 5. 동작 줄이기면 pfx만. 판정 불변.
+
+## 매복 단추·매복 강타·화공 특수기·적 화공 · 2026-12-13
+- 사용자 「숲에 들어가면 매복, 들키지 않고 지나가는 적에게 매우 큰 피해, 대기와 다른 기능, 매복이 될 때만 뜬다. 화공은 일부 캐릭터 특수기로, 화공 있는 적 앞에서 매복하면 큰 피해」. 블록은 holdKind 앞.
+- holdKind는 더 이상 ambush를 돌려주지 않는다(대기는 대기·주둔만). 간단 원형 메뉴: `AMB_BTN`이고 기병·공병이 아니며 apPoint가 coverNear(숲·덤불)이면 「🍃 매복」(apAdd('ambush'), 남은 AP 전부). heroStrats에 fire가 있는 장수(운학·설화·사율·은랑·홍염 등)는 「🔥 화공」(stratPick('fire'), 군량 150·3 AP).
+- 매복 발동(ambushTick)이 `u.sprungT`를 남기고 attackDamage가 `AMBUSH_WIN`3초 동안 ×`AMBUSH_MUL`2.5(기존 기습 배율과 곱해짐).
+- stratTick 불길: 숨은(ambush·stealth) 유닛은 드러내고(revT 2초) 피해 ×`FIRE_HIDDEN`3, 그 뒤 3초(`burnT`)도 ×3. 작은 글씨 「🔥 숨은 부대가 불에 드러남」.
+- 적 화공 `foeFireRound()`(apEndRound의 flankRound 뒤, 2턴부터 `FOE_FIRE_CD`3턴마다): `foeFireUser()`=화공을 가진 적 장수(c3 설화·c5 은랑·x2 운학)나 주작 판의 적장(c7). 숲에 있는 우리 부대 중(매복·잠행 중이면 적 900 안, 아니면 1300 안) 병사 많은 부대(숨은 부대 ×2)에 불, 붉은 경보·클로즈업. `foeFireAt`은 dropReset에서. `FOE_FIRE=false`면 끔. `tests/ambush-fire.cjs`. 저장 불변.
