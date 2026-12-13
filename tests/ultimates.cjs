@@ -10,7 +10,7 @@ const r=await p.evaluate(async()=>{RING_SIMPLE=false;DAM_ON=true;const wait=t=>n
   const ally=apUnits(2)[0];ally.x=cx+150;ally.y=cy+60;ally.hp=ally.max*.5;
   const boss=units.find(u=>u.side&&u.type==='boss');if(boss){boss.x=cx+300;boss.y=cy-300;boss.hp=boss.max}
   return{us,foes,ally,boss,c:centroid(us)}};
- const run=(id)=>{skillAt[id]=-1e9;selected=g;ap.applying=true;useHeroSkill();ap.applying=false};
+ const run=(id)=>{skillAt[id]=-1e9;selected=g;mor('ally-'+g).v=100;mor('ally-'+g).rout=0;ap.applying=true;useHeroSkill();ap.applying=false};
  const res={};
  for(const id of Object.keys(HERO_SKILLS)){const S=setup(id),before={foeHp:S.foes.map(v=>v.hp),foePos:S.foes.map(v=>[v.x,v.y]),gate:gate.hp,ally:S.ally.hp,self:S.us.map(u=>u.hp),boss:S.boss?.hp,mor:S.foes.map(v=>mor(v.squad).v)};run(id);
   const dmg=S.foes.reduce((n,v,i)=>n+Math.max(0,before.foeHp[i]-v.hp),0),moved=S.foes.some((v,i)=>Math.hypot(v.x-before.foePos[i][0],v.y-before.foePos[i][1])>20),stun=S.foes.some(v=>v.stun>0),taunt=S.foes.some(v=>v.focus===S.us.find(u=>u.commander===id)||v.focus===S.us[0]),heal=S.ally.hp>before.ally,selfHeal=S.us.some((u,i)=>u.hp>before.self[i]),gateHit=gate.hp<before.gate,bossHit=S.boss&&S.boss.hp<before.boss,mdrop=S.foes.some((v,i)=>mor(v.squad).v<before.mor[i]-30||mor(v.squad).rout>0),rng=S.us[0].type==='bow'||units.some(u=>!u.side&&u.type==='bow'&&u.rngUntil>time),run2=S.us.some(u=>u.run>=200);
