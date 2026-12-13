@@ -1095,3 +1095,6 @@
 - 사용자 「게임 플레이 좀 더 경쾌하게」→ 제안 1(빨리감기)·2(계획 짧게). 블록은 squadBreakFx 앞 「경쾌하게」. `LITE_ON`(자동 검사 브라우저에서는 꺼짐, `?lite=1`이면 켬). 판정·저장 구조 불변(설정만 localStorage `spiritwar-quickrun`).
 - ① `ffMul()`: loop가 advancePhase에 GAME_SPEED×ffMul(). playing이고 shot·sweep·slowmo가 없을 때만, `ffCalm()`(.3초 캐시: 우리 병사 `FF_NEAR`1000 안에 보이는 적·제3세력 없음)이면 `FF_AUTO`2.5, `ff.man`이면 `FF_MAN`2. `#ffbtn`(liteUI, hudStack 첫머리, #rhyhud·#boxhud·#foodhud 아래, 실행·일시정지 중만, 튜토리얼·큰 장면·전장 대화 중 숨김).
 - ② `liteAuto()`(apEndRound에서 apHold 뒤): 2턴부터 아직 지정 안 한 부대 중 ap.intent 대상이 살아 있고 보이면 남은 AP 전부의 attack/engage 계획(`auto:1`)을 넣고 apMark. 남은 부대가 없으면 .35초 뒤 apReadyOpen. `liteClaim(i)`(choose 첫머리): 계획이 모두 auto인 부대를 고르면 지우고 done에서 뺀다. apNext의 「모두 지정 완료」에서 `liteQuick()`(기본 켬)이면 확인 창·본진 턴 메뉴 없이 resumeCombat(true). 확인 창에 `#apready-quick` 체크(끄면 옛 확인 흐름). `tests/lite-play.cjs`(3화면).
+
+## 장수 창 다듬기 · 2026-12-13
+- 사용자 「장수 메뉴가 어색하다」. openRoster: 제목 「장수」, `.rost` 카드 격자(큰 초상·이름·Lv·병종·경험치 막대, 성장 곡선 이름 표시 없음), 설명 한 줄. openGrowth: 겹치던 합계 줄(gr-sum) 삭제, 0이면 「0%」(「−0%」 없음), 단추 「‹ 장수 목록」·「인물 이야기」(붉은 강조 없음).
