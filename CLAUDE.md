@@ -1122,3 +1122,6 @@
 ## 저장 칸 3개·넘김/취소 단추 키우기 · 2026-12-13
 - `SLOT_N`3·`slotKey(i)`(1번은 옛 수동 저장 키 `-manual` 그대로, 2·3번 `-slot2/3`)·`openSlots(m,back)`(m=1이면 저장 단추, 튜토리얼 중 저장 불가)·`slotSave`(덮어쓰기 확인)·`slotLoad`·`slotDel`. 저장 메뉴 「저장 칸에 저장 · 불러오기」, 새 게임 줄 「저장 칸 불러오기」, 타이틀 링크 「저장 칸 불러오기」(back 'title'이면 돌아가기가 타이틀). 자동 저장은 그대로. 저장 구조 불변.
 - 계획 막대 `#apstrip`의 「넘김 ›」·「↶ 취소」에 `.apbig`(높이 40·16px·금테), 다른 단추 34px.
+
+## 대포 효과 강화 · 2026-12-13
+- `cannonBlast(x,y)`(catTick 착탄): pfx slam 1.9·crit 1.6·poof 셋, 지면 `boom`(불빛 원+그을음)·충격파 두 겹(fx shock `s` 배율), 위층 `fball`(drawDropFx, 솟는 불덩이+연기), 흙덩이 16, 흔들림 12, impact-heavy 소리. `cannonMuzzle(x,y,face)`(공병 대포·고지 투석대 발사): 포구 불덩이·연기·흔들림 5. 동작 줄이기면 pfx만. 판정 불변.
