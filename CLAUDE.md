@@ -1113,3 +1113,7 @@
 
 ## 군주 자동 후퇴 · 2026-12-13
 - `lordSaveTick`(update의 barkTick 뒤): 실행 중 아군 군주 체력이 `LORD_SAVE`40% 이하이고 그 부대가 붕괴 중이 아니면 routSquad로 군주·호위대를 물러나게 하고, 한 턴(`L.saveT`) 동안 받는 피해를 절반(LORD_DEF×.5)으로 줄인다. 배너 「⚑ 군주 후퇴」·안내·클로즈업. 재발동 간격 `LORD_SAVE_CD`2턴(`lordSaveAt`, dropReset 초기화). `LORD_DEF`는 let(검사에서 1로 끔). 군주를 매 턴 다시 공격시키면 전사할 수 있다(자동 지휘 시험에서 전사 시점이 15→18턴으로 늦춰짐). battle-impact 검사는 서진 위기 확인 때 LORD_DEF=1.
+
+## 모든 부대 매 턴 지정·이전 명령 한 번에·본진 창 매 턴 · 2026-12-13
+- 사용자 「의무적으로 모든 장수에게 명령턴, 이전 명령 지속은 터치 한 번, 본진 메뉴는 무조건」. `KEEP_FORCE=true`(let)면 liteAuto(지난 공격 자동 지정)·liteQuick(확인·본진 창 없이 바로 실행)·rhyRepeatList(지난 공격 일괄 반복)가 꺼진다. 매 턴 모든 부대를 차례로 지정하고, 다 지정하면 실행 확인과 본진 창(baseTurnMenu, 매 턴)이 뜬다. 옛 동작 검사(lite-play·rhythm)는 KEEP_FORCE=false.
+- `keepSnap()`(resumeCombat(true)의 실행 시작): 부대별 계획을 `ap.lastPlan`에 저장(필살기·계략·둑·넘기기 제외). 원형 메뉴(간단) 맨 앞 「⟳ 이전 명령」(힌트=지난 행동 이름): `keepLast(g)`가 지난 행동을 같은 대상·지점으로 다시 넣는다. 대상이 죽었으면 apContinue(같은 부대 다른 병사), 그것도 안 되면 그 뒤를 멈춘다. 저장 구조 불변.

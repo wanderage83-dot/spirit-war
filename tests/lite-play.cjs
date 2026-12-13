@@ -1,7 +1,7 @@
 // 경쾌하게: 실행 빨리감기(수동 ×2·자동 ×2.5·연출 중 1), 지난 공격 자동 이어 가기·고르면 해제, 마지막 명령 뒤 바로 실행·끄기
 const {chromium}=require('playwright');const url=(process.argv[2]||'http://127.0.0.1:8782')+'/?lite=1';
 (async()=>{const b=await chromium.launch();const errs=[];let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}};
-for(const vp of[{width:390,height:844},{width:844,height:390},{width:1280,height:800}]){const p=await b.newPage({viewport:vp});p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForFunction(()=>typeof liteAuto==='function');
+for(const vp of[{width:390,height:844},{width:844,height:390},{width:1280,height:800}]){const p=await b.newPage({viewport:vp});p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForFunction(()=>typeof liteAuto==='function');await p.evaluate(()=>{KEEP_FORCE=false});
 const r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));const o={};localStorage.removeItem(LITE_KEY);startNewRealm('qing',true);titleHide();launchChapter(SAGA.find(c=>c.id==='c3'));await W(300);
 // 빨리감기
 for(const g of apAlive())apMark(g);apReadyClose();resumeCombat(true);o.st=state;hudStack();const fb=document.querySelector('#ffbtn');o.btn=!!fb&&!fb.hidden;
