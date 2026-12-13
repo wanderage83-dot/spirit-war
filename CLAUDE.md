@@ -1090,3 +1090,8 @@
 - ④ 도미노: routSquad가 적(side 1) 붕괴 때 `rhyDomino`: `DOMINO_R`520 안의 다른 적 부대(적장·호위 부대·잠듦·제3세력 제외) 사기 −`DOMINO_MOR`22, 0 이하면 `rhy.dom`에 넣어 .4초(+.25초씩) 뒤 rhyTick이 routSquad(fx brk `dom:1` 「연쇄 붕괴!」·「연쇄 ×n」).
 - ⑤ 반복: `rhyRepeatList`(2턴부터, 아직 지정 안 한 부대 중 ap.intent 대상이 살아 있고 보이는 부대)·`rhyRepeat`(apAdd를 거치지 않고 남은 AP 전부의 attack/engage 계획을 넣고 apMark, 남은 부대가 있으면 choose, 없으면 apNext→실행 확인). 계획 중 `#rhyact` 「⟳ 지난 공격 반복 n」.
 - UI `rhyUI`(hudStack 첫머리): `#rhyhud`(오른쪽 위 군량·상자 표시 아래, 기세 막대 단추+행동 단추), 튜토리얼·큰 장면·전장 대화 중 숨김. `tests/rhythm.cjs`(3화면).
+
+## 경쾌하게: 실행 빨리감기·계획 짧게 · 2026-12-13
+- 사용자 「게임 플레이 좀 더 경쾌하게」→ 제안 1(빨리감기)·2(계획 짧게). 블록은 squadBreakFx 앞 「경쾌하게」. `LITE_ON`(자동 검사 브라우저에서는 꺼짐, `?lite=1`이면 켬). 판정·저장 구조 불변(설정만 localStorage `spiritwar-quickrun`).
+- ① `ffMul()`: loop가 advancePhase에 GAME_SPEED×ffMul(). playing이고 shot·sweep·slowmo가 없을 때만, `ffCalm()`(.3초 캐시: 우리 병사 `FF_NEAR`1000 안에 보이는 적·제3세력 없음)이면 `FF_AUTO`2.5, `ff.man`이면 `FF_MAN`2. `#ffbtn`(liteUI, hudStack 첫머리, #rhyhud·#boxhud·#foodhud 아래, 실행·일시정지 중만, 튜토리얼·큰 장면·전장 대화 중 숨김).
+- ② `liteAuto()`(apEndRound에서 apHold 뒤): 2턴부터 아직 지정 안 한 부대 중 ap.intent 대상이 살아 있고 보이면 남은 AP 전부의 attack/engage 계획(`auto:1`)을 넣고 apMark. 남은 부대가 없으면 .35초 뒤 apReadyOpen. `liteClaim(i)`(choose 첫머리): 계획이 모두 auto인 부대를 고르면 지우고 done에서 뺀다. apNext의 「모두 지정 완료」에서 `liteQuick()`(기본 켬)이면 확인 창·본진 턴 메뉴 없이 resumeCombat(true). 확인 창에 `#apready-quick` 체크(끄면 옛 확인 흐름). `tests/lite-play.cjs`(3화면).
