@@ -1132,3 +1132,7 @@
 - 매복 발동(ambushTick)이 `u.sprungT`를 남기고 attackDamage가 `AMBUSH_WIN`3초 동안 ×`AMBUSH_MUL`2.5(기존 기습 배율과 곱해짐).
 - stratTick 불길: 숨은(ambush·stealth) 유닛은 드러내고(revT 2초) 피해 ×`FIRE_HIDDEN`3, 그 뒤 3초(`burnT`)도 ×3. 작은 글씨 「🔥 숨은 부대가 불에 드러남」.
 - 적 화공 `foeFireRound()`(apEndRound의 flankRound 뒤, 2턴부터 `FOE_FIRE_CD`3턴마다): `foeFireUser()`=화공을 가진 적 장수(c3 설화·c5 은랑·x2 운학)나 주작 판의 적장(c7). 숲에 있는 우리 부대 중(매복·잠행 중이면 적 900 안, 아니면 1300 안) 병사 많은 부대(숨은 부대 ×2)에 불, 붉은 경보·클로즈업. `foeFireAt`은 dropReset에서. `FOE_FIRE=false`면 끔. `tests/ambush-fire.cjs`. 저장 불변.
+
+## 상성 다시 맞춤 · 2026-12-13
+- 원장 「기병은 공병에 매우 큰 피해, 창병은 기병에 매우 큰 피해, 방패는 균형, 화살은 모두에게 별로·대신 장거리」. `MU`{spearHorse 2.2, spearHorseBraced 3.2, horseEng 2.6, bowAll .75}을 matchupInfo가 쓴다(궁병→창병 +35% 삭제, 궁병은 모든 대상 ×.75·방패 정면 −45%는 그대로). 기병→궁병 +40%는 유지. HELP 상성 갱신. 옛 수치 검사(matchups·cohesion-flanks)는 `MU={…,old:1}`로 옛 값.
+- 적도 매복(장 데이터 amb, 숨으면 우리에게 안 보임)·화공(foeFireRound)을 이미 쓴다.
