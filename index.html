@@ -1772,7 +1772,7 @@ const HERO_TRAITS={o_un:['사관의 기록','적 증원 경보 +10초, 적장 �
 function heroAlive(id){return units.find(u=>!u.side&&u.hp>0&&u.commander===id)}
 function ledBy(u,id){return !u.side&&groups[u.g]?.leader===id&&!!heroAlive(id)}
 function traitCue(h,id){if(h)combatCue(h,HERO_TRAITS[id][0],'#9fe8ff')}
-const WAVE_GAP_MIN=46,HOLDALL_NEED=3;let LORD_DEF=.4;function traitDefMul(u){if(u.side)return 1;if(u.type==='hero'){const m=heroAlive('o_muk');if(m&&Math.hypot(m.x-u.x,m.y-u.y)<300){traitCue(m,'o_muk');return .7}}if(u.type==='cart'){const h=heroAlive('o_ha');if(h&&Math.hypot(h.x-u.x,h.y-u.y)<350){traitCue(h,'o_ha');return .6}}return 1}
+const WAVE_GAP_MIN=46,HOLDALL_NEED=3;let LORD_DEF=.6;function traitDefMul(u){if(u.side)return 1;if(u.type==='hero'){const m=heroAlive('o_muk');if(m&&Math.hypot(m.x-u.x,m.y-u.y)<300){traitCue(m,'o_muk');return .7}}if(u.type==='cart'){const h=heroAlive('o_ha');if(h&&Math.hypot(h.x-u.x,h.y-u.y)<350){traitCue(h,'o_ha');return .6}}return 1}
 function traitAtkMul(u,t,m){if(u.side)return 1;let k=1;if(m.charged&&!m.blocked&&ledBy(u,'o_ho')){k*=1.25;traitCue(heroAlive('o_ho'),'o_ho')}if(m.shield<1&&ledBy(u,'o_seol')){k/=m.shield;traitCue(heroAlive('o_seol'),'o_seol')}if(t.type==='gate'&&ledBy(u,'o_eun')){k*=1.6;traitCue(heroAlive('o_eun'),'o_eun')}if(u.gGate&&(t.type==='gate'||t.type==='keep'))k*=1+u.gGate;return k}
 function scribe(){return units.find(u=>!u.side&&u.hp>0&&u.commander==='o_un')}
 function scribeT(){const s=scribe();if(s)combatCue(s,'사관의 기록 · 예고 +1초','#9fe8ff');return s?1:0}
