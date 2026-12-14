@@ -3,7 +3,7 @@ const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:asse
 const p=await b.newPage({viewport:{width:1280,height:800}});p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForTimeout(700);
 // 1) 대규모 판 목록과 배율, 3파전 장 목록
 const meta=await p.evaluate(()=>{const o={};for(const r of['qing','xuan']){setRoute(r);o[r]=SAGA.filter(c=>c.huge).map(c=>c.id)}o.third=Object.keys(THIRD);return o});console.log(meta);
-assert.deepEqual(meta.qing,['c6','c9','c12','c16']);assert.deepEqual(meta.xuan,['x6','x9','x10']);assert.deepEqual(meta.third.sort(),['c12','c6','c9','x6','x9']);
+assert.deepEqual(meta.qing,['c6','c9','c12','c16']);assert.deepEqual(meta.xuan,['x6','x9','x10']);assert.deepEqual(meta.third.sort(),['c12','c6','c8','c9','x6','x9']);
 // 2) c6: 3턴에 난입 → side 2·금빛·극적 장면·전장 대화, 우리·적 모두와 싸움
 const r=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));setRoute('qing');newRealm();showRealm();const c=SAGA.find(c=>c.id==='c6');R.saga.act=c.act;launchChapter(c);await wait(100);const ws=WS,allyN=units.filter(u=>!u.side&&isSoldier(u)).length;let shotSeen=null,lb=false,bt=false;const z0=zoom,a0=battleAngle;
  const turn=()=>{if(shot)shotEnd();if(btalkOn())btalkStop(true);selected=-1;while(apPending().length)apSkip();if(!apReady)apReadyOpen();document.querySelector('#apready-run')?.click();for(let i=0;i<14/.025&&state==='playing';i++)advancePhase(.025)};
