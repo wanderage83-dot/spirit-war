@@ -1194,3 +1194,7 @@
 
 ## 아군 군주 방어 낮춤 · 2026-12-14
 - 사용자 「아군 군주 방어력이 너무 강하다, 2/3으로」. `LORD_DEF` .4→.6(받는 피해 60% 감소→40% 감소). 군주 자동 후퇴 중 절반(LORD_DEF×.5)도 함께 .3으로.
+
+## 부대 고를 때 부대장이 가운데 · 2026-12-14
+- 사용자 「신병이 멀리 떨어져 와도 부대를 골랐을 때 부대장이 가운데 오는 시점으로」. `leadPoint(us)`: 살아 있는 장수(군주 hero·commander) 위치, 없으면 합류 중(joining)이 아닌 병사 중심. choose·planFocusTick·전투 시작(launchRealmBattle·reset)·첫 계획의 focusPoint가 centroid 대신 사용. select-focus·plan-focus 검사 기준도 leadPoint로.
+- plan-focus는 이 변경 전에도 844×390 c2 3라운드에서 실패(고른 부대장이 화면 밖, 별도 확인 필요).
