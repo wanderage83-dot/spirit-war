@@ -15,5 +15,5 @@ const r=await p.evaluate(()=>{const out={};setRoute('qing');newRealm();showRealm
 console.log(JSON.stringify(r).slice(0,600));
 assert.ok(r.c14b.includes('이번엔 안 기다려요')&&!r.c14b.includes('오늘 밤엔 꼭 돌아와요'));assert.ok(r.c14y.includes('오늘 밤엔 꼭 돌아와요')&&!r.c14y.includes('이번엔 안 기다려요'));
 assert.ok(r.mukBefore&&!r.mukAfter,'muk removed');assert.ok(r.post15);assert.ok(r.result,'result shows 전사');assert.ok(!r.c16speakers.includes('o_muk'));
-assert.ok(r.c16y.includes('옆에 있을 거예요')&&!r.c16y.includes('같이 돌아가요'));assert.ok(r.c16b.includes('같이 돌아가요')&&!r.c16b.includes('옆에 있을 거예요'));assert.ok(r.echo);assert.deepEqual(r.depart,['o_muk']);assert.deepEqual(errors,[]);
+assert.ok(r.c16y.includes('옆에 있을게요')&&!r.c16y.includes('같이 돌아가요'));assert.ok(r.c16b.includes('같이 돌아가요')&&!r.c16b.includes('옆에 있을게요'));assert.ok(r.echo);assert.deepEqual(r.depart,['o_muk']);assert.deepEqual(errors,[]);
 console.log('PASS muk dies in c15 (roster/result/echo), c16 without him, c14/c16 lines follow the c13 choice');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
