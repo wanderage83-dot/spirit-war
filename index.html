@@ -947,9 +947,9 @@ function hdToggle(){HD.on=!HD.on;try{localStorage.setItem('spiritwar-hd2d',HD.on
 // 평소에는 빛을 켜지 않는다: 큰 타격·필살기·돌진·회복 효과(pfx)가 살아 있는 동안만 그 자리에 빛과 번짐을 준다.
 function hdImpact(){let m=hitStop>0?1:0;for(const f of fx)if(f.kind==='px'&&['slam','bolt','crit'].includes(f.k))m=Math.max(m,Math.max(0,f.life/f.max));return m}function hdLights(){const L=[];for(const f of fx)if(f.kind==='px'&&['slam','bolt','heal','crit'].includes(f.k))L.push([f.x,f.y-30,f.k==='heal'?180:220,f.k==='heal'?'160,255,170':'255,220,150',.32*Math.max(0,f.life/f.max)]);return L}
 function drawHD(){if(!HD.on||!pixelBattlefield()||!['playing','planning','paused','ending'].includes(state))return;const W=canvas.width,H=canvas.height;if(W<8||H<8)return;const now=performance.now()/1000,dt=Math.min(.1,now-(HD.t||now));HD.t=now;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;
- const heavy=!HD.lite;let c=null,w=0,h=0;if(heavy){w=Math.max(2,Math.round(W/6));h=Math.max(2,Math.round(H/6));if(!HD.cv)HD.cv=document.createElement('canvas');c=HD.cv;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.globalCompositeOperation='copy';g.drawImage(canvas,0,0,w,h);if(!HD.bc)HD.bc=document.createElement('canvas');const bc=HD.bc;if(bc.width!==w||bc.height!==h){bc.width=w;bc.height=h}const q=bc.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(c,0,0);q.globalCompositeOperation='multiply';q.drawImage(c,0,0);q.drawImage(bc,0,0);q.drawImage(bc,0,0);q.globalCompositeOperation='source-over'}
+ const imp=hdImpact(),heavy=!HD.lite&&imp>0;let c=null,w=0,h=0;if(heavy){w=Math.max(2,Math.round(W/6));h=Math.max(2,Math.round(H/6));if(!HD.cv)HD.cv=document.createElement('canvas');c=HD.cv;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.globalCompositeOperation='copy';g.drawImage(canvas,0,0,w,h);if(!HD.bc)HD.bc=document.createElement('canvas');const bc=HD.bc;if(bc.width!==w||bc.height!==h){bc.width=w;bc.height=h}const q=bc.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(c,0,0);q.globalCompositeOperation='multiply';q.drawImage(c,0,0);q.drawImage(bc,0,0);q.drawImage(bc,0,0);q.globalCompositeOperation='source-over'}
  // 빛 번짐(Orton): 흐린 복사본을 screen으로 약하게
- const imp=hdImpact();if(heavy){if(imp>0){ctx.globalCompositeOperation='screen';ctx.globalAlpha=.3*imp;ctx.drawImage(HD.bc,0,0,W,H)}
+ if(heavy){if(imp>0){ctx.globalCompositeOperation='screen';ctx.globalAlpha=.3*imp;ctx.drawImage(HD.bc,0,0,W,H)}
  // 틸트시프트: 위 26%·아래 24%를 띠로 나눠 가장자리일수록 흐린 복사본을 진하게
  ctx.globalCompositeOperation='source-over';const band=(y0,y1,a)=>{if(a<=0)return;ctx.globalAlpha=a;ctx.drawImage(c,0,y0/H*h,w,(y1-y0)/H*h,0,y0,W,y1-y0)};}
  // 진영 색 보정
@@ -2391,7 +2391,13 @@ function arrow(x,y,a,len,col,w=4){const ex=x+Math.cos(a)*len,ey=y+Math.sin(a)*le
 function zoneLabel(t,x,y,size=22){ctx.font='bold '+size+'px system-ui';const w=ctx.measureText(t).width+30;ctx.fillStyle='#234638d9';ctx.beginPath();ctx.roundRect(x-w/2,y-size,w,size*1.7,10);ctx.fill();ctx.fillStyle='#f1e3b5';ctx.textAlign='center';ctx.fillText(t,x,y+size*.33)}
 // 지형 캐시는 원본 해상도를 유지하고 확대 렌더링해 메모리 사용을 억제한다.
 const bg=document.createElement('canvas');bg.width=2400;bg.height=2400;let miniBg=null;
-function background(){withBaseMap(pixelRegionBackground)}
+function background(){withBaseMap(pixelRegionBackground);bgVer++}
+let bgVer=0,GL=null,GL_ON=true;
+function groundPaint(){if(hasRelief())drawReliefEdge();else drawPixelMapSkirt();ctx.save();if(pixelBattlefield())ctx.imageSmoothingEnabled=false;ctx.drawImage(bg,0,0,WW,WH);ctx.restore();if(hasRelief()){drawRelief();drawCliffRelief()}}
+function groundLayer(sx,shx,shy){if(!GL_ON){groundPaint();return}const W=canvas.width,H=canvas.height;if(!GL)GL={cv:document.createElement('canvas'),key:''};const c=GL.cv;if(c.width!==W||c.height!==H){c.width=W;c.height=H;GL.key=''}
+ const t0=ctx.getTransform();groundTransform(ctx,sx,0,0);const t=ctx.getTransform(),key=[t.a,t.b,t.c,t.d,t.e,t.f,battlePitch,pitchZ,bgVer,bg&&bg.width,hasRelief(),WW,WH,battleRegion,weather].join('|');
+ if(key!==GL.key){GL.n=(GL.n||0)+1;GL.lk=key;const keep=ctx;ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.setTransform(t);try{groundPaint()}finally{ctx=keep}GL.key=key}
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,Math.round(shx*sx),Math.round(shy*sx));ctx.restore();ctx.setTransform(t0)}
 const propCache=new Map();
 // Decorative meshes are kept separate from the terrain and pathfinding grids.
 let natureCache={region:'',width:0,chapter:null,items:[]};
@@ -2690,10 +2696,10 @@ function m3dModel(key){const m=M3D.mod[key];if(m)return m.ok?m:null;if(!M3D.T)re
 const M3D_PRE=[0,1,-1,2,-2,3,-3,4,-4,6,-6,8,-8],M3D_PRE_MS=6;
 function m3dKeep(id,e){M3D.cache.set(id,e);M3D.px+=e.W*e.H;let a=M3D.idx.get(e.base);if(!a)M3D.idx.set(e.base,a=new Map());a.set(e.q,id);for(const [k2,v] of M3D.cache){if(M3D.px<=M3D_MAXPX)break;M3D.cache.delete(k2);M3D.px-=v.W*v.H;M3D.idx.get(v.base)?.delete(v.q)}}
 function m3dGet(w,q){const id=w.base+'|'+q;let e=M3D.cache.get(id);if(e)return e;e=m3dBake(w.m,q,w.pq,w.kb,w.S);e.base=w.base;e.q=q;m3dKeep(id,e);return e}
-function m3dPre(){if(!M3D.T||!M3D.want.size)return;const t0=performance.now(),bq=Math.round(battleAngle/(Math.PI*2)*128),ws=[...M3D.want.values()];
- const offs=[...M3D_PRE];for(let k=0;k<8;k++)offs.push('s'+k);
+function m3dPre(idle){if(!M3D.T||!M3D.want.size)return;const t0=performance.now(),bq=Math.round(battleAngle/(Math.PI*2)*128),ws=[...M3D.want.values()];
+ const offs=idle?M3D_PRE.filter(o=>Math.abs(o)<=1):[...M3D_PRE];if(!idle)for(let k=0;k<8;k++)offs.push('s'+k);
  for(const o of offs){if((typeof o==='string'||Math.abs(o)>2)&&M3D.px>M3D_MAXPX*.7)return;for(const w of ws){const q=typeof o==='string'?((+o.slice(1)*16+w.yq)%128+128)%128:(((bq+w.yq+o)%128)+128)%128;if(M3D.cache.has(w.base+'|'+q))continue;try{m3dGet(w,q)}catch(err){M3D_ON=false;return}if(performance.now()-t0>M3D_PRE_MS)return}}}
-function m3dFrame(k,dx,dy){M3D.k=k;M3D.dx=dx;M3D.dy=dy;M3D.budget=16;M3D.bt=0;if(M3D_ON&&hasRelief())m3dPre();M3D.want=new Map()}
+function m3dFrame(k,dx,dy){M3D.k=k;M3D.dx=dx;M3D.dy=dy;M3D.budget=16;M3D.bt=0;{const n=performance.now(),ak=battleAngle+'|'+battlePitch;if(ak!==M3D.ak){M3D.ak=ak;M3D.rotT=n}if(M3D_ON&&hasRelief())m3dPre(M3D_PRE_IDLE&&n-(M3D.rotT||0)>=1500)}M3D.want=new Map()}
 function m3dBake(m,q,pq,kb,S){const T=M3D.T,th=q/128*Math.PI*2,c=Math.cos(th),d=Math.sin(th),P=battlePitch,pz=pitchZ,[sx,sy,sz]=S;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,t0=1e9,t1=-1e9;
  for(const X of[-m.w/2,m.w/2])for(const Y of[0,m.h])for(const Z of[-m.d/2,m.d/2]){const gx=X*sx,gy=Z*sy,gz=Y*sz,px=((c-d)*gx-(c+d)*gy)*ISO*kb,py=(((c+d)*gx+(c-d)*gy)*P-gz*pz)*kb,t=(c+d)*pz*gx+(c-d)*pz*gy+2*P*gz;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py);t0=Math.min(t0,t);t1=Math.max(t1,t)}
  let W=Math.ceil(x1-x0)+6,H=Math.ceil(y1-y0)+6;if(W>M3D_GL||H>M3D_GL){const f=(M3D_GL-8)/Math.max(W,H);return m3dBake(m,q,pq,kb*f,S)}
@@ -2702,14 +2708,15 @@ function m3dBake(m,q,pq,kb,S){const T=M3D.T,th=q/128*Math.PI*2,c=Math.cos(th),d=
  M3D.cam.projectionMatrix.copy(M);M3D.cam.projectionMatrixInverse.copy(M).invert();m.g.scale.set(sx,sz,sy);m.g.updateMatrixWorld(true);M3D.sc.add(m.g);const r=M3D.r;r.setScissorTest(true);r.setViewport(0,0,W,H);r.setScissor(0,0,W,H);r.clear();r.render(M3D.sc,M3D.cam);M3D.sc.remove(m.g);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(M3D.cv,0,M3D_GL-H,W,H,0,0,W,H);return{cv,ox:x0-3,oy:y0-3,kb,W,H}}
 // key 모델을 땅(x,y) 위에 그린다. o:{w,d,h 월드 크기(일부만 주면 고르게 맞춤), yaw, z 높이 더함, inst 같은 자리 표시 객체, alpha}. 그렸으면 참
-function m3dDraw(key,x,y,o={}){if(!M3D_ON||!hasRelief())return false;if(!M3D.T){m3dInit();return false}const m=m3dModel(key);if(!m)return false;
+function m3dWait(key){if(!M3D_WAIT||M3D.mod[key]?.bad)return false;if(M3D.T&&M3D.mod[key]?.ok)return true;const n=performance.now();M3D.w0=M3D.w0||n;return n-M3D.w0<10000}
+let M3D_WAIT=true,M3D_PRE_IDLE=true;function m3dDraw(key,x,y,o={}){if(!M3D_ON||!hasRelief())return false;if(!M3D.T){m3dInit();return m3dWait(key)}const m=m3dModel(key);if(!m)return m3dWait(key);
  let S;if(o.w!=null&&o.d!=null&&o.h!=null)S=[o.w/m.w,o.d/m.d,o.h/m.h];else if(o.fit){const s=Math.min(o.fit[0]/Math.max(m.w,m.d),o.fit[1]/m.h);S=[s,s,s]}else{const s=o.h!=null?o.h/m.h:(o.w||100)/Math.max(m.w,m.d);S=[s,s,s]}
  const yq=Math.round((o.yaw||0)/(Math.PI*2)*128),q=(((Math.round(battleAngle/(Math.PI*2)*128)+yq)%128)+128)%128,pq=Math.round(battlePitch*200),kb=Math.pow(2,Math.round(Math.log2(M3D.k)*4)/4),base=key+'|'+pq+'|'+kb+'|'+S.map(v=>v.toFixed(4)).join(','),id=base+'|'+q;
  let w=M3D.want.get(base);if(!w)M3D.want.set(base,w={m,pq,kb,S,yq,base});
  let e=M3D.cache.get(id);if(e){M3D.cache.delete(id);M3D.cache.set(id,e)}
  else if(M3D.budget>0&&M3D.bt<10){M3D.budget--;const t0=performance.now();try{e=m3dGet(w,q)}catch(err){M3D_ON=false;console.warn('3D 모델 그리기 끔',err);return false}M3D.bt+=performance.now()-t0}
  if(!e){const a=M3D.idx.get(base);if(a&&a.size){let bd=99,bid=null;for(const [q2,i2] of a){const d=Math.min((q2-q+128)%128,(q-q2+128)%128);if(d<bd){bd=d;bid=i2}}e=M3D.cache.get(bid)}}
- const inst=o.inst||null;if(e){if(inst)M3D.last.set(inst,e)}else if(inst)e=M3D.last.get(inst);if(!e)return false;
+ const inst=o.inst||null;if(e){if(inst)M3D.last.set(inst,e)}else if(inst)e=M3D.last.get(inst);if(!e)return m3dWait(key);
  const p=project(x,y,reliefHeight(x,y)+(o.z||0)),k=M3D.k,f=k/e.kb;ctx.save();ctx.setTransform(1,0,0,1,0,0);if(o.alpha!=null)ctx.globalAlpha*=o.alpha;ctx.imageSmoothingEnabled=true;if(o.sway)ctx.setTransform(1,0,o.sway,1,-o.sway*(p.y-camY+M3D.dy)*k,0);ctx.drawImage(e.cv,(p.x-camX+M3D.dx)*k+e.ox*f,(p.y-camY+M3D.dy)*k+e.oy*f,e.W*f,e.H*f);ctx.restore();return true}
 const natureBoxC={};function natureBox(kind){return natureBoxC[kind]||=(()=>{let r=1,h=1;for(const {points} of natureMesh(kind,7,'qing'))for(const [a,b,c] of points){r=Math.max(r,Math.hypot(a,b));h=Math.max(h,c)}return{r,h}})()}
 function drawBattleNature(item){
@@ -2811,7 +2818,7 @@ function draw(){const showOrbit=canOrbit();if(orbitControls.hidden===showOrbit){
  const sx=canvas.width/VW;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  {const n=performance.now(),dd=Math.min(.1,Math.max(0,(n-(draw.sn||n))/1000));draw.sn=n;if(state!=='playing'||hitStop>0)shake=Math.max(0,shake-40*dd)}
  const shx=(Math.random()-.5)*shake,shy=(Math.random()-.5)*shake;groundTransform(ctx,sx,shx,shy);m3dFrame(sx,shx,shy);
- if(hasRelief())drawReliefEdge();else drawPixelMapSkirt();ctx.save();if(pixelBattlefield())ctx.imageSmoothingEnabled=false;ctx.drawImage(bg,0,0,WW,WH);ctx.restore();if(hasRelief()){drawRelief();drawCliffRelief();drawDams()}
+ groundLayer(sx,shx,shy);if(hasRelief())drawDams()
  drawTerrain();ctx.fillStyle=pixelBattlefield()?'#b7ab7610':'#b7ab7633';ctx.fillRect(KEEP.x-620,KEEP.y-590,1240,890);const keepLabel=()=>text('본진 · 북문 통로',KEEP.x,KEEP.y-620,'#fff0bb',19);if(hasRelief())upright(KEEP.x,KEEP.y-620,keepLabel);else keepLabel();drawStructures();drawSquadFootprints();drawSelection(false);drawRoutes();drawTele();drawGoal();drawPlans();drawGroundFx();drawStratGround();if(mistOn)mistT=ctx.getTransform();drawFall();drawFortRing();drawFlow();drawAmbientGround();engRangeHint();drawCmdFx();drawAspectHints();drawSightCones();drawSneakPreview();drawGhosts();drawForecast();
  const inView=onScreen,objs=[];
  for(const u of units)if(u.fence&&inView(u.x,u.y))objs.push({y:project(u.x,u.y).y,render:()=>drawFence(u)});
