@@ -307,11 +307,11 @@ img[src="portraits/factions/baekryun.webp"]{--face-x:15.5%;--face-y:7.5%;--face-
 img[src="portraits/factions/noheon.webp"]{--face-x:18%;--face-y:22%;--face-size:0.585}
 img[src="portraits/factions/white-captain.webp"]{--face-x:22.5%;--face-y:21%;--face-size:0.48}
 img[src="portraits/factions/red-minister.webp"]{--face-x:39.5%;--face-y:22.5%;--face-size:0.5}
-img[src="portraits/gui-commanders/iryeong.webp"]{--face-x:27%;--face-y:42.5%;--face-size:0.575}
-img[src="portraits/gui-commanders/cheolgon.webp"]{--face-x:31%;--face-y:28.5%;--face-size:0.685}
-img[src="portraits/gui-commanders/wichang.webp"]{--face-x:45.5%;--face-y:27%;--face-size:0.545}
-img[src="portraits/gui-commanders/soran.webp"]{--face-x:16.5%;--face-y:31.5%;--face-size:0.57}
-img[src="portraits/gui-commanders/damuk.webp"]{--face-x:32.5%;--face-y:22%;--face-size:0.675}
+img[src="portraits/gui-commanders/iryeong-front.webp"]{--face-x:5%;--face-y:9%;--face-size:0.91}
+img[src="portraits/gui-commanders/cheolgon-front.webp"]{--face-x:4%;--face-y:0%;--face-size:0.95}
+img[src="portraits/gui-commanders/wichang-front.webp"]{--face-x:5.5%;--face-y:5.5%;--face-size:0.945}
+img[src="portraits/gui-commanders/soran-front.webp"]{--face-x:5.5%;--face-y:9%;--face-size:0.91}
+img[src="portraits/gui-commanders/damuk-front.webp"]{--face-x:4%;--face-y:6%;--face-size:0.94}
 img[src^="portraits/"]{
  --face-side:calc(100% * var(--face-size,1));
  object-view-box:inset(var(--face-y,0%) calc(100% - var(--face-x,0%) - var(--face-side)) calc(100% - var(--face-y,0%) - var(--face-side)) var(--face-x,0%));
@@ -908,11 +908,11 @@ const FACTION_CHARACTERS={"o_seol":{"key":"seolhwa","name":"설화","faction":"x
 const FACTION_ROSTERS={qing:['o_muk','o_un','o_dan'],xuan:['o_seol','o_yeon','o_dog'],bai:['o_ho','o_eun','o_sa'],zhu:['o_bi','o_hong','o_ha'],gui:['o_heuk','o_mujin','o_baek']};
 
 const GUI_STORY_COMMANDERS={
- o_iry:{"key":"iryeong","name":"이령","faction":"gui","role":"궁병대장 · 선봉 정찰","bio":"무너진 다리 너머로 궁수들을 데려가라는 명령이 남았다. 부하들이 이미 죽었다는 걸 알면서도 건널 길을 찾는다.","portrait":"portraits/gui-commanders/iryeong.webp","sprite":"characters/dialogue/gui/iryeong.webp"},
- o_chg:{"key":"cheolgon","name":"철곤","faction":"gui","role":"공성대장 · 북문 공세","bio":"해가 뜨기 전에 북문을 열라는 명령을 받았다. 그날 이미 동이 텄지만, 눈을 뜰 때마다 다시 북문을 찾는다.","portrait":"portraits/gui-commanders/cheolgon.webp","sprite":"characters/dialogue/gui/cheolgon.webp"},
- o_wic:{"key":"wichang","name":"위창","faction":"gui","role":"기병대장 · 흑철의 부장","bio":"세 번째 북에 기병들을 돌려보내라는 명령을 받았다. 북이 찢어진 걸 보았지만 매번 두 번째 소리에서 걸음을 멈춘다.","portrait":"portraits/gui-commanders/wichang.webp","sprite":"characters/dialogue/gui/wichang.webp"},
- o_sor:{"key":"soran","name":"소란","faction":"gui","role":"군수장 · 포로 호송대 지휘","bio":"부하 아홉을 데려오라는 명령을 받았다. 자신도, 사라진 아홉째도 이미 죽었다는 걸 알지만 이름을 세는 일을 멈추지 못한다.","portrait":"portraits/gui-commanders/soran.webp","sprite":"characters/dialogue/gui/soran.webp"},
- o_dam:{"key":"damuk","name":"담욱","faction":"gui","role":"근위장 · 왕인 제단 수비","bio":"교대가 올 때까지 제단을 지키라는 명령을 받았다. 다음 근위대가 전멸하는 걸 본 뒤에도 깨어날 때마다 제단 앞으로 돌아온다.","portrait":"portraits/gui-commanders/damuk.webp","sprite":"characters/dialogue/gui/damuk.webp"}
+ o_iry:{"key":"iryeong","name":"이령","faction":"gui","role":"궁병대장 · 선봉 정찰","bio":"무너진 다리 너머로 궁수들을 데려가라는 명령이 남았다. 부하들이 이미 죽었다는 걸 알면서도 건널 길을 찾는다.","portrait":"portraits/gui-commanders/iryeong-front.webp","sprite":"characters/dialogue/gui/iryeong.webp"},
+ o_chg:{"key":"cheolgon","name":"철곤","faction":"gui","role":"공성대장 · 북문 공세","bio":"해가 뜨기 전에 북문을 열라는 명령을 받았다. 그날 이미 동이 텄지만, 눈을 뜰 때마다 다시 북문을 찾는다.","portrait":"portraits/gui-commanders/cheolgon-front.webp","sprite":"characters/dialogue/gui/cheolgon.webp"},
+ o_wic:{"key":"wichang","name":"위창","faction":"gui","role":"기병대장 · 흑철의 부장","bio":"세 번째 북에 기병들을 돌려보내라는 명령을 받았다. 북이 찢어진 걸 보았지만 매번 두 번째 소리에서 걸음을 멈춘다.","portrait":"portraits/gui-commanders/wichang-front.webp","sprite":"characters/dialogue/gui/wichang.webp"},
+ o_sor:{"key":"soran","name":"소란","faction":"gui","role":"군수장 · 포로 호송대 지휘","bio":"부하 아홉을 데려오라는 명령을 받았다. 자신도, 사라진 아홉째도 이미 죽었다는 걸 알지만 이름을 세는 일을 멈추지 못한다.","portrait":"portraits/gui-commanders/soran-front.webp","sprite":"characters/dialogue/gui/soran.webp"},
+ o_dam:{"key":"damuk","name":"담욱","faction":"gui","role":"근위장 · 왕인 제단 수비","bio":"교대가 올 때까지 제단을 지키라는 명령을 받았다. 다음 근위대가 전멸하는 걸 본 뒤에도 깨어날 때마다 제단 앞으로 돌아온다.","portrait":"portraits/gui-commanders/damuk-front.webp","sprite":"characters/dialogue/gui/damuk.webp"}
 };
 const UPRISING_OFFICERS={
  o_noheon:{"name":"노헌","faction":"qing","role":"청룡 사관장","type":"spear","portrait":"portraits/factions/noheon.webp","sprite":"characters/factions/noheon.webp"},
