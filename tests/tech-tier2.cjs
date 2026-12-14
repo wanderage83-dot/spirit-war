@@ -1,0 +1,13 @@
+// 시설 2단계: 다섯 병종(공병 작업장 포함) 시설을 짓고 2단계로 올리면 효과 폭이 커지고, 파괴되면 단계가 사라진다. 본진 창 3화면 무스크롤.
+const{chromium}=require('playwright'),assert=require('node:assert/strict');(async()=>{const b=await chromium.launch(),URL=process.argv[2]||'http://127.0.0.1:8782/';const errs=[];
+for(const vp of[{width:1280,height:800},{width:390,height:844},{width:844,height:390},{width:320,height:568}]){const p=await b.newPage({viewport:vp});p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForFunction(()=>typeof launchChapter==='function');
+const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));setRoute('qing');newRealm();showRealm();titleHide&&titleHide();launchChapter(SAGA.find(c=>c.id==='c6'));await w(300);closeRing&&closeRing();gold=99999;const o={};
+o.facs=Object.keys(BASE_TECH).filter(t=>baseFacility(t)).length;
+for(const t of Object.keys(BASE_TECH))buildFacility(t,0);for(let i=0;i<14*20;i++)advancePhase(1/20);if(state==='playing'){}
+for(const t of Object.keys(BASE_TECH)){const f=baseFacility(t);f.buildLeft=0}
+const u=units.find(u=>!u.side&&u.type==='shield'&&u.hp>0);o.t1=unitTech(u)?.def;upgradeFacility('shield');o.mid=unitTech(u)?.def;baseFacility('shield').buildLeft=.01;updateFort(.1);o.t2=unitTech(u)?.def;o.name=unitTech(u)?.name;
+const e=units.find(u=>!u.side&&u.type==='eng'&&u.hp>0);upgradeFacility('eng');baseFacility('eng').buildLeft=0;o.eng=e?unitTech(e)?.build:'none';
+openBase(1);await w(200);const pr=document.querySelector('#production');o.sc=[...pr.querySelectorAll("*")].concat([pr]).filter(x=>x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY)&&x.clientHeight>0).map(x=>x.id+"."+x.className+":"+x.scrollHeight+"/"+x.clientHeight);o.scroll=[...pr.querySelectorAll('*')].concat([pr]).some(x=>x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY)&&x.clientHeight>0);{const q=pr.getBoundingClientRect();o.fit=q.top>=-1&&q.bottom<=innerHeight+1&&q.left>=-1&&q.right<=innerWidth+1}o.ups=pr.querySelectorAll('[onclick^="upgradeFacility"]').length;
+const f=baseFacility('shield');f.hp=0;fortDown(f);o.after=unitTech(u);return o});
+console.log(vp.width,JSON.stringify(r));assert.equal(r.facs,5);assert.ok(Math.abs(r.t1-.75)<1e-9);assert.ok(Math.abs(r.mid-.75)<1e-9);assert.ok(Math.abs(r.t2-.55)<1e-9);assert.match(r.name,/Ⅱ/);if(r.eng!=='none')assert.ok(Math.abs(r.eng-.28)<1e-6);assert.equal(r.ups,3);assert.equal(r.after,null);assert.equal(r.scroll,false);assert.ok(r.fit);await p.close()}
+assert.deepEqual(errs,[]);console.log('PASS 5 facilities, tier 2 scales effects, keeps tier1 while building, destroyed resets, base window no scroll');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
