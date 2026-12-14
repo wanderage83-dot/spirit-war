@@ -23,7 +23,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
 console.log(JSON.stringify(r));
 for(const c of r.night)assert.deepEqual([...c].sort(),['o_bi','o_hero'],'밤배 토막은 청명·비연만');
 assert(r.group.length===3,'여럿이 말하는 토막은 셋 무대 유지');
-assert.equal(r.turns,6);assert(/6턴/.test(r.brief));
+assert.equal(r.turns,7);assert(/7턴/.test(r.brief));
 const at=r.ev.map(e=>e[0]);for(const t of [23,47])assert(at.includes(t),'증원 '+t);assert(at.includes(1),'첫 턴 총공세');
 for(const e of r.ev)assert(Math.hypot(e[2].x-r.spot.x,e[2].y-r.spot.y)<1,'증원 목적지 = 부두');
 assert(r.rushN>0);assert(!r.left,'총공세 출발');assert(r.d1<r.d0-120,'첫 턴에 부두로 진격 '+Math.round(r.d0)+'→'+Math.round(r.d1));
