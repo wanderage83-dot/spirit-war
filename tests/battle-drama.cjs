@@ -2,7 +2,7 @@
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),url=process.argv[2]||'http://127.0.0.1:8782/',errors=[];
 for(const [w,h] of[[1280,800],[390,844],[844,390]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errors.push(String(e)));await p.goto(url);await p.waitForTimeout(1500);
-const r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));titleHide?.();
+const r=await p.evaluate(async()=>{for(const k in GCMD_X)delete GCMD_X[k];const wait=t=>new Promise(r=>setTimeout(r,t));titleHide?.();
  const open=async id=>{setRoute(id[0]==='x'?'xuan':'qing');newRealm();showRealm();const c=SAGA.find(c=>c.id===id);R.saga.act=c.act;launchChapter(c);await wait(150);return c};
  const turn=()=>{if(btalkOn())btalkStop(true);selected=-1;apSkip();if(!apReady)apReadyOpen();document.querySelector('#apready-run').click();for(let i=0;i<18/.025&&state==='playing';i++)advancePhase(.025)};
  const out={};for(const id of['c10','c14','x9']){const c=await open(id),d=DRAMA[id],o=out[id]={};
