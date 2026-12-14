@@ -1224,3 +1224,7 @@
 ## 병종 강화 2단계·공병 작업장 · 2026-12-14
 - 사용자 「모든 병종 업그레이드를 2단계로, 업그레이드가 없는 병종도 만든다」. `BASE_TECH.eng`(공병 작업장 170: 속성 포대 build .6 / 중포대 cdmg 1.35·crng 1.15), initFort가 다섯째 시설을 (2050,4340)에 둔다. 그림은 창술 시설(ally-facility-spear, 'fac-spear' 모델). engTick이 아군 공병이면 unitTech의 build·cdmg·crng를 대포 설치 시간·피해·사거리에 곱한다.
 - 2단계 `upgradeFacility(t)`(완공 시설, 군량 ×`TECH2_COST`1.5, AP_TURN 공사, b.lv=2·b.up=1), `techLv(c,lv)`가 TECH_KEYS 배율의 효과 폭을 ×`TECH2_K`1.8(하한 .2)·이름 「Ⅱ」·tip 숫자도 1.8배. unitTech는 2단계 공사 중(b.up)에도 1단계 효과 유지. 파괴 시 lv·up 초기화. baseReady에 'u'+병종(2단계 가능), 알림 문구 「2단계로 올릴 수 있어요」. 카드: 완공 시설은 `.fc-st2` 한 줄(이름 + 「▲ 2단계 🌾n」 `.fc-upb`, 효과는 title). 저장 불변(전투 임시 상태). `tests/tech-tier2.cjs`(4화면 무스크롤).
+
+## 대화 화자 표시·공격 대상 표시 정리 · 2026-12-14
+- 사용자 「대화할 때 흔들림 대신 말하는 사람을 알게」: `VN_SHAKE=false`면 vnTalkFx가 흔들지 않는다. 말하는 인물(.vn-p.on)은 금빛 윤곽·밝게·margin-bottom 10px로 살짝 올라오고, 듣는 인물은 brightness .5·saturate .55로 물러난다(translate 속성은 가운데 맞춤에 쓰여 건드리지 않는다).
+- 사용자 「화살표가 두 개인 이유, 눌렀을 때 바닥 표시를 깔끔하게」: 공격 대상을 고르면 apTargetDraw의 지정선 위에 drawAspectHints의 방향 힌트선이 하나 더 그려졌다. `ASPECT_ARROW=false`로 힌트선을 끄고(머리 위 「정면/측면/뒤」 배지는 유지), targetMark는 부대 고리와 정면·뒤 부채꼴만 그린다(`TARGET_BUSY=false`면 병사별 고리·도는 조준 괄호 없음).
