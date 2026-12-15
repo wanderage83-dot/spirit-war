@@ -1941,7 +1941,7 @@ function drawMist(){if(!mistOn||!mistT)return;const W=canvas.width,H=canvas.heig
  for(const u of units)if(u.hp>0&&u.side&&u.seen!==false&&!u.structure&&u.type!=='keep')mistHole(m,u.x,u.y,150,.85);
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(mistCv,0,0,W,H);ctx.restore()}
 // ---- 고지 투석대(HILLFORTS): 가운데 언덕 꼭대기의 중립 투석대. 곁(FORT_CAP)에 한 편만 있으면 점령이 차오르고, 다 차면 그 편 것. 곁에 그 편 병사가 있는 동안 FORT_CD마다 멀리 있는 적 무리에 돌을 쏜다. 적도 수비 부대를 보내 빼앗는다
-const HILLFORTS=['c3','c9','c13','x6'],FORT_CAP=260,FORT_T=8,FORT_CD=6,FORT_RANGE=1350,FORT_DMG=1.5;let FORT_ON=true,hillFort=null;
+const HILLFORTS=['c3','c9','c13','x6'],FORT_CAP=260,FORT_T=8,FORT_CD=5,FORT_RANGE=1350,FORT_DMG=2.7;let FORT_ON=true,hillFort=null;
 function fortText(c){return c&&FORT_ON&&HILLFORTS.includes(c.id)?'🪨 고지 투석대 · 먼저 차지하라':''}
 function fortInit(c){hillFort=null;if(!fortText(c))return;const blocked=units.filter(u=>u.type==='gate'||u.type==='keep');let best=null;for(const h of HILLS){if(!walkable(h.x,h.y))continue;if(blocked.some(u=>Math.hypot(u.x-h.x,u.y-h.y)<300))continue;if(passState?.lanes?.length&&h.y>PASS_Y-200)continue;const sc=Math.abs(h.y-WH*.5)+Math.abs(h.x-WW/2)*.3;if(!best||sc<best.sc)best={h,sc}}if(!best)return;hillFort={x:best.h.x,y:best.h.y,owner:-1,cap:0,cd:2,crew:0,fireT:-9,face:1,ai:0,guard:null,said:-2}}
 function fortCount(side){const f=hillFort;let n=0;for(const u of units)if(u.hp>0&&(side?u.side===1:!u.side)&&isSoldier(u)&&!u.sleep&&u.order!=='rout'&&Math.hypot(u.x-f.x,u.y-f.y)<FORT_CAP)n++;return n}
@@ -3867,7 +3867,7 @@ const SOUND={enabled:true,key:'spiritwar-sound',
   const after=(name,cb)=>this.wrap(name,(fn,me,a)=>{const pre=cb.pre?.(...a),r=fn.apply(me,a);cb.post(r,pre,...a);return r});
   after('apAdd',{pre:()=>groups.reduce((n,_,g)=>n+apPlan(g).length,0),post:(r,n0,kind)=>{const n=groups.reduce((n,_,g)=>n+apPlan(g).length,0);if(n<=n0){if(state==='planning')S.sfx('denied',{gap:.3});return}S.sfx('order-issued');if(['move','retreat','sneak'].includes(kind))S.sfx('step-gravel',{delay:.08,vol:.8});if(kind==='charge')S.sfx('step-gravel',{delay:.06,vol:.45})}});
   after('apUndo',{post:()=>S.sfx('cancel')});
-  after('openRing',{pre:()=>S.vis('ring'),post:(r,was)=>{if(S.vis('ring'))S.sfx(was?'ui-hover':'menu-open',{vol:was?.5:.8})}});
+  addEventListener('pointerdown',()=>S.inT=performance.now(),true);addEventListener('keydown',()=>S.inT=performance.now(),true);after('openRing',{pre:()=>S.vis('ring'),post:(r,was)=>{if(S.vis('ring')&&performance.now()-(S.inT||-1e9)<700)S.sfx(was?'ui-hover':'menu-open',{vol:was?.5:.8})}});
   after('apStart',{post:(r,_,order,g)=>{
    if(order.kind==='charge'&&apUnits(g).some(vis))S.sfx('charge-pass',{vol:.8,gap:2.1});
   }});
