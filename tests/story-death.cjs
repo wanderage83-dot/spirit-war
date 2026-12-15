@@ -13,7 +13,7 @@ const r=await p.evaluate(()=>{const out={};setRoute('qing');newRealm();showRealm
  out.c16speakers=[...partyLines(c16.pre,c16),...partyLines(c16.post,c16)].map(l=>l[0]);out.c16y=txt(partyLines(c16.post,c16));S.choices.c13='biyeon';out.c16b=txt(partyLines(c16.post,c16));
  out.echo=endingEchoes().includes('묵철');out.depart=c15.depart;return out});
 console.log(JSON.stringify(r).slice(0,600));
-assert.ok(r.c14b.includes('이번엔 안 기다려요')&&!r.c14b.includes('오늘 밤엔 꼭 돌아와요'));assert.ok(r.c14y.includes('오늘 밤엔 꼭 돌아와요')&&!r.c14y.includes('이번엔 안 기다려요'));
+assert.ok(r.c14b.includes('이번엔 안 기다려요')&&!r.c14b.includes('오늘 밤엔 꼭 돌아와요'));assert.ok(r.c14y.includes('오늘 밤에는 꼭 돌아오십시오')&&!r.c14y.includes('이번엔 안 기다려요'));
 assert.ok(r.mukBefore&&!r.mukAfter,'muk removed');assert.ok(r.post15);assert.ok(r.result,'result shows 전사');assert.ok(!r.c16speakers.includes('o_muk'));
-assert.ok(r.c16y.includes('옆에 있을게요')&&!r.c16y.includes('같이 돌아가요'));assert.ok(r.c16b.includes('같이 돌아가요')&&!r.c16b.includes('옆에 있을게요'));assert.ok(r.echo);assert.deepEqual(r.depart,['o_muk']);assert.deepEqual(errors,[]);
+assert.ok(r.c16y.includes('제가 곁에 있겠습니다')&&!r.c16y.includes('같이 돌아가요'));assert.ok(r.c16b.includes('같이 돌아가요')&&!r.c16b.includes('제가 곁에 있겠습니다'));assert.ok(r.echo);assert.deepEqual(r.depart,['o_muk']);assert.deepEqual(errors,[]);
 console.log('PASS muk dies in c15 (roster/result/echo), c16 without him, c14/c16 lines follow the c13 choice');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
