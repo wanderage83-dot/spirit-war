@@ -3802,8 +3802,8 @@ ADMIN_TOOLS.init();
 setupBattleHUD();prepareBattlefield('cheong');reset();if(navigator.webdriver)battleAssets();bootRealm();requestAnimationFrame(loop);
 // AUDIO_BEGIN — 배경음악·효과음(audio/bgm·audio/sfx, OGG + 사파리용 M4A). 끄려면 SOUND.enabled=false
 const SOUND={enabled:true,key:'spiritwar-sound',
- BGM_DUR:{title:25.263,town:21.818,exploration:23.415,planning:19.592,battle:15.238,tension:17.778,aftermath:28.657},
- SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud'],
+ BGM_DUR:{title:25.263,town:21.818,exploration:23.415,planning:19.592,battle:15.238,tension:17.778,aftermath:28.657,"region-woods":32,"region-fort":32,"region-dry":32,"region-cold":32,"region-ruins":32},
+ SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','arrow-flight','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud'],
  set:{bgm:true,sfx:true,bv:.5,sv:.8},ctx:null,ext:'ogg',buf:new Map(),loading:new Map(),failed:new Set(),pos:{},last:{},voices:0,played:0,log:[],cur:null,want:null,tense:0,seen:{},
  init(){if(!this.enabled)return;try{Object.assign(this.set,JSON.parse(localStorage.getItem(this.key)||'{}'))}catch(e){}
   try{const a=document.createElement('audio');if(!a.canPlayType('audio/ogg; codecs="vorbis"'))this.ext='m4a'}catch(e){}
@@ -3832,7 +3832,14 @@ const SOUND={enabled:true,key:'spiritwar-sound',
  pick(){if(typeof titleOn==='function'&&titleOn())return 'title';if(this.vis('prologue'))return 'title';if(this.vis('vn'))return 'town';
   if(state==='ending'||state==='over')return 'aftermath';if(state==='realm')return document.querySelector('#rmodal.on .chapter-prep')?'planning':'exploration';
   if(state==='paused'&&resumeState!=='playing'&&resumeState!=='planning')return this.want;
-  if(this.tense>performance.now())return 'tension';return state==='playing'||state==='paused'&&resumeState==='playing'?'battle':'planning'},
+  if(this.tense>performance.now())return 'tension';return state==='playing'||state==='paused'&&resumeState==='playing'?this.battleTrack(regionMap()):'planning'},
+ battleTrack({theme,feature}){
+  if(theme==='gui')return 'region-ruins';
+  if(theme==='xuan')return 'region-cold';
+  if(['dunes','pasture','volcanic'].includes(feature))return 'region-dry';
+  if(['jade','archive','workshop','shrine','port'].includes(feature))return 'region-fort';
+  return 'region-woods';
+ },
  tick(){if(!this.enabled)return;const now=performance.now(),fight=['playing','planning','paused'].includes(state);
   const bw=fight&&this.vis('basewarn'),bi=fight&&this.vis('battleimpact');if(bw&&!this.seen.bw){this.sfx('alert',{gap:4});this.tense=now+10000}if(bi&&!this.seen.bi){this.sfx('alert',{vol:.7,gap:2});if(battleImpacts.priority>=3)this.tense=now+10000}this.seen.bw=bw;this.seen.bi=bi;
   if(bw)this.tense=Math.max(this.tense,now+6000);if(!fight)this.tense=0;
@@ -3845,13 +3852,16 @@ const SOUND={enabled:true,key:'spiritwar-sound',
  wrap(name,f){let fn;try{fn=eval(name)}catch(e){return}if(typeof fn!=='function')return;const S=this;const w=function(...a){return f.call(S,fn,this,a)};try{eval(name+'=w')}catch(e){console.warn('소리 연결 실패',name)}},
  hook(){const S=this,vis=u=>u&&visibleUnit(u)&&onScreen(u.x,u.y);
   const after=(name,cb)=>this.wrap(name,(fn,me,a)=>{const pre=cb.pre?.(...a),r=fn.apply(me,a);cb.post(r,pre,...a);return r});
-  after('apAdd',{pre:()=>groups.reduce((n,_,g)=>n+apPlan(g).length,0),post:(r,n0,kind)=>{const n=groups.reduce((n,_,g)=>n+apPlan(g).length,0);if(n<=n0){if(state==='planning')S.sfx('denied',{gap:.3});return}S.sfx('order-issued');if(['move','retreat','sneak'].includes(kind))S.sfx('step-gravel',{delay:.08,vol:.8});if(kind==='charge')S.sfx('hoofbeat',{delay:.06})}});
+  after('apAdd',{pre:()=>groups.reduce((n,_,g)=>n+apPlan(g).length,0),post:(r,n0,kind)=>{const n=groups.reduce((n,_,g)=>n+apPlan(g).length,0);if(n<=n0){if(state==='planning')S.sfx('denied',{gap:.3});return}S.sfx('order-issued');if(['move','retreat','sneak'].includes(kind))S.sfx('step-gravel',{delay:.08,vol:.8});if(kind==='charge')S.sfx('step-gravel',{delay:.06,vol:.45})}});
   after('apUndo',{post:()=>S.sfx('cancel')});
   after('openRing',{pre:()=>S.vis('ring'),post:(r,was)=>{if(S.vis('ring'))S.sfx(was?'ui-hover':'menu-open',{vol:was?.5:.8})}});
+  after('apStart',{post:(r,_,order,g)=>{
+   if(order.kind==='charge'&&apUnits(g).some(vis))S.sfx('charge-pass',{vol:.8,gap:2.1});
+  }});
   after('resumeCombat',{pre:()=>state,post:(r,s0)=>{if(s0!=='playing'&&state==='playing')S.sfx('turn-start')}});
   after('pfx',{pre:(k,x,y)=>!!PFX[k]&&onScreen(x,y),post:(r,ok,k)=>{if(!ok)return;const m={hit:Math.random()<.4?'metal-clash':'impact-light',crit:'impact-heavy',blunt:'impact',parry:'shield-block',slam:'gate-thud',bolt:'magic-cast',heal:'heal',volley:'arrow-release'}[k];if(m)S.sfx(m,{vol:k==='hit'?.55:.9,gap:k==='hit'?.07:.12})}});
-  after('performAttack',{post:(r,_,u)=>{if(!vis(u))return;if(u.type==='bow'||u.type==='tower')S.sfx('arrow-release',{vol:.45,gap:.09,vary:.2});else S.sfx('whoosh',{vol:.3,gap:.11,vary:.2})}});
-  after('hit',{post:(r,_,u,d,tag)=>{if(tag==='charge'&&d>0&&vis(u))S.sfx('charge-pass',{gap:.45})}});
+  after('performAttack',{post:(r,_,u)=>{if(!vis(u))return;if(u.type==='bow'||u.type==='tower'){if(S.sfx('arrow-release',{vol:.62,gap:.11,vary:.16}))S.sfx('arrow-flight',{vol:.36,delay:.035,gap:.15,vary:.18})}else S.sfx('whoosh',{vol:.3,gap:.11,vary:.2})}});
+  after('hit',{post:(r,_,u,d,tag)=>{if(tag==='charge'&&d>0&&vis(u))S.sfx('impact-heavy',{vol:.66,gap:.25})}});
   after('resolveSpell',{post:(r,_,kind)=>S.sfx(kind==='heal'?'heal':'magic-cast',{gap:.2})});
   after('gateDown',{post:()=>S.sfx('gate-thud',{gap:.3})});after('fortDown',{post:()=>S.sfx('gate-thud',{gap:.3})});
   after('goalBanner',{pre:()=>S.quiet=true,post:()=>{S.quiet=false;S.sfx('turn-start',{delay:.15})}});
