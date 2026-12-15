@@ -1251,3 +1251,9 @@
 
 ## 천하도 이동 연출 · 2026-12-15
 - 사용자 「대륙을 이동하는 느낌이 없다, 지역 특색과 이동 연출」. startChapter가 chapterCard 전에 `realmTravel(c,then)`: 이 갈래의 `R.saga.lastPlace`(없으면 마지막 완료 장의 place)와 c.place가 다르면 `#rtravel`(z 94) 전체 화면에 천하도 그림(rBase·rOwner·rRoads)을 직접 그리고 `travelPath`(rAdj 너비 우선 탐색으로 이웃 지역 진군로 roadPts를 이음)를 따라 군주 초상 깃발 부대가 행군(거리에 따라 1.8~4.2초, 출발 근접→중간에 물러남→도착 근접, 카메라는 지도 밖을 보이지 않게 제한). 도착하면 `.rt-card`(출발→도착, 지역 이름 Song Myung, REGION_MAPS label·desc)와 `TRAVEL_FX`(지역별 눈·모래·꽃잎·재·불티·비·물보라·안개 입자, 지역 색) 2.6초. 누르기·Enter·Esc: 이동 중이면 소개로, 소개면 끝. 끝나면 `R.saga.lastPlace=c.place` 저장(새 필드, 옛 저장은 마지막 완료 장으로 대신). 첫 장·같은 지역·튜토리얼은 생략, 동작 줄이기는 소개만 1.6초. `TRAVEL_ON=!navigator.webdriver`(자동 검사 브라우저에서는 꺼짐, 검사가 켠다). `tests/realm-travel.cjs`(3화면).
+
+## 레벨 각성·인연 단계 · 2026-12-15
+- 사용자 「성장의 재미」→ 레벨 각성·인연 단계. 블록은 openGrowth 앞 「레벨 각성·인연 단계」. 판정은 이야기 전투(battleCfg.campaign.saga)에서만.
+- 각성: `AW_LV`[5,10,15]·`AWAKEN`(장수별·군주는 `o_hero_qing/xuan` 이름 셋)·`awTier(id,lv)`(레벨에서 바로 계산, 저장 필드 없음). Ⅰ 필살기 위력 +25%(`awUlt`: ultEffect의 hurt·군주 resolveSpell 피해·회복량), Ⅱ 재사용 ×.8(skillCd)·사기 소모 −10(`ultCost`, 군주는 시작 기력 +20), Ⅲ 부대 공격·체력 +10%(`awStat`, applySagaUnitLevel·heroPower)·위력 +20%. 장수 창 `growAwHTML`(각성 칸 셋·다음 각성까지 n레벨·인연 칸), 결과 줄 「각성!」.
+- 인연: `BOND_PAIRS`(청명–비연·청명–묵철 청명편, 서진–설화·서진–연백 현무편, 운학–단심·호연–사율·홍염–해린·묵철–연백), 점수 `R.saga.bond[키]`(새 필드, 없으면 0). `bondWin(dep)`(sagaBattleDone): 둘 다 출진·로스터에 있으면 +1, 그 판에서 `AP_TURN` 이상 곁(`BOND_R`520)에서 싸웠으면 +1(`bondUse`). `BOND_PTS`[2,5,9] → 전우·신뢰·생사지교. `bondTick`(update의 idleHealTick 뒤, .5초): 두 장수가 520 안이면 두 부대에 단계(`bondG`), `bondBf`가 bfv에 공격 ×(1+.04×단계)·받는 피해 ×(1−.04×단계), 켜질 때 머리 위 작은 「♥ 인연」. dropReset이 bondReset.
+- 흐름: 결과 화면 「다음으로」→ `growEvents`(새 각성·인연 단계 카드 `.awcards`, 4화면 무스크롤)→ 신뢰·생사지교 장면 `BOND_TALK`(짝마다 둘, 시점 중립·사신기.md 「인연 단계 장면」)→ 보상 카드(boonOpen). `GROW_EV=!navigator.webdriver`(검사는 켠다). `AW_ON`·`BOND_ON=false`면 끔. `tests/awaken-bond.cjs`.
