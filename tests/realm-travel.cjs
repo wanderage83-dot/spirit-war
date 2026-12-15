@@ -1,0 +1,13 @@
+// 천하도 이동 연출: 지역이 바뀌는 장은 진군로를 따라 부대가 이동한 뒤 도착 지역 이름·풍경 소개가 나오고, 끝나면 장 제목 화면으로 이어진다. 같은 지역이거나 첫 장이면 생략, 누르면 건너뛴다.
+// Requires Playwright and Chromium. Serve the repository and pass its URL.
+const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{});
+for(const [w,h] of [[1280,800],[390,844],[844,390]]){const p=await b.newPage({viewport:{width:w,height:h}}),errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(process.argv[2]||'http://127.0.0.1:8782/');await p.waitForTimeout(900);
+const setup=id=>p.evaluate(id=>{titleHide();closeModal();CHRON=false;TRAVEL_ON=true;setRoute('qing');newRealm();storyState().intro=true;const i=SAGA.findIndex(c=>c.id===id);R.saga.cleared=SAGA.slice(0,i).map(c=>c.id);const c=SAGA[i];R.saga.act=c.act;showRealm();startChapter(id);const el=$('#rtravel');return{on:!!el&&!el.classList.contains('hidden'),from:SAGA[i-1]?.place,to:c.place}},id);
+const a=await setup('c6');assert.ok(a.on,'지역이 바뀌면 이동 연출');await p.waitForTimeout(800);const mid=await p.evaluate(()=>({card:$('#rtravel').classList.contains('card'),chap:!!$('#chapcard')&&!$('#chapcard').classList.contains('hidden')}));assert.ok(!mid.card&&!mid.chap,'이동 중');
+await p.waitForTimeout(4200);const cd=await p.evaluate(()=>{const c=$('#rtravel .rt-card').getBoundingClientRect();return{card:$('#rtravel').classList.contains('card'),name:$('#rtravel h2').textContent,in:c.top>=0&&c.bottom<=innerHeight+1&&c.left>=0&&c.right<=innerWidth+1}});assert.ok(cd.card&&cd.name==='모래관'&&cd.in,'도착 지역 소개 '+JSON.stringify(cd));
+await p.waitForTimeout(3200);const end=await p.evaluate(()=>({gone:$('#rtravel').classList.contains('hidden'),chap:!!$('#chapcard')&&!$('#chapcard').classList.contains('hidden')||!!VN,last:R.saga.lastPlace}));assert.ok(end.gone&&end.chap&&end.last==='moraegwan','장 제목으로 이어짐 '+JSON.stringify(end));
+await p.evaluate(()=>{closeModal();vnStop&&vnStop();$('#chapcard')?.classList.add('hidden')});
+const s=await setup('c7');assert.ok(s.on);await p.waitForTimeout(300);await p.mouse.click(w/2,h/2);await p.waitForTimeout(250);assert.ok(await p.evaluate(()=>$('#rtravel').classList.contains('card')),'누르면 소개로 건너뜀');await p.mouse.click(w/2,h/2);await p.waitForTimeout(700);assert.ok(await p.evaluate(()=>$('#rtravel').classList.contains('hidden')),'다시 누르면 끝');
+await p.evaluate(()=>{closeModal();vnStop&&vnStop();$('#chapcard')?.classList.add('hidden')});
+const f=await setup('c1');assert.ok(!f.on,'첫 장은 생략');
+assert.deepEqual(errs,[]);await p.close()}console.log('PASS realm travel');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

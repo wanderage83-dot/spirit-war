@@ -1244,3 +1244,10 @@
 - (a) `GFX_Q`(localStorage `spiritwar-gfx`, 기본 'mid')·`GFX`{high: 배율≤3·420만 화소, mid: ≤2·210만, low: ≤1.25·110만}·`gfxCap()`을 measure가 쓴다. 큰 화면은 CSS 1px보다 낮게(최소 mid .75·low .6) 그려 늘린다. 소리 창(#sndpanel, 제목 「소리 · 그래픽」)에 「그래픽 높음/보통/낮음」(`data-gq`, `gfxSet`). 낮음은 바람·날림(AMB_ON)·HD 효과를 끄고 실행 중에도 30fps.
 - (b) `gfxSkip`: 작전·일시정지 중에는 카메라 이동·회전·기울기·큰 장면·슬로우·최근 0.6초 입력이 없으면 초당 약 30번만 그린다.
 - (c) `gfxWatch`: 실행·작전 중 한 프레임 계산 시간(대기 제외) 평균이 22ms를 넘는 상태가 4초 이어지면 바람·날림 효과를 끄고, 그래도 무거우면 `GFX_DROP`(최대 2)으로 해상도 상한을 0.7배씩 낮춘다. 높음을 고르면 자동으로 낮추지 않는다. 판정·저장 구조 불변.
+
+## 실패하던 검사 7개 정리 · 2026-12-15
+- asset-library: 저장소 루트 주소를 받으면 `/asset-library/`를 붙여 연다. forest-field·map-portraits: 그림이 없는 숨은 `img.vn-story-art`는 decode에서 뺀다. forest-field 초상 크기는 2px 테두리 안 그림이 아닌 `.vn-portrait-frame`(112px)으로 잰다. game-speed: 2턴 총공세의 큰 장면 슬로우모션이 측정에 섞여 측정 중 dramaShot·cineEvent를 끈다. strats-ring: 단심이 기병이 된 뒤(2026-12-06) 돌격은 단심·호연·비연만. plan-focus: 검사의 명령 단계가 1초 명령 확인 타이머를 남긴 채 실행을 눌러 전투가 시작되지 않던 것(apCancelAdvance·apSkip 뒤 실행).
+- 게임 변경 하나: 신병 합류 해제 거리 squadFrames `f.radius*.85`→`.92`(뒤처진 병사 선과 같게). 본대 곁 반경 .85~.92에 멈춘 신병이 끝까지 joining으로 남던 것(recruit-march 「교전 뒤 합류」).
+
+## 천하도 이동 연출 · 2026-12-15
+- 사용자 「대륙을 이동하는 느낌이 없다, 지역 특색과 이동 연출」. startChapter가 chapterCard 전에 `realmTravel(c,then)`: 이 갈래의 `R.saga.lastPlace`(없으면 마지막 완료 장의 place)와 c.place가 다르면 `#rtravel`(z 94) 전체 화면에 천하도 그림(rBase·rOwner·rRoads)을 직접 그리고 `travelPath`(rAdj 너비 우선 탐색으로 이웃 지역 진군로 roadPts를 이음)를 따라 군주 초상 깃발 부대가 행군(거리에 따라 1.8~4.2초, 출발 근접→중간에 물러남→도착 근접, 카메라는 지도 밖을 보이지 않게 제한). 도착하면 `.rt-card`(출발→도착, 지역 이름 Song Myung, REGION_MAPS label·desc)와 `TRAVEL_FX`(지역별 눈·모래·꽃잎·재·불티·비·물보라·안개 입자, 지역 색) 2.6초. 누르기·Enter·Esc: 이동 중이면 소개로, 소개면 끝. 끝나면 `R.saga.lastPlace=c.place` 저장(새 필드, 옛 저장은 마지막 완료 장으로 대신). 첫 장·같은 지역·튜토리얼은 생략, 동작 줄이기는 소개만 1.6초. `TRAVEL_ON=!navigator.webdriver`(자동 검사 브라우저에서는 꺼짐, 검사가 켠다). `tests/realm-travel.cjs`(3화면).
