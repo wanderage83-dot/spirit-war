@@ -1257,3 +1257,7 @@
 - 각성: `AW_LV`[5,10,15]·`AWAKEN`(장수별·군주는 `o_hero_qing/xuan` 이름 셋)·`awTier(id,lv)`(레벨에서 바로 계산, 저장 필드 없음). Ⅰ 필살기 위력 +25%(`awUlt`: ultEffect의 hurt·군주 resolveSpell 피해·회복량), Ⅱ 재사용 ×.8(skillCd)·사기 소모 −10(`ultCost`, 군주는 시작 기력 +20), Ⅲ 부대 공격·체력 +10%(`awStat`, applySagaUnitLevel·heroPower)·위력 +20%. 장수 창 `growAwHTML`(각성 칸 셋·다음 각성까지 n레벨·인연 칸), 결과 줄 「각성!」.
 - 인연: `BOND_PAIRS`(청명–비연·청명–묵철 청명편, 서진–설화·서진–연백 현무편, 운학–단심·호연–사율·홍염–해린·묵철–연백), 점수 `R.saga.bond[키]`(새 필드, 없으면 0). `bondWin(dep)`(sagaBattleDone): 둘 다 출진·로스터에 있으면 +1, 그 판에서 `AP_TURN` 이상 곁(`BOND_R`520)에서 싸웠으면 +1(`bondUse`). `BOND_PTS`[2,5,9] → 전우·신뢰·생사지교. `bondTick`(update의 idleHealTick 뒤, .5초): 두 장수가 520 안이면 두 부대에 단계(`bondG`), `bondBf`가 bfv에 공격 ×(1+.04×단계)·받는 피해 ×(1−.04×단계), 켜질 때 머리 위 작은 「♥ 인연」. dropReset이 bondReset.
 - 흐름: 결과 화면 「다음으로」→ `growEvents`(새 각성·인연 단계 카드 `.awcards`, 4화면 무스크롤)→ 신뢰·생사지교 장면 `BOND_TALK`(짝마다 둘, 시점 중립·사신기.md 「인연 단계 장면」)→ 보상 카드(boonOpen). `GROW_EV=!navigator.webdriver`(검사는 켠다). `AW_ON`·`BOND_ON=false`면 끔. `tests/awaken-bond.cjs`.
+
+## 천하도 팀 행군·대사 조사 생략 정리 · 2026-12-15
+- 사용자 「이동할 때 아이콘만 가는 게 아니라 아군 전체 팀이」. realmTravel이 군주와 출진 편성(R.saga.party 중 roster, 최대 6명)의 초상 토큰을 행군 길 위에 간격(gap=min(.07,60/L))을 두고 줄 세우고, 토큰마다 작은 병사 넷이 뒤따른다. 깃발은 군주만.
+- 사용자 「청명 놓친 값이래 → 청명을 놓친 값을 치르라는군, 전수조사」. 대사 2,585줄을 다섯 묶음으로 나눠 조사(을/를·이/가·의 등)가 빠져 어색한 줄 146줄을 고쳤다(SAGA·DUOS·BONDS·전투 대화·전투 음성). 망자 장수의 끊긴 말투(소란 등)는 의도라 그대로. 화자·줄 수·뜻·보호 문구·반전 규칙 불변. 사신기.md 동기화(사신기에 없던 전투 음성 5줄 제외, 어긋나 있던 전투 대화 4줄은 게임 문장으로 맞춤).
