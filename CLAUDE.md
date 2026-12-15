@@ -1234,3 +1234,13 @@
 
 ## 대기 중 자연 회복 · 2026-12-15
 - 사용자 「장수는 대기 시 체력이 점차 회복, 병사는 보급소 옆에서만 대기 시 회복」. `idleHealTick(dt)`(update의 barkTick 뒤, 실행 중 .5초마다): 아군 부대의 진행 중 행동이 없거나 `hold`(대기)이고, 걷는 중(vmT)이 아니며 공격·피격 뒤 1초(revT+1)가 지났을 때. 장수(군주·지휘관)는 어디서든 초당 최대 체력 `IDLE_LEAD`1.5%, 일반 병사는 확보한 보급소 `IDLE_SUP_R`370 안에서만 `IDLE_SOLD`2%. 기존 주둔(garrison) 치료·복귀는 그대로. `IDLE_HEAL=false`면 끔. 판정 외 저장 불변.
+
+## 안 쓰는 코드 정리(2단계) · 2026-12-15
+- 사용자 「게임이 무겁지 않게 안 쓰는 코드 전부 지우자」. acorn으로 정의 외 참조가 없는 최상위 함수(baseLeft·manualSave·waveKnown·catStep)와 이미 폐지된 상점 코드(openShop·shopBody·buyItem·sellItem·shopRefresh·shopPer·shopLocked·SHOP_CATS·shopCat·shopPage, 효과음 연결 포함)를 지웠다. 쓰는 곳이 없는 CSS 규칙 158개(옛 지도 패널·통계·상점 등)도 지웠다(`:not()` 안의 클래스는 판정에서 뺀다). 약 26KB. ringKeys·M3D_KEYS·endingEchoes는 검사가 써서 남김. 꺼 둔 기능(장비 GEAR_ON·옛 원형 메뉴 RING_SIMPLE 등)은 되돌릴 수 있게 남겼다.
+- 전체 검사에서 실패한 것은 모두 고치기 전 main에서도 실패한다(asset-library·forest-field·map-portraits·recruit-march·plan-focus·strats-ring·game-speed).
+
+## 그래픽 품질·작전 중 프레임·자동 가벼운 모드 · 2026-12-15
+- 사용자 「그래픽에 비해 무겁다, 특히 PC」. 측정(헤드리스 소프트웨어 렌더, c6): 그리는 화소 수가 시간을 좌우했다(2560×1440·배율 1.5에서 420만 화소 249ms → 210만 화소 44ms).
+- (a) `GFX_Q`(localStorage `spiritwar-gfx`, 기본 'mid')·`GFX`{high: 배율≤3·420만 화소, mid: ≤2·210만, low: ≤1.25·110만}·`gfxCap()`을 measure가 쓴다. 큰 화면은 CSS 1px보다 낮게(최소 mid .75·low .6) 그려 늘린다. 소리 창(#sndpanel, 제목 「소리 · 그래픽」)에 「그래픽 높음/보통/낮음」(`data-gq`, `gfxSet`). 낮음은 바람·날림(AMB_ON)·HD 효과를 끄고 실행 중에도 30fps.
+- (b) `gfxSkip`: 작전·일시정지 중에는 카메라 이동·회전·기울기·큰 장면·슬로우·최근 0.6초 입력이 없으면 초당 약 30번만 그린다.
+- (c) `gfxWatch`: 실행·작전 중 한 프레임 계산 시간(대기 제외) 평균이 22ms를 넘는 상태가 4초 이어지면 바람·날림 효과를 끄고, 그래도 무거우면 `GFX_DROP`(최대 2)으로 해상도 상한을 0.7배씩 낮춘다. 높음을 고르면 자동으로 낮추지 않는다. 판정·저장 구조 불변.
