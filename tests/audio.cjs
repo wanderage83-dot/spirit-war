@@ -1,17 +1,18 @@
-// 배경음악·효과음(audio/): 파일 62개(OGG+M4A) 존재·OGG 해독, 화면별 음악(타이틀·천하·대화·출진 준비·작전·전투·위기·전투 후), 사건별 효과음, 소리 설정 저장·복원, 설정 창 무스크롤, 파일이 없어도 게임은 오류 없이 동작.
+// 배경음악·효과음(audio/): 파일 74개(OGG+M4A) 존재·OGG 해독, 화면별 음악(타이틀·천하·대화·출진 준비·작전·전투·위기·전투 후), 사건별 효과음, 소리 설정 저장·복원, 설정 창 무스크롤, 파일이 없어도 게임은 오류 없이 동작.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),URL=process.argv[2]||'http://127.0.0.1:8782/';
-const BGM=['title','town','exploration','planning','battle','tension','aftermath'];
+const BGM=['title','town','exploration','planning','battle','tension','aftermath','region-woods','region-fort','region-dry','region-cold','region-ruins'];
 let p=await b.newPage({viewport:{width:1280,height:800}}),errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(1200);
 // 파일
 const files=await p.evaluate(async BGM=>{const out=[];for(const k of[...BGM.map(n=>'bgm/'+n),...SOUND.SFX.map(n=>'sfx/'+n)])for(const e of['ogg','m4a']){const r=await fetch('audio/'+k+'.'+e);out.push([k+'.'+e,r.status,(await r.arrayBuffer()).byteLength])}return out},BGM);
-assert.equal(files.length,62);for(const[f,s,n]of files){assert.equal(s,200,f);assert.ok(n>1000,f+' 크기')}
+assert.equal(files.length,74);for(const[f,s,n]of files){assert.equal(s,200,f);assert.ok(n>1000,f+' 크기')}
 // 첫 터치 전에는 소리 없음, 터치 뒤 타이틀 음악
 assert.equal(await p.evaluate(()=>SOUND.ctx),null,'터치 전 AudioContext 없음');assert.ok(await p.evaluate(()=>!!document.querySelector('#titlescreen .snd-title')),'타이틀 소리 버튼');
 await p.mouse.click(4,400);await p.waitForTimeout(1500);
 let r=await p.evaluate(()=>({st:SOUND.ctx.state,cur:SOUND.cur?.name,sfx:SOUND.SFX.filter(n=>SOUND.buf.has('sfx/'+n)).length,failed:[...SOUND.failed]}));
-assert.equal(r.st,'running');assert.equal(r.cur,'title');assert.equal(r.sfx,24,'효과음 24개 해독');assert.deepEqual(r.failed,[]);
+assert.equal(r.st,'running');assert.equal(r.cur,'title');assert.equal(r.sfx,25,'효과음 25개 해독');assert.deepEqual(r.failed,[]);
 const dec=await p.evaluate(async BGM=>{const o={};for(const n of BGM){const b=await SOUND.get('bgm',n);o[n]=b?+b.duration.toFixed(2):0}return o},BGM);for(const n of BGM)assert.ok(Math.abs(dec[n]-await p.evaluate(n=>SOUND.BGM_DUR[n],n))<.1,n+' 길이 '+dec[n]);
+assert.deepEqual(await p.evaluate(()=>['beodeul','cheong','moraegwan','bingseol','gwiwang'].map(id=>SOUND.battleTrack(regionMap(id)))), ['region-woods','region-fort','region-dry','region-cold','region-ruins']);
 // 화면별 음악
 const flow=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t)),now=async()=>{await wait(350);for(let i=0;i<50&&SOUND.cur?.name!==SOUND.want;i++)await wait(100);return SOUND.cur?.name},o={},log=()=>SOUND.log.splice(0);
  titleHide();setRoute('qing');newRealm();showRealm();await wait(500);o.realm=await now();
@@ -29,7 +30,7 @@ const flow=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,
 assert.equal(flow.realm,'exploration');assert.equal(flow.prep,'planning','출진 준비');assert.equal(flow.vn,'town','대화');assert.ok(flow.vnSfx.includes('page-turn'),'대사 넘김 '+flow.vnSfx);
 assert.equal(flow.plan,'planning','작전');assert.ok(flow.startSfx.includes('turn-start'),'전투 시작 '+flow.startSfx);
 assert.ok(flow.moveSfx.includes('order-issued')&&flow.moveSfx.includes('step-gravel'),'이동 명령 '+flow.moveSfx);assert.ok(flow.undoSfx.includes('cancel'),'취소 '+flow.undoSfx);
-assert.equal(flow.state,'playing');assert.ok(flow.runSfx.includes('turn-start'),'실행 '+flow.runSfx);assert.equal(flow.battle,'battle');
+assert.equal(flow.state,'playing');assert.ok(flow.runSfx.includes('turn-start'),'실행 '+flow.runSfx);assert.equal(flow.battle,'region-fort');
 assert.deepEqual(flow.fxSfx.filter(x=>['impact-heavy','shield-block','heal'].includes(x)).sort(),['heal','impact-heavy','shield-block'],'타격·방패·회복 '+flow.fxSfx);
 assert.equal(flow.tense,'tension','본진 피습 긴장');assert.ok(flow.alertSfx,'경고음');assert.equal(flow.over,'over');assert.equal(flow.after,'aftermath');assert.ok(flow.winSfx.includes('reward'),'승리 '+flow.winSfx);assert.equal(flow.back,'exploration');
 // 버튼 클릭음·비활성
