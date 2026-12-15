@@ -33,7 +33,7 @@ await p.evaluate(()=>{let n=0;while(state==='playing'&&n++<2000)advancePhase(1/3
 await p.evaluate(()=>openBase(0));await p.waitForFunction(()=>TUT.step===7,null,{timeout:3000});
 assert(await p.evaluate(()=>$('#tutcoach').classList.contains('mini')),'coach shrinks while base open');
 await p.evaluate(()=>$('#production').classList.add('hidden'));await p.waitForTimeout(300);
-await p.click('#tutcoach .go');await p.click('#tutcoach .go');assert.equal(await p.evaluate(()=>TUT.step),9);
+assert.equal(await p.evaluate(()=>TUT_STEPS[TUT.step].t),'기병 쓰는 법');await fit('cavalry');await p.click('#tutcoach .go');await p.click('#tutcoach .go');await p.click('#tutcoach .go');assert.equal(await p.evaluate(()=>TUT.step),10);
 assert(await p.evaluate(()=>$('#tutcoach').classList.contains('mini')),'mini after last');
 // 저장 안 함
 assert.equal(await p.evaluate(()=>Object.keys(localStorage).sort().join()),keys0,'no saves during tutorial');
