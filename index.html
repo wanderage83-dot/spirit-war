@@ -3765,7 +3765,7 @@ const TUT_STEPS=[
  {t:'작전 실행',b:'남은 부대도 명령하거나 「대기」. 다 정하면 확인 창의 「12초 실행」을 누르세요.',done:()=>state==='playing',hl:'#apready-run'},
  {t:'12초 동시 전투',b:'양군이 동시에 움직입니다. 창병은 기병에, 기병은 궁병·공병에 강하고 활은 멀리서 약하게 쏩니다. 정면은 절반, 옆·뒤를 치면 피해가 커져요.',done:()=>state==='planning'&&ap.round>=2},
  {t:'본진',b:'위쪽 「본진」에서 군량으로 신병을 뽑고 시설을 짓습니다. 한 번 열어 보세요.',done:()=>!$('#production').classList.contains('hidden'),hl:'#basebtn',skip:1},
- {t:'기병 쓰는 법',b:'기병(단심의 벽뢰 기병대)은 <b>달려와 부딪칠 때</b> 셉니다. 붙어 서서 싸우면 약해요. 멀리 떨어진 곳에서 적을 찍어 달려가게 하고, 옆·뒤로 돌아 궁병을 노리세요. 창병 정면은 피하세요.',next:1},{t:'창병 정면 방패진',b:'창병을 <b>대기</b>로 세워 두면 「창진 준비 완료」가 뜹니다. 그 정면으로 달려든 기병은 돌격이 꺾이고 크게 다쳐요. 움직이거나 옆·뒤를 맞으면 풀리니 적 기병이 올 길목에 세우세요.',next:1},{t:'방패병 쓰는 법',b:'방패병은 <b>정면</b>으로 오는 화살을 절반쯤 막습니다. <b>대기</b>로 세워 두면 정면 피해와 사기 손실도 줄어요. 아군 궁병 앞에 세워 적을 붙잡고, 옆·뒤는 약하니 빈틈을 두지 마세요.',next:1},{t:'궁병 쓰는 법',b:'궁병은 <b>멀리서</b> 쏘지만 한 발 한 발은 약합니다. 방패병 뒤에 두고, <b>고지</b>에 올리면 사거리가 늘어나요. 방패 정면은 화살을 막으니 옆을 노리고, 기병이 달려오면 빨리 물리세요.',next:1},
+ {t:'기병 쓰는 법',b:'기병(단심의 벽뢰 기병대)은 <b>달려와 부딪칠 때</b> 셉니다. 붙어 서서 싸우면 약해요. 멀리 떨어진 곳에서 적을 찍어 달려가게 하고, 옆·뒤로 돌아 궁병을 노리세요. 창병 정면은 피하세요.',next:1},{t:'창병 정면 방패진',b:'창병을 <b>대기</b>로 세워 두면 「창진 준비 완료」가 뜹니다. 그 정면으로 달려든 기병은 돌격이 꺾이고 크게 다쳐요. 움직이거나 옆·뒤를 맞으면 풀리니 적 기병이 올 길목에 세우세요.',next:1},{t:'방패병 쓰는 법',b:'방패병은 <b>정면</b>으로 오는 화살을 절반쯤 막습니다. <b>대기</b>로 세워 두면 정면 피해와 사기 손실도 줄어요. 아군 궁병 앞에 세워 적을 붙잡고, 옆·뒤는 약하니 빈틈을 두지 마세요.',next:1},{t:'궁병 쓰는 법',b:'궁병은 <b>멀리서</b> 쏘지만 한 발 한 발은 약합니다. 방패병 뒤에 두고, <b>고지</b>에 올리면 사거리가 늘어나요. 방패 정면은 화살을 막으니 옆을 노리고, 기병이 달려오면 빨리 물리세요.',next:1},{t:'공병 쓰는 법',b:'공병은 싸움이 약하니 앞에 세우지 마세요. 자리를 잡고 <b>대기</b>하면 9초 뒤 그 자리에 <b>대포</b>를 놓고 멀리 쏩니다. 성문·목책에 특히 세요. 움직이면 대포를 거두니, 적 기병이 못 오는 뒤쪽에 두세요.',next:1},
  {t:'필살기',b:'원형 메뉴의 ✦ 필살기는 크게 한 방. 숲에서 「대기」하면 매복, 보급소 곁에서 「대기」하면 회복합니다. 청명은 청룡강림·회복진 두 가지를 씁니다.',next:1},
  {t:'승리 조건',b:'적장을 쓰러뜨리면 이기고, 군주 청명이 쓰러지면 집니다. 이제 직접 해 보세요! 막히면 위쪽 ? 도움말.',next:1}
 ];
@@ -3819,7 +3819,7 @@ setupBattleHUD();prepareBattlefield('cheong');reset();if(navigator.webdriver)bat
 // AUDIO_BEGIN — 배경음악·효과음(audio/bgm·audio/sfx, OGG + 사파리용 M4A). 끄려면 SOUND.enabled=false
 const SOUND={enabled:true,key:'spiritwar-sound',
  BGM_DUR:{title:25.263,town:21.818,exploration:23.415,planning:19.592,battle:15.238,tension:17.778,aftermath:28.657,"region-woods":32,"region-fort":32,"region-dry":32,"region-cold":32,"region-ruins":32},
- SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','arrow-flight','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud'],
+ SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','arrow-flight','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud','drum'],
  set:{bgm:true,sfx:true,bv:.5,sv:.8},ctx:null,ext:'ogg',buf:new Map(),loading:new Map(),failed:new Set(),pos:{},last:{},voices:0,played:0,log:[],cur:null,want:null,tense:0,seen:{},
  init(){if(!this.enabled)return;try{Object.assign(this.set,JSON.parse(localStorage.getItem(this.key)||'{}'))}catch(e){}
   try{const a=document.createElement('audio');if(!a.canPlayType('audio/ogg; codecs="vorbis"'))this.ext='m4a'}catch(e){}
@@ -3870,7 +3870,7 @@ const SOUND={enabled:true,key:'spiritwar-sound',
   const after=(name,cb)=>this.wrap(name,(fn,me,a)=>{const pre=cb.pre?.(...a),r=fn.apply(me,a);cb.post(r,pre,...a);return r});
   after('apAdd',{pre:()=>groups.reduce((n,_,g)=>n+apPlan(g).length,0),post:(r,n0,kind)=>{const n=groups.reduce((n,_,g)=>n+apPlan(g).length,0);if(n<=n0){if(state==='planning')S.sfx('denied',{gap:.3});return}S.sfx('order-issued');if(['move','retreat','sneak'].includes(kind))S.sfx('step-gravel',{delay:.08,vol:.8});if(kind==='charge')S.sfx('step-gravel',{delay:.06,vol:.45})}});
   after('apUndo',{post:()=>S.sfx('cancel')});
-  addEventListener('pointerdown',()=>S.inT=performance.now(),true);addEventListener('keydown',()=>S.inT=performance.now(),true);after('openRing',{pre:()=>S.vis('ring'),post:(r,was)=>{if(S.vis('ring')&&performance.now()-(S.inT||-1e9)<700)S.sfx(was?'ui-hover':'menu-open',{vol:was?.5:.8})}});
+  addEventListener('pointerdown',()=>S.inT=performance.now(),true);addEventListener('keydown',()=>S.inT=performance.now(),true);after('openRing',{pre:()=>S.vis('ring'),post:(r,was)=>{if(S.vis('ring')&&performance.now()-(S.inT||-1e9)<700)S.sfx(was?'ui-hover':'drum',{vol:was?.5:.9})}});
   after('apStart',{post:(r,_,order,g)=>{
    if(order.kind==='charge'&&apUnits(g).some(vis))S.sfx('charge-pass',{vol:.8,gap:2.1});
   }});

@@ -5,12 +5,12 @@ const BGM=['title','town','exploration','planning','battle','tension','aftermath
 let p=await b.newPage({viewport:{width:1280,height:800}}),errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(1200);
 // 파일
 const files=await p.evaluate(async BGM=>{const out=[];for(const k of[...BGM.map(n=>'bgm/'+n),...SOUND.SFX.map(n=>'sfx/'+n)])for(const e of['ogg','m4a']){const r=await fetch('audio/'+k+'.'+e);out.push([k+'.'+e,r.status,(await r.arrayBuffer()).byteLength])}return out},BGM);
-assert.equal(files.length,74);for(const[f,s,n]of files){assert.equal(s,200,f);assert.ok(n>1000,f+' 크기')}
+assert.equal(files.length,76);for(const[f,s,n]of files){assert.equal(s,200,f);assert.ok(n>1000,f+' 크기')}
 // 첫 터치 전에는 소리 없음, 터치 뒤 타이틀 음악
 assert.equal(await p.evaluate(()=>SOUND.ctx),null,'터치 전 AudioContext 없음');assert.ok(await p.evaluate(()=>!!document.querySelector('#titlescreen .snd-title')),'타이틀 소리 버튼');
 await p.mouse.click(4,400);await p.waitForTimeout(1500);
 let r=await p.evaluate(()=>({st:SOUND.ctx.state,cur:SOUND.cur?.name,sfx:SOUND.SFX.filter(n=>SOUND.buf.has('sfx/'+n)).length,failed:[...SOUND.failed]}));
-assert.equal(r.st,'running');assert.equal(r.cur,'title');assert.equal(r.sfx,25,'효과음 25개 해독');assert.deepEqual(r.failed,[]);
+assert.equal(r.st,'running');assert.equal(r.cur,'title');assert.equal(r.sfx,26,'효과음 26개 해독');assert.deepEqual(r.failed,[]);
 const dec=await p.evaluate(async BGM=>{const o={};for(const n of BGM){const b=await SOUND.get('bgm',n);o[n]=b?+b.duration.toFixed(2):0}return o},BGM);for(const n of BGM)assert.ok(Math.abs(dec[n]-await p.evaluate(n=>SOUND.BGM_DUR[n],n))<.1,n+' 길이 '+dec[n]);
 assert.deepEqual(await p.evaluate(()=>['beodeul','cheong','moraegwan','bingseol','gwiwang'].map(id=>SOUND.battleTrack(regionMap(id)))), ['region-woods','region-fort','region-dry','region-cold','region-ruins']);
 // 화면별 음악
