@@ -1,7 +1,7 @@
 // 판의 틀(form: siege·field·raid)과 전투 중 사건(ev: rear·flank·elite·aid). 실제 턴 진행으로 각 틀이 다르게 시작·전개되는지 확인한다.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),p=await b.newPage({viewport:{width:1280,height:800}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(process.argv[2]||'http://127.0.0.1:8782/');await p.waitForTimeout(1500);
-const r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));const L=u=>u.hp>0&&!['keep','gate','cart'].includes(u.type)&&!u.structure;const cy=l=>l.length?l.reduce((s,u)=>s+u.y,0)/l.length:0;
+const r=await p.evaluate(async()=>{CHASE_ON=false;const wait=t=>new Promise(r=>setTimeout(r,t));const L=u=>u.hp>0&&!['keep','gate','cart'].includes(u.type)&&!u.structure;const cy=l=>l.length?l.reduce((s,u)=>s+u.y,0)/l.length:0;
  const open=async id=>{setRoute(id[0]==='x'?'xuan':'qing');newRealm();showRealm();const c=SAGA.find(c=>c.id===id);R.saga.act=c.act;launchChapter(c);await wait(120);return c};
  const turn=()=>{selected=-1;apSkip();if(!apReady)apReadyOpen();document.querySelector('#apready-run').click();for(let i=0;i<18/.025&&state==='playing';i++)advancePhase(.025)};
  const out={forms:{},ev:{}};for(const route of['qing','xuan']){setRoute(route);for(const c of SAGA){if(c.form)out.forms[c.id]=c.form;if(c.ev)out.ev[c.id]=c.ev.map(e=>e[1])}}

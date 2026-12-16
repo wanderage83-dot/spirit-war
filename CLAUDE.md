@@ -1298,3 +1298,9 @@
 - 사용자 「성 안 바닥은 녹색이 아니라 돌바닥색」. 성 안 마당 그림 qing-stone 평균색이 녹색(85,136,109)이라, 마당 칠한 뒤 'color' 합성 #9a9180·'multiply' #d8d2c6으로 회갈색 돌바닥으로.
 - 사용자 「게임 전체에서 길이 직선이라 어색, 자연스럽게 구불거려야」. 전장 길(`battleRoads`)을 `battleRoads0`(옛 꺾은선)+`curveRoads`로: 60 간격으로 다시 뽑아 진행 방향 옆으로 두 사인 합(진폭 협곡·관문·골짜기 28, 숲 22, 강 40, 그 밖 72, 끝 260 구간은 0으로 줄여 문·보급소와 이어짐)만큼 흔들고, 옮긴 점이 물·절벽·얼음이면 원래 자리, Chaikin 2번으로 매끈하게. 지역·레이아웃·WS·날씨 키로 캐시. 도성(street) 판의 격자 길은 그대로. 길은 그림·소품 배치(nearRoad)에만 쓰여 통행·진군로(battleRoutes)는 불변. `ROAD_CURVE=false`면 옛 직선. 천하도 길은 원래 곡선이라 그대로.
 - third-drama 검사(전사 장면 pri3)는 이 작업 전 커밋에서도 실패한다(따로 확인 필요).
+
+## 추격·위기 사건(CHASE) · 2026-12-16
+- 사용자 「악당과의 대면, 쫓김, 위기 장면이 너무 없다, 급박한 스토리를」. 블록은 `const GCMD_ON` 앞 「추격·위기 사건」. `CHASE`(장 id → [{t 턴, k 'pursuit'|'cut'|'villain', name, sub, spawn, L 전장 대화, cmd·ctype·flee(악당)}]): c1 마을 뒷길 기습(포위)·c3 청룡 금군 추격대·c5 백호 추격 기병·c7 청룡 금군 추격대·c15 벼랑 위의 매복(포위)·c16 근위대의 포위·x1 북문 안쪽 기습(포위)·x2 망자 도하(추격)·x6 통일파의 습격(백륜). DRAMA·THIRD·ev 턴과 겹치지 않게 골랐다.
+- `chaseInit`(formInit의 gxInit 뒤, 튜토리얼 제외)·`chaseRound`(apEndRound 끝, 계획 단계에서 턴마다 하나)·`chaseGo`: pursuit는 우리 중심에서 적 중심 반대쪽 850(막히면 양옆 1000), cut은 군주 둘레 560~760, 모두 본진(baseMain) 950 밖에서 `chaseAt`(지도 안·걸을 수 있는 칸)으로. spawnAt(1,10,…,true)·적 배율 .8~1.6, 전원 order attack·focus 군주·`u.chase`. 붉은 경보(alertBanner, 2.6초 안이면 powerBanner)·dramaShot pri3 뒤 btalk.
+- 악당: 그 판에 이미 같은 commander(예: x6 백륜은 원래 통일파 지휘관으로 배정됨)가 있으면 떼어 내고(ldSync) 새 부대 장수에게 붙인다. `maskFloor`.35로 죽지 않고, `chaseTick`(update의 gxTick 뒤)이 체력 40% 아래면 hp0·fled·poof로 물러나며 그 부대를 routSquad, flee 대사. btalkOk는 살아 있는 적 지휘관 id도 허용(백륜 대사가 걸러지지 않게).
+- `CHASE_ON=false`면 끔. 저장 불변. 사신기.md 「추격·위기 사건 대화」. `tests/chase-crisis.cjs`(9판×2화면: 처음엔 없음·생성·군주 노림·대화·포위 거리·본진 밖·악당 물러남·다시 안 생김).
