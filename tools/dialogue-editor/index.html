@@ -34,6 +34,7 @@ main{max-width:980px;margin:0 auto;padding-block:18px 80px}
 .ln{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:8px 14px;border-left:4px solid transparent;align-items:start}
 .ln+.ln{border-top:1px dashed var(--line)}
 .ln.ch{border-left-color:var(--acc);background:var(--accbg)}
+.ln.dn{border-left-color:#3c9a64}.dn-tag{color:#3c9a64;font-weight:700;margin-right:6px}
 .who{font-size:13px;font-weight:700;padding-top:9px;overflow-wrap:anywhere}
 .who.nar{color:var(--mut);font-weight:400;font-style:italic}
 textarea{width:100%;font:16px/1.5 "Noto Sans KR",sans-serif;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 8px;resize:none;overflow:hidden;display:block}
@@ -87,8 +88,8 @@ function chips(){
 }
 
 function lineHTML(l,ch){
-  const [i,sp,t]=l,e=edits['e'+i],v=e?e.new:t,len=[...v].length;
-  return `<div class="ln${e?' ch':''}" data-i="${i}"><div class="who${sp==null?' nar':''}" style="${sp&&D.col[sp]?'color:'+esc(D.col[sp]):''}">${esc(who(sp,ch))}</div><div><textarea id="t${i}" rows="1" aria-label="${esc(who(sp,ch))} 대사">${esc(v)}</textarea><div class="meta"><span class="old">${e?'원래: <s>'+esc(t)+'</s>':''}</span><span class="len${len>60?' bad':''}">${len}자</span>${e?`<button type="button" data-undo="${i}">되돌리기</button>`:''}</div></div></div>`;
+  const [i,sp,t]=l,e=edits['e'+i],v=e?e.new:t,len=[...v].length,dn=!e&&D.done&&D.done[i];
+  return `<div class="ln${e?' ch':dn?' dn':''}" data-i="${i}"><div class="who${sp==null?' nar':''}" style="${sp&&D.col[sp]?'color:'+esc(D.col[sp]):''}">${esc(who(sp,ch))}</div><div><textarea id="t${i}" rows="1" aria-label="${esc(who(sp,ch))} 대사">${esc(v)}</textarea><div class="meta"><span class="old">${e?'원래: <s>'+esc(t)+'</s>':dn?'<span class="dn-tag">반영됨</span>처음: <s>'+esc(dn[0])+'</s>':''}</span><span class="len${len>60?' bad':''}">${len}자</span>${e?`<button type="button" data-undo="${i}">되돌리기</button>`:''}</div></div></div>`;
 }
 
 function render(){
@@ -96,7 +97,7 @@ function render(){
   const m=$('#main');let sc=[],title='';
   if(q||onlyEd){
     const ql=q.toLowerCase();
-    for(const s of D.scenes){const ls=s.l.filter(l=>{const e=edits['e'+l[0]];if(onlyEd&&!e)return false;if(!q)return true;return (e?e.new:l[2]).toLowerCase().includes(ql)||l[2].toLowerCase().includes(ql)||who(l[1],s.ch).includes(q)});if(ls.length)sc.push({...s,l:ls})}
+    for(const s of D.scenes){const ls=s.l.filter(l=>{const e=edits['e'+l[0]];if(onlyEd&&!e&&!(D.done&&D.done[l[0]]))return false;if(!q)return true;return (e?e.new:l[2]).toLowerCase().includes(ql)||l[2].toLowerCase().includes(ql)||who(l[1],s.ch).includes(q)});if(ls.length)sc.push({...s,l:ls})}
     const n=sc.reduce((a,s)=>a+s.l.length,0);
     title=(onlyEd?'고친 줄 ':'검색 「'+q+'」 ')+n+'줄';
     if(n>400){sc=sc.slice(0,60);title+=' · 앞부분만 표시'}

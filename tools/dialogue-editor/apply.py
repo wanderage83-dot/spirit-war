@@ -31,3 +31,11 @@ print(f'반영 {len(rep)}줄 · 사신기.md {mdn}줄 · 못 찾음 {len(miss)}�
 for k, o in miss: print('  못 찾음', k, o[:50])
 if not dry:
     (ROOT / 'index.html').write_text(s); (ROOT / '사신기.md').write_text(md)
+    # 반영한 줄은 applied.json에 남겨 편집기에 「반영됨」으로 계속 표시한다
+    import datetime; ap = ROOT / 'tools/dialogue-editor/applied.json'
+    old = json.loads(ap.read_text()) if ap.exists() else []; day = datetime.date.today().isoformat()
+    for _, _, _, e in rep:
+        prev = next((r for r in old if r['i'] == e['i'] and r['new'] == e['old']), None)
+        old = [r for r in old if r is not prev]
+        old.append({'i': e['i'], 'ch': e.get('ch', ''), 'sp': e.get('sp', ''), 'old': prev['old'] if prev else e['old'], 'new': e['new'], 'day': day})
+    ap.write_text(json.dumps(sorted(old, key=lambda r: r['i']), ensure_ascii=False, indent=0))

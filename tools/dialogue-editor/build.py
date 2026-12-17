@@ -29,5 +29,10 @@ for x in L:
 scenes = [sc[k] for k in order]; pos = {id(v): n for n, v in enumerate(scenes)}
 scenes.sort(key=lambda v: (ORDER.index(v['src']) if v['src'] in ORDER else 99, pos[id(v)]))
 ver = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT).decode().strip()
-out = {'ver': ver, 'names': {k: v for k, v in M['n'].items() if ok(k)}, 'col': {k: v for k, v in M['f'].items() if ok(k) and v}, 'ch': M['ch'], 'scenes': scenes}
+ap = ROOT / 'tools/dialogue-editor/applied.json'
+cur = {l[0]: l[2] for v in scenes for l in v['l']}
+done = {}
+for r in (json.loads(ap.read_text()) if ap.exists() else []):
+    if cur.get(r['i']) == r['new']: done[str(r['i'])] = [r['old'], r.get('day', '')]
+out = {'done': done, 'ver': ver, 'names': {k: v for k, v in M['n'].items() if ok(k)}, 'col': {k: v for k, v in M['f'].items() if ok(k) and v}, 'ch': M['ch'], 'scenes': scenes}
 Path(a[2]).write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':'))); print(len(scenes), sum(len(v['l']) for v in scenes))
