@@ -1312,3 +1312,4 @@
 ## 대사 편집기 · 2026-12-17
 - 사용자 「대사 편집기, 내가 직접 수정」→ 웹 편집기(Artifact, 비공개) https://claude.ai/artifact/TadAmVxTBuWV4iLptUaqKr . 고친 줄은 그 Artifact의 저장소 `edits`에 쌓이고, 「대사 편집 반영해」라고 하면 `tools/dialogue-editor/apply.py`로 index.html·사신기.md에 넣는다. 절차는 `notes/2026-12-17_대사편집기.md`. 편집기 원본 `tools/dialogue-editor/index.html`, 데이터 생성 `build.py`+`meta.cjs`. 게임 코드 변경 없음.
 - 사용자가 「대사편집기 불러와」라고 하면 다른 작업 없이 편집기 링크 https://claude.ai/artifact/TadAmVxTBuWV4iLptUaqKr 를 바로 출력한다.
+- 2026-12-17 첫 반영: c1 대사 20줄(원장 편집). 맞춤법만 손봄(부하들·거예요·침공해 온 거지), 청명 「기대하겠네」→「기대하겠다」(원장 승인). 「서른두 명」을 원장이 지워 뒤 장 단심 줄도 「창고에서 나온 사람들 가족」으로 맞춤(보호 문구에서 제외). 괄호 대사는 원장 뜻대로 그대로.
