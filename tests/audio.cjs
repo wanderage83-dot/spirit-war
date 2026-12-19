@@ -1,11 +1,11 @@
 // 배경음악·효과음(audio/): 파일 74개(OGG+M4A) 존재·OGG 해독, 화면별 음악(타이틀·천하·대화·출진 준비·작전·전투·위기·전투 후), 사건별 효과음, 소리 설정 저장·복원, 설정 창 무스크롤, 파일이 없어도 게임은 오류 없이 동작.
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),URL=process.argv[2]||'http://127.0.0.1:8782/';
-const BGM=['title','town','exploration','planning','battle','tension','aftermath','region-woods','region-fort','region-dry','region-cold','region-ruins'];
+const BGM=['title','town','exploration','planning','battle','tension','aftermath','region-woods','region-fort','region-dry','region-cold','region-ruins','normal','war','urgent','sad'];
 let p=await b.newPage({viewport:{width:1280,height:800}}),errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(1200);
 // 파일
 const files=await p.evaluate(async BGM=>{const out=[];for(const k of[...BGM.map(n=>'bgm/'+n),...SOUND.SFX.map(n=>'sfx/'+n)])for(const e of['ogg','m4a']){const r=await fetch('audio/'+k+'.'+e);out.push([k+'.'+e,r.status,(await r.arrayBuffer()).byteLength])}return out},BGM);
-assert.equal(files.length,76);for(const[f,s,n]of files){assert.equal(s,200,f);assert.ok(n>1000,f+' 크기')}
+assert.equal(files.length,84);for(const[f,s,n]of files){assert.equal(s,200,f);assert.ok(n>1000,f+' 크기')}
 // 첫 터치 전에는 소리 없음, 터치 뒤 타이틀 음악
 assert.equal(await p.evaluate(()=>SOUND.ctx),null,'터치 전 AudioContext 없음');assert.ok(await p.evaluate(()=>!!document.querySelector('#titlescreen .snd-title')),'타이틀 소리 버튼');
 await p.mouse.click(4,400);await p.waitForTimeout(1500);
@@ -18,6 +18,7 @@ const flow=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,
  titleHide();setRoute('qing');newRealm();showRealm();await wait(500);o.realm=await now();
  openChapter('c1');o.prep=await now();closeModal();
  vnPlay([[null,'시험 서술'],['o_hero','시험 대사'],['o_muk','둘째 대사']],{});o.vn=await now();log();vnNext();vnNext();await wait(50);o.vnSfx=log();vnStop(true);
+ const c15=SAGA_Q.find(c=>c.id==='c15');vnPlay(c15.post,{});o.vnSad=await now();vnStop(true);
  const c=SAGA.find(c=>c.id==='c2');R.saga.act=c.act;log();launchChapter(c);hideBattleVoice();await wait(3200);o.plan=await now();o.startSfx=log();
  choose(1);await wait(60);closeRing();const g=apUnits(1),cx=g.reduce((s,u)=>s+u.x,0)/g.length,cy=g.reduce((s,u)=>s+u.y,0)/g.length;log();apAdd('move',{x:cx,y:cy-200});await wait(30);o.moveSfx=log();
  apUndo();await wait(30);o.undoSfx=log();
@@ -25,14 +26,16 @@ const flow=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,
  const u=units.find(u=>u.side===0&&u.hp>0&&onScreen(u.x,u.y));log();pfx('crit',u.x,u.y);pfx('parry',u.x,u.y);pfx('heal',u.x,u.y);pfx('crit',-99999,-99999);o.fxSfx=log();
  log();document.querySelector('#ring')?.classList.add('hidden');openRing(1);o.ringSfx=log();
  baseAlarm.t=time;baseAlarm.at=baseMain();baseAlarmTick();o.tense=await now();o.alertSfx=log().includes('alert');baseAlarm.t=-1e9;baseAlarmTick();SOUND.tense=0;
+ const L0=units.find(u=>u.side===0&&u.type==='hero'&&u.hp>0),h0=L0.hp;L0.hp=L0.max*.3;o.low=await now();L0.hp=h0;
  log();end(true);for(let i=0;i<60&&state!=='over';i++)await wait(100);o.over=state;o.after=await now();o.winSfx=log();
- showRealm();o.back=await now();return o});
-assert.equal(flow.realm,'exploration');assert.equal(flow.prep,'planning','출진 준비');assert.equal(flow.vn,'town','대화');assert.ok(flow.vnSfx.includes('page-turn'),'대사 넘김 '+flow.vnSfx);
-assert.equal(flow.plan,'planning','작전');assert.ok(flow.startSfx.includes('turn-start'),'전투 시작 '+flow.startSfx);
+ showRealm();o.back=await now();
+ launchChapter(c);hideBattleVoice();await wait(800);end(false);for(let i=0;i<60&&state!=='over';i++)await wait(100);o.lose=await now();showRealm();return o});
+assert.equal(flow.realm,'exploration');assert.equal(flow.prep,'planning','출진 준비');assert.equal(flow.vn,'normal','대화');assert.equal(flow.vnSad,'sad','슬픈 장면');assert.ok(flow.vnSfx.includes('page-turn'),'대사 넘김 '+flow.vnSfx);
+assert.equal(flow.plan,'region-fort','작전');assert.ok(flow.startSfx.includes('turn-start'),'전투 시작 '+flow.startSfx);
 assert.ok(flow.moveSfx.includes('order-issued')&&flow.moveSfx.includes('step-gravel'),'이동 명령 '+flow.moveSfx);assert.ok(flow.undoSfx.includes('cancel'),'취소 '+flow.undoSfx);
-assert.equal(flow.state,'playing');assert.ok(flow.runSfx.includes('turn-start'),'실행 '+flow.runSfx);assert.equal(flow.battle,'region-fort');
+assert.equal(flow.state,'playing');assert.ok(flow.runSfx.includes('turn-start'),'실행 '+flow.runSfx);assert.equal(flow.battle,'war');
 assert.deepEqual(flow.fxSfx.filter(x=>['impact-heavy','shield-block','heal'].includes(x)).sort(),['heal','impact-heavy','shield-block'],'타격·방패·회복 '+flow.fxSfx);
-assert.equal(flow.tense,'tension','본진 피습 긴장');assert.ok(flow.alertSfx,'경고음');assert.equal(flow.over,'over');assert.equal(flow.after,'aftermath');assert.ok(flow.winSfx.includes('reward'),'승리 '+flow.winSfx);assert.equal(flow.back,'exploration');
+assert.equal(flow.tense,'urgent','본진 피습 긴장');assert.equal(flow.low,'urgent','군주 위기');assert.equal(flow.lose,'sad','패배');assert.ok(flow.alertSfx,'경고음');assert.equal(flow.over,'over');assert.equal(flow.after,'aftermath');assert.ok(flow.winSfx.includes('reward'),'승리 '+flow.winSfx);assert.equal(flow.back,'exploration');
 // 버튼 클릭음·비활성
 r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));SOUND.log.length=0;const b=document.createElement('button');b.textContent='시험';document.body.append(b);b.click();await wait(20);const c=document.createElement('button');c.textContent='닫기';document.body.append(c);c.click();await wait(20);const d=document.createElement('button');d.setAttribute('aria-disabled','true');document.body.append(d);d.click();await wait(30);[b,c,d].forEach(x=>x.remove());return SOUND.log.slice()});
 assert.deepEqual(r,['ui-click','cancel','denied']);

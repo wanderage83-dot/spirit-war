@@ -1342,3 +1342,7 @@
 - Codex 커밋 2개(8c6a611·44d21ec)를 받았다. 정본 변경: 선왕은 혼령곡에서 **전사**했고 왕인이 그 몸을 일으켜 귀왕으로 조종했다. 청룡 기록은 「귀왕과 싸우다 전사」(옛 「병으로 붕어」 폐기). 노헌·백륜이 숨긴 것은 왕인 발굴과 원정 목적·원정을 짠 사람이며, **묵철·운학·노헌·백륜 모두 c9·x6 면갑이 갈라질 때까지 귀왕의 정체를 몰랐다**(묵철은 생전 철수 명령까지만 앎, 옛 「짐작했지만 숨김」 폐기). STORY.md·CHARACTERS.md·notes/2026-12-14_귀왕군연표.md·사신기.md 동기화돼 있다. 새 대사에서 묵철·운학이 정체를 미리 알았던 것처럼 쓰지 않는다.
 - 44d21ec: 대사 약 40줄 다듬기(되받아치기·군주 하대·지엽적 말 정리, 조건·화자 불변). 확인: index.html·사신기에 「병으로 붕어」 잔재 없음, dialogue-stage·story-death·duo-scenes·battle-drama·gui-commanders·rescue-crisis·chase-crisis 통과.
 - 대사 편집기(Version 9)를 다시 만들었다. build.py가 `RESCUE` 구원 시퀀스 대사를 「구원 시퀀스」로 분류(이전엔 기타).
+
+## 배경음악 v2 넷 배치 · 2026-12-19
+- 사용자 zip(spirit-war-bgm-v2: 01-normal·02-war·03-urgent·04-sad, 각 64초)을 `audio/bgm/{normal,war,urgent,sad}.ogg/.m4a`(vorbis q3·AAC 112k)로. BGM_DUR 64.
+- SOUND.pick: 대화(#vn) normal, `SAD_SCENES`(c9 post·c13 pre/pov·c15 post·c16 pre/post·x7 post·x8 post·x10 post, SAGA와 DUOS 같은 키)에 든 대사면 sad(`sadMap`·`moodOf`가 vnPlay 첫 줄들로 판정, `S.vnSad`), 결과 화면 패배(pendingWin 거짓) sad·승리 aftermath, 전장 계획 단계는 지역 음악(battleTrack, 옛 planning 곡은 출진 준비만), 실행 중 war, `tense`(본진 피습·큰 위기)나 `crisis()`(DRAMA 포위 1~2단계·구원 시퀀스 진행·아군 군주 체력 40% 아래)면 urgent. 옛 town·battle·tension 파일은 남김(호출 없음). tests/audio.cjs 갱신(파일 84·대화·슬픈 장면·작전 지역곡·실행 war·급박·군주 위기·패배 sad).

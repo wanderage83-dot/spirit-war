@@ -3893,7 +3893,7 @@ ADMIN_TOOLS.init();
 setupBattleHUD();prepareBattlefield('cheong');reset();if(navigator.webdriver)battleAssets();bootRealm();requestAnimationFrame(loop);
 // AUDIO_BEGIN — 배경음악·효과음(audio/bgm·audio/sfx, OGG + 사파리용 M4A). 끄려면 SOUND.enabled=false
 const SOUND={enabled:true,key:'spiritwar-sound',
- BGM_DUR:{title:25.263,town:21.818,exploration:23.415,planning:19.592,battle:15.238,tension:17.778,aftermath:28.657,"region-woods":32,"region-fort":32,"region-dry":32,"region-cold":32,"region-ruins":32},
+ BGM_DUR:{title:25.263,town:21.818,exploration:23.415,planning:19.592,battle:15.238,tension:17.778,aftermath:28.657,"region-woods":32,"region-fort":32,"region-dry":32,"region-cold":32,"region-ruins":32,normal:64,war:64,urgent:64,sad:64},
  SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','arrow-flight','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud','drum'],
  set:{bgm:true,sfx:true,bv:.5,sv:.8},ctx:null,ext:'ogg',buf:new Map(),loading:new Map(),failed:new Set(),pos:{},last:{},voices:0,played:0,log:[],cur:null,want:null,tense:0,seen:{},
  init(){if(!this.enabled)return;try{Object.assign(this.set,JSON.parse(localStorage.getItem(this.key)||'{}'))}catch(e){}
@@ -3920,10 +3920,20 @@ const SOUND={enabled:true,key:'spiritwar-sound',
   const s=c.createBufferSource(),g=c.createGain(),len=Math.min(b.duration,this.BGM_DUR[name]||b.duration);s.buffer=b;s.loop=true;s.loopStart=0;s.loopEnd=len;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(old?1.2:.8));s.connect(g);g.connect(this.gb);const off=(this.pos[name]||0)%len;s.start(t,off);
   this.cur={name,s,g,t0:t-off,len};for(const k of [...this.buf.keys()])if(k.startsWith('bgm/')&&k!=='bgm/'+name&&k!=='bgm/'+(old?.name))this.buf.delete(k)},
  vis(id){const e=document.getElementById(id);return !!e&&!e.hidden&&!e.classList.contains('hidden')},
- pick(){if(typeof titleOn==='function'&&titleOn())return 'title';if(this.vis('prologue'))return 'title';if(this.vis('vn'))return 'town';
-  if(state==='ending'||state==='over')return 'aftermath';if(state==='realm')return document.querySelector('#rmodal.on .chapter-prep')?'planning':'exploration';
+ pick(){if(typeof titleOn==='function'&&titleOn())return 'title';if(this.vis('prologue'))return 'title';if(this.vis('vn'))return this.vnSad?'sad':'normal';
+  if(state==='ending'||state==='over')return pendingWin?'aftermath':'sad';if(state==='realm')return document.querySelector('#rmodal.on .chapter-prep')?'planning':'exploration';
   if(state==='paused'&&resumeState!=='playing'&&resumeState!=='planning')return this.want;
-  if(this.tense>performance.now())return 'tension';return state==='playing'||state==='paused'&&resumeState==='playing'?this.battleTrack(regionMap()):'planning'},
+  if(this.tense>performance.now()||this.crisis())return 'urgent';return state==='playing'||state==='paused'&&resumeState==='playing'?'war':this.battleTrack(regionMap())},
+ crisis(){if(!['playing','planning','paused'].includes(state))return false;
+  if(typeof dramaState!=='undefined'&&dramaState&&dramaState.step>=1&&dramaState.step<=2)return true;
+  if(typeof rescueText==='function'&&rescueText())return true;
+  const L=units.find(u=>u.side===0&&u.type==='hero'&&u.hp>0);return !!(L&&L.hp<L.max*.4)},
+ SAD_SCENES:{c9:['post'],c13:['pre','pov'],c15:['post'],c16:['pre','post'],x7:['post'],x8:['post'],x10:['post']},
+ sadMap(){if(this._sad)return this._sad;const M=new Map(),add=(id,w,L)=>{for(const l of L||[])if(l&&typeof l[1]==='string')M.set(l[1],(this.SAD_SCENES[id]||[]).includes(w))};
+  for(const S of [typeof SAGA_Q!=='undefined'?SAGA_Q:[],typeof SAGA_X!=='undefined'?SAGA_X:[]])for(const c of S){add(c.id,'pre',c.pre);add(c.id,'post',c.post);add(c.id,'pov',c.pov)}
+  if(typeof DUOS!=='undefined')for(const id in DUOS)for(const d of DUOS[id])add(id,d.when,d.lines);
+  return this._sad=M},
+ moodOf(lines){const M=this.sadMap();for(const l of lines||[]){if(!l||typeof l[1]!=='string')continue;if(M.has(l[1]))return M.get(l[1])}return false},
  battleTrack({theme,feature}){
   if(theme==='gui')return 'region-ruins';
   if(theme==='xuan')return 'region-cold';
@@ -3958,7 +3968,7 @@ const SOUND={enabled:true,key:'spiritwar-sound',
   after('goalBanner',{pre:()=>S.quiet=true,post:()=>{S.quiet=false;S.sfx('turn-start',{delay:.15})}});
   after('powerBanner',{post:(r,_,title)=>{if(!S.quiet)S.sfx(/⚠/.test(title||'')?'alert':'reward',{gap:.8})}});
   after('vnNext',{pre:()=>VN&&VN.i,post:(r,i0)=>{if(VN&&VN.i!==i0)S.sfx('page-turn',{vol:.3,gap:.15})}});
-  after('vnPlay',{post:()=>S.sfx('page-turn',{vol:.45})});
+  after('vnPlay',{post:(r,_,lines)=>{S.vnSad=S.moodOf(lines);S.sfx('page-turn',{vol:.45})}});
   after('showResult',{post:(r,_,win)=>S.sfx(win?'reward':'gate-thud',{delay:.1})});
   after('equipItem',{post:()=>S.sfx('confirm')});
   after('chronSwap',{post:()=>S.sfx('page-turn')});
