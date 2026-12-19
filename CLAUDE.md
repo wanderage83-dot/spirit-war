@@ -1331,3 +1331,9 @@
 - Claude 점검·수정: x8 선택(태운다/품는다) 앞 서진 줄 「설계도는 내가 갖겠다」→「맡는다」, x9 연백 「설계도를 넘기시면」→「강현의 설계를 되살리시면」, x10 설화 「설계도는 아직 품에」를 품은 경우만으로 하고 태운 경우 줄(「재가 됐는데도 조정은…」) 추가(태운 갈래와 모순). 사신기.md 동기화. dialogue-stage·story-death·duo-scenes·battle-drama·gui-commanders·chase-crisis 통과.
 - ChatGPT 문서의 공개 주소는 GitHub Pages, 이 저장소의 배포 규칙은 Vercel(spirit-war.vercel.app)이다.
 - 2026-12-19 후속(사용자 「다시 넣자」): ChatGPT가 지운 x9 서진 질투 장면(「그 아이보다 못한 왕」, 7줄)을 조정 증원 딜레마 앞에 되살렸다. 마지막 서술만 「그때 현무 조정의 서신이 도착했다」로 바꿔 「조정에서 답이 왔다」로 이어진다. 사신기.md 동기화.
+
+## 몰렸다가 살아나는 전투·청명과 서진의 바닥 · 2026-12-19
+- 사용자 「인물들이 물리적으로 몰려 패배·죽음 직전까지 갔다가 구원받는 서사, 청명은 더 처절하게 구르고 서진은 신념·미련이 무너지게. 전투에서도 이미 싸우는 누군가를 구원하거나, 절체절명 순간에 원군이 도착하는 시퀀스」.
+- 구원 시퀀스 `RESCUE`(c4 바깥 진지 수비대·x3 들것 호위대·c13 주작 국경 수비대, 블록은 `const GCMD_ON` 앞): `rescueInit`(formInit, t≤1이면 4.2초 뒤)·`rescueRound`(apEndRound)·`rescueGo`: goalSpot(spot)에 우군을 `RESCUE_G`99 무리(우리 지휘 밖, `u.npc`·`npcName`, 체력 ×`RESCUE_HP`2.6·공격 ×`RESCUE_ATK`1.6, 남은 AP로 사거리 안 자동 공격), 둘레 420에 적(×`RESCUE_FOE`.8, `u.resFoe`, 가까운 우군 focus). 붉은 경보·장면·전장 대화. `rescueTick`(update, chaseTick 뒤): 둘러싼 적(퇴각·붕괴 제외)이 없으면 `rescueSaved`(가장 약한 우리 부대 g≥1로 편입·joining·전군 사기 +15), 우군이 전멸하면 `rescueLost`(사기 −12). 표시: 띠(dramaText→`rescueText`), 목표 표식 🆘(goalMarks→`rescueMark`), 임무 창, 이름표 「🆘이름」. tapPick·battleImpactTick은 npc 제외. 도움 없이 두면 2~5턴에 전멸.
+- 위기(DRAMA) 부상 `wound`·`lordHp` → `dramaWound`: 포위 시작 때 우리 병사 체력 −wound(하한 20%), 군주 체력 lordHp 이하, 사기 −15. c10·c14 대사에 청명이 화살에 맞아 계단을 구르고·말에서 떨어지는 줄 추가. 새 DRAMA x7(4턴 포위→6턴 청룡 원군, 서진이 불타는 기록실로 달려가다 멈추고 청명이 구함).
+- 둘만의 이야기 추가: c10 post 「성벽 계단 아래」(청명·묵철, 쓰러지고 일으켜지는 왕), x7 post 「봉쇄된 연구소 문 앞」(청명·서진, 「계산이 하나도 서지 않습니다」). 사신기.md 동기화(「구원 시퀀스 대화」 절·위기 대화). 저장 구조 불변. `tests/rescue-crisis.cjs`. third-drama는 이 변경 전에도 실패.
