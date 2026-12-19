@@ -35,7 +35,7 @@ assert.equal(flow.plan,'region-fort','작전');assert.ok(flow.startSfx.includes(
 assert.ok(flow.moveSfx.includes('order-issued')&&flow.moveSfx.includes('step-gravel'),'이동 명령 '+flow.moveSfx);assert.ok(flow.undoSfx.includes('cancel'),'취소 '+flow.undoSfx);
 assert.equal(flow.state,'playing');assert.ok(flow.runSfx.includes('turn-start'),'실행 '+flow.runSfx);assert.equal(flow.battle,'war');
 assert.deepEqual(flow.fxSfx.filter(x=>['impact-heavy','shield-block','heal'].includes(x)).sort(),['heal','impact-heavy','shield-block'],'타격·방패·회복 '+flow.fxSfx);
-assert.equal(flow.tense,'urgent','본진 피습 긴장');assert.equal(flow.low,'urgent','군주 위기');assert.equal(flow.lose,'sad','패배');assert.ok(flow.alertSfx,'경고음');assert.equal(flow.over,'over');assert.equal(flow.after,'aftermath');assert.ok(flow.winSfx.includes('reward'),'승리 '+flow.winSfx);assert.equal(flow.back,'exploration');
+assert.notEqual(flow.tense,'urgent','본진 피습은 곡 그대로');assert.notEqual(flow.low,'urgent','군주 체력은 곡 그대로');assert.equal(flow.lose,'sad','패배');assert.ok(flow.alertSfx,'경고음');assert.equal(flow.over,'over');assert.equal(flow.after,'aftermath');assert.ok(flow.winSfx.includes('reward'),'승리 '+flow.winSfx);assert.equal(flow.back,'exploration');
 // 버튼 클릭음·비활성
 r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));SOUND.log.length=0;const b=document.createElement('button');b.textContent='시험';document.body.append(b);b.click();await wait(20);const c=document.createElement('button');c.textContent='닫기';document.body.append(c);c.click();await wait(20);const d=document.createElement('button');d.setAttribute('aria-disabled','true');document.body.append(d);d.click();await wait(30);[b,c,d].forEach(x=>x.remove());return SOUND.log.slice()});
 assert.deepEqual(r,['ui-click','cancel','denied']);

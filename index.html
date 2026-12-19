@@ -3923,11 +3923,10 @@ const SOUND={enabled:true,key:'spiritwar-sound',
  pick(){if(typeof titleOn==='function'&&titleOn())return 'title';if(this.vis('prologue'))return 'title';if(this.vis('vn'))return this.vnSad?'sad':'normal';
   if(state==='ending'||state==='over')return pendingWin?'aftermath':'sad';if(state==='realm')return document.querySelector('#rmodal.on .chapter-prep')?'planning':'exploration';
   if(state==='paused'&&resumeState!=='playing'&&resumeState!=='planning')return this.want;
-  if(this.tense>performance.now()||this.crisis())return 'urgent';return state==='playing'||state==='paused'&&resumeState==='playing'?'war':this.battleTrack(regionMap())},
+  if(this.crisis())return 'urgent';return state==='playing'||state==='paused'&&resumeState==='playing'?'war':this.battleTrack(regionMap())},
  crisis(){if(!['playing','planning','paused'].includes(state))return false;
   if(typeof dramaState!=='undefined'&&dramaState&&dramaState.step>=1&&dramaState.step<=2)return true;
-  if(typeof rescueText==='function'&&rescueText())return true;
-  const L=units.find(u=>u.side===0&&u.type==='hero'&&u.hp>0);return !!(L&&L.hp<L.max*.4)},
+  return !!(typeof rescueText==='function'&&rescueText())},
  SAD_SCENES:{c9:['post'],c13:['pre','pov'],c15:['post'],c16:['pre','post'],x7:['post'],x8:['post'],x10:['post']},
  sadMap(){if(this._sad)return this._sad;const M=new Map(),add=(id,w,L)=>{for(const l of L||[])if(l&&typeof l[1]==='string')M.set(l[1],(this.SAD_SCENES[id]||[]).includes(w))};
   for(const S of [typeof SAGA_Q!=='undefined'?SAGA_Q:[],typeof SAGA_X!=='undefined'?SAGA_X:[]])for(const c of S){add(c.id,'pre',c.pre);add(c.id,'post',c.post);add(c.id,'pov',c.pov)}

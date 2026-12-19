@@ -1346,3 +1346,4 @@
 ## 배경음악 v2 넷 배치 · 2026-12-19
 - 사용자 zip(spirit-war-bgm-v2: 01-normal·02-war·03-urgent·04-sad, 각 64초)을 `audio/bgm/{normal,war,urgent,sad}.ogg/.m4a`(vorbis q3·AAC 112k)로. BGM_DUR 64.
 - SOUND.pick: 대화(#vn) normal, `SAD_SCENES`(c9 post·c13 pre/pov·c15 post·c16 pre/post·x7 post·x8 post·x10 post, SAGA와 DUOS 같은 키)에 든 대사면 sad(`sadMap`·`moodOf`가 vnPlay 첫 줄들로 판정, `S.vnSad`), 결과 화면 패배(pendingWin 거짓) sad·승리 aftermath, 전장 계획 단계는 지역 음악(battleTrack, 옛 planning 곡은 출진 준비만), 실행 중 war, `tense`(본진 피습·큰 위기)나 `crisis()`(DRAMA 포위 1~2단계·구원 시퀀스 진행·아군 군주 체력 40% 아래)면 urgent. 옛 town·battle·tension 파일은 남김(호출 없음). tests/audio.cjs 갱신(파일 84·대화·슬픈 장면·작전 지역곡·실행 war·급박·군주 위기·패배 sad).
+- 같은 날 후속(사용자 「급박 상황을 줄여, 본진 피습 때 음악 바뀜 없애」): pick은 `crisis()`일 때만 urgent. crisis는 DRAMA 포위 1~2단계와 구원 시퀀스 진행 중뿐(본진 피습·큰 위기의 `tense`, 군주 체력 40% 조건 삭제). 본진 피습 경고음(alert)은 그대로. audio 검사는 본진 피습·군주 체력이 곡을 바꾸지 않음을 확인.
