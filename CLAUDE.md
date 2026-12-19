@@ -1337,3 +1337,8 @@
 - 구원 시퀀스 `RESCUE`(c4 바깥 진지 수비대·x3 들것 호위대·c13 주작 국경 수비대, 블록은 `const GCMD_ON` 앞): `rescueInit`(formInit, t≤1이면 4.2초 뒤)·`rescueRound`(apEndRound)·`rescueGo`: goalSpot(spot)에 우군을 `RESCUE_G`99 무리(우리 지휘 밖, `u.npc`·`npcName`, 체력 ×`RESCUE_HP`2.6·공격 ×`RESCUE_ATK`1.6, 남은 AP로 사거리 안 자동 공격), 둘레 420에 적(×`RESCUE_FOE`.8, `u.resFoe`, 가까운 우군 focus). 붉은 경보·장면·전장 대화. `rescueTick`(update, chaseTick 뒤): 둘러싼 적(퇴각·붕괴 제외)이 없으면 `rescueSaved`(가장 약한 우리 부대 g≥1로 편입·joining·전군 사기 +15), 우군이 전멸하면 `rescueLost`(사기 −12). 표시: 띠(dramaText→`rescueText`), 목표 표식 🆘(goalMarks→`rescueMark`), 임무 창, 이름표 「🆘이름」. tapPick·battleImpactTick은 npc 제외. 도움 없이 두면 2~5턴에 전멸.
 - 위기(DRAMA) 부상 `wound`·`lordHp` → `dramaWound`: 포위 시작 때 우리 병사 체력 −wound(하한 20%), 군주 체력 lordHp 이하, 사기 −15. c10·c14 대사에 청명이 화살에 맞아 계단을 구르고·말에서 떨어지는 줄 추가. 새 DRAMA x7(4턴 포위→6턴 청룡 원군, 서진이 불타는 기록실로 달려가다 멈추고 청명이 구함).
 - 둘만의 이야기 추가: c10 post 「성벽 계단 아래」(청명·묵철, 쓰러지고 일으켜지는 왕), x7 post 「봉쇄된 연구소 문 앞」(청명·서진, 「계산이 하나도 서지 않습니다」). 사신기.md 동기화(「구원 시퀀스 대화」 절·위기 대화). 저장 구조 불변. `tests/rescue-crisis.cjs`. third-drama는 이 변경 전에도 실패.
+
+## Codex 작업 인계: 귀왕 정체는 혼령곡에서 처음 앎·대사 다듬기 · 2026-12-19
+- Codex 커밋 2개(8c6a611·44d21ec)를 받았다. 정본 변경: 선왕은 혼령곡에서 **전사**했고 왕인이 그 몸을 일으켜 귀왕으로 조종했다. 청룡 기록은 「귀왕과 싸우다 전사」(옛 「병으로 붕어」 폐기). 노헌·백륜이 숨긴 것은 왕인 발굴과 원정 목적·원정을 짠 사람이며, **묵철·운학·노헌·백륜 모두 c9·x6 면갑이 갈라질 때까지 귀왕의 정체를 몰랐다**(묵철은 생전 철수 명령까지만 앎, 옛 「짐작했지만 숨김」 폐기). STORY.md·CHARACTERS.md·notes/2026-12-14_귀왕군연표.md·사신기.md 동기화돼 있다. 새 대사에서 묵철·운학이 정체를 미리 알았던 것처럼 쓰지 않는다.
+- 44d21ec: 대사 약 40줄 다듬기(되받아치기·군주 하대·지엽적 말 정리, 조건·화자 불변). 확인: index.html·사신기에 「병으로 붕어」 잔재 없음, dialogue-stage·story-death·duo-scenes·battle-drama·gui-commanders·rescue-crisis·chase-crisis 통과.
+- 대사 편집기(Version 9)를 다시 만들었다. build.py가 `RESCUE` 구원 시퀀스 대사를 「구원 시퀀스」로 분류(이전엔 기타).

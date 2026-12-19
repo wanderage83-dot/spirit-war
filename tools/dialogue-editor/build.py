@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sp = iu.spec_from_file_location('audit', ROOT / 'tools/dialogue-audit.py'); A = iu.module_from_spec(sp); sp.loader.exec_module(A)
 ok = lambda x: x is None or x.startswith(('o_', 'ruler:', 'fallen'))
-SRC = {'SAGA_Q': '본편 대화', 'SAGA_X': '본편 대화', 'DUOS': '둘만의 이야기', 'BONDS_Q': '인연', 'BONDS_X': '인연', 'DRAMA_ON': '전투 중 위기', 'DRAMA': '전투 중 위기', 'THIRD': '3파전 난입', 'GCMD': '귀왕군 장수', 'GCMD_X': '귀왕군 장수', 'CHASE': '추격·위기', 'BOND_PAIRS': '인연 단계', 'ACT_INTRO_Q': '막 서술', 'ACT_INTRO_X': '막 서술', 'LORD_DEF': '전투 음성', 'CHAPTER_CARD': '기타'}
-ORDER = ['본편 대화', '둘만의 이야기', '인연', '인연 단계', '추격·위기', '전투 중 위기', '3파전 난입', '귀왕군 장수', '막 서술', '전투 음성', '기타']
+SRC = {'SAGA_Q': '본편 대화', 'SAGA_X': '본편 대화', 'DUOS': '둘만의 이야기', 'BONDS_Q': '인연', 'BONDS_X': '인연', 'DRAMA_ON': '전투 중 위기', 'DRAMA': '전투 중 위기', 'THIRD': '3파전 난입', 'GCMD': '귀왕군 장수', 'GCMD_X': '귀왕군 장수', 'CHASE': '추격·위기', 'RESCUE_ON': '구원 시퀀스', 'BOND_PAIRS': '인연 단계', 'ACT_INTRO_Q': '막 서술', 'ACT_INTRO_X': '막 서술', 'LORD_DEF': '전투 음성', 'CHAPTER_CARD': '기타'}
+ORDER = ['본편 대화', '둘만의 이야기', '인연', '인연 단계', '추격·위기', '구원 시퀀스', '전투 중 위기', '3파전 난입', '귀왕군 장수', '막 서술', '전투 음성', '기타']
 a = sys.argv[1:]
 if a[0] == '--raw':
     L, _ = A.load(); Path(a[1]).write_text(json.dumps(L, ensure_ascii=False)); sys.exit()
