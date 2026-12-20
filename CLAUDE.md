@@ -1348,3 +1348,8 @@
 - 사용자 zip(spirit-war-bgm-v2: 01-normal·02-war·03-urgent·04-sad, 각 64초)을 `audio/bgm/{normal,war,urgent,sad}.ogg/.m4a`(vorbis q3·AAC 112k)로. BGM_DUR 64.
 - SOUND.pick: 대화(#vn) normal, `SAD_SCENES`(c9 post·c13 pre/pov·c15 post·c16 pre/post·x7 post·x8 post·x10 post, SAGA와 DUOS 같은 키)에 든 대사면 sad(`sadMap`·`moodOf`가 vnPlay 첫 줄들로 판정, `S.vnSad`), 결과 화면 패배(pendingWin 거짓) sad·승리 aftermath, 전장 계획 단계는 지역 음악(battleTrack, 옛 planning 곡은 출진 준비만), 실행 중 war, `tense`(본진 피습·큰 위기)나 `crisis()`(DRAMA 포위 1~2단계·구원 시퀀스 진행·아군 군주 체력 40% 아래)면 urgent. 옛 town·battle·tension 파일은 남김(호출 없음). tests/audio.cjs 갱신(파일 84·대화·슬픈 장면·작전 지역곡·실행 war·급박·군주 위기·패배 sad).
 - 같은 날 후속(사용자 「급박 상황을 줄여, 본진 피습 때 음악 바뀜 없애」): pick은 `crisis()`일 때만 urgent. crisis는 DRAMA 포위 1~2단계와 구원 시퀀스 진행 중뿐(본진 피습·큰 위기의 `tense`, 군주 체력 40% 조건 삭제). 본진 피습 경고음(alert)은 그대로. audio 검사는 본진 피습·군주 체력이 곡을 바꾸지 않음을 확인.
+
+## 청명 동행은 나라마다 한 명·백호 실험은 사로잡은 망자 · 2026-12-20
+- 사용자 「백호가 왕인이 없는데 실험은 뭘로? 청명을 따라가는 타 왕국 장수가 너무 많다(인원 제한·같은 병종)」→ 사로잡은 망자·나라마다 한 명 선택.
+- c5 `joinAfter:['o_ho','o_sa']`, c8 `joinAfter:['o_hong','o_ha']` 삭제. 청명 장수는 묵철·운학·단심·비연(주작)·은랑(백호) 5명(c9~ 출진 칸 5에 맞음, 방패·활·기병 둘·공병). 호연·사율·홍염·해린은 각 장 sceneCast로 동맹군 장수로서 대사만(partyLines는 로스터에 없는 인물 대사를 거르지 않는다). loadRealm이 청명 갈래 저장의 roster·party에서 네 명을 뺀다. 현무편(x5 홍염·해린, x8 은랑)은 그대로.
+- 대사: c5 post 강현이 호연·사율을 공방으로 돌려보내고 「청룡군 곁엔 따로 눈을 붙인다」(→ c6 은랑 감시), c8 post 연화가 홍염·해린을 남문에 남김(군량만 몰래), c10 pre 서술 「연화의 명으로 홍염과 해린도 주작 창병을 이끌고 뒤를 따랐다」 추가. c5 pov·post: 장치는 사로잡은 망자에게 씌운 굴레, 망자가 굴레를 끊고 기술자를 덮침. 사신기.md·STORY.md(정본 절 추가)·README 동기화.
