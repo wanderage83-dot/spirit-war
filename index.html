@@ -3545,7 +3545,7 @@ function rhyReset(){rhy={beat:-1,gauge:0,armed:false,allOut:-9,cryRound:-1,cryUn
 function rhyBf(u,k){if(!RHY_ON||u.side||(k!=='atk'&&k!=='spd'))return 1;let m=1;if(rhy.allOut>time)m*=k==='atk'?ALLOUT_ATK:ALLOUT_SPD;if(k==='atk'&&rhy.cryUntil>time)m*=rhy.cryK;return m}
 function rhyGain(n){if(!RHY_ON||rhy.allOut>time)return;const was=rhy.gauge;rhy.gauge=Math.min(MOM_MAX,rhy.gauge+n);rhy.pulse=performance.now();if(was<MOM_MAX&&rhy.gauge>=MOM_MAX){say('기세가 가득 찼다 · 다음 계획에서 「총공격」을 누르세요');try{SOUND.sfx('reward',{vol:.6})}catch(e){}}}
 function rhyFlank(u,t,k){if(!RHY_ON||u.side||!(t.side>=1)||t.structure||t.fence)return;const id=(t.squad||t.id||'')+'|'+k,last=rhy.flank.get(id)??-9;if(time-last<1)return;rhy.flank.set(id,time);rhyGain(k>1?6:3)}
-function rhyGo(){if(!RHY_ON)return;rhy.beat=-1;if(rhy.armed&&rhy.gauge>=MOM_MAX){rhy.armed=false;rhy.gauge=0;rhy.allOut=time+AP_TURN;shake=Math.max(shake,10);powerBanner('🔥 총공격!','이번 턴 전군 공격 ×'+ALLOUT_ATK+' · 이동 ×'+ALLOUT_SPD,'#ff8a3d');try{SOUND.sfx('war-cry',{vol:.8,gap:2.1,channel:'crowd'});SOUND.sfx('gate-thud',{vol:.7})}catch(e){}for(const u of units)if(!u.side&&u.hp>0&&isBattleLeader(u))bark(u,'전군, 돌격!',true)}rhy.armed=false}
+function rhyGo(){if(!RHY_ON)return;rhy.beat=-1;if(rhy.armed&&rhy.gauge>=MOM_MAX){rhy.armed=false;rhy.gauge=0;rhy.allOut=time+AP_TURN;shake=Math.max(shake,10);powerBanner('🔥 총공격!','이번 턴 전군 공격 ×'+ALLOUT_ATK+' · 이동 ×'+ALLOUT_SPD,'#ff8a3d');try{SOUND.sfx('charge-pass',{vol:.8});SOUND.sfx('gate-thud',{vol:.7})}catch(e){}for(const u of units)if(!u.side&&u.hp>0&&isBattleLeader(u))bark(u,'전군, 돌격!',true)}rhy.armed=false}
 function rhyBeat(n){rhy.beatAt=performance.now();let k=0;for(const u of units){if(u.hp<=0||u.cd<=0||u.cd>BEAT_SYNC||u.stun>0||['keep','gate','cart','cat'].includes(u.type))continue;u.cd=Math.random()*.1;k++}if(!rReduced&&k>3)shake=Math.max(shake,2.5);try{SOUND.sfx('gate-thud',{vol:n?.4:.55,gap:.5})}catch(e){}}
 function rhyTick(dt){if(!RHY_ON||!apOn())return;if(state==='playing'){const b=Math.min(2,Math.floor(ap.elapsed/BEAT_LEN));if(b!==rhy.beat){rhy.beat=b;rhyBeat(b)}}if(rhy.dom.length){const now=rhy.dom.filter(d=>d.at<=time);rhy.dom=rhy.dom.filter(d=>d.at>time);for(const d of now){const us=units.filter(u=>u.hp>0&&u.squad===d.sq);if(!us.length||mor(d.sq).rout>0)continue;const c=centroid(us);rhy.chain.n=time-rhy.chain.t<4?rhy.chain.n+1:2;rhy.chain.t=time;routSquad(d.sq);rhyGain(10);if(us.some(visibleUnit)){fx.push({kind:'brk',x:c.x,y:c.y-90,life:1.7,max:1.7,n:rhy.chain.n,dom:1});if(!rReduced&&inView(c.x,c.y))slowmo=Math.max(slowmo,.35)}}}}
 function rhyDomino(sq,us){if(!RHY_ON)return;const c=centroid(us);rhy.chain.t=rhy.chain.n?rhy.chain.t:time;const seen=new Set([sq]);for(const v of units){if(v.hp<=0||v.side!==1||!v.squad||seen.has(v.squad)||!canRout(v)||v.sleep||v.third)continue;seen.add(v.squad);const vs=units.filter(o=>o.hp>0&&o.squad===v.squad);if(vs.some(o=>o.type==='boss'||o.royalGuard))continue;const vc=centroid(vs);if(Math.hypot(vc.x-c.x,vc.y-c.y)>DOMINO_R)continue;const m=mor(v.squad);if(m.rout>0)continue;m.v-=DOMINO_MOR;m.calm=3;if(visibleUnit(v))fx.push({kind:'impact',small:1,label:'동요 · 사기 −'+DOMINO_MOR,col:'#ffd98a',x:vc.x,y:vc.y-110,life:1.3,max:1.3});if(m.v<=0){m.v=1;rhy.dom.push({sq:v.squad,at:time+.4+rhy.dom.length*.25})}}}
@@ -3894,7 +3894,7 @@ setupBattleHUD();prepareBattlefield('cheong');reset();if(navigator.webdriver)bat
 // AUDIO_BEGIN — 배경음악·효과음(audio/bgm·audio/sfx, OGG + 사파리용 M4A). 끄려면 SOUND.enabled=false
 const SOUND={enabled:true,key:'spiritwar-sound',
  BGM_DUR:{title:25.263,town:21.818,exploration:23.415,planning:19.592,battle:15.238,tension:17.778,aftermath:28.657,"region-woods":32,"region-fort":32,"region-dry":32,"region-cold":32,"region-ruins":32,normal:64,war:64,urgent:64,sad:64},
- SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','arrow-flight','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud','drum','war-cry','war-cry-distant','steel-glance','steel-heavy','shield-wood','armor-rattle'],
+ SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','arrow-flight','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud','drum'],
  set:{bgm:true,sfx:true,bv:.5,sv:.8},ctx:null,ext:'ogg',buf:new Map(),loading:new Map(),failed:new Set(),pos:{},last:{},voices:0,played:0,log:[],cur:null,want:null,tense:0,seen:{},
  init(){if(!this.enabled)return;try{Object.assign(this.set,JSON.parse(localStorage.getItem(this.key)||'{}'))}catch(e){}
   try{const a=document.createElement('audio');if(!a.canPlayType('audio/ogg; codecs="vorbis"'))this.ext='m4a'}catch(e){}
@@ -3912,7 +3912,7 @@ const SOUND={enabled:true,key:'spiritwar-sound',
  get(kind,name){const k=kind+'/'+name;if(this.buf.has(k))return Promise.resolve(this.buf.get(k));if(this.loading.has(k))return this.loading.get(k);
   const p=fetch('audio/'+k+'.'+this.ext).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>this.ctx.decodeAudioData(a,ok,no))).then(b=>{this.buf.set(k,b);this.loading.delete(k);return b}).catch(e=>{this.failed.add(k);this.loading.delete(k);console.warn('소리를 불러오지 못했습니다',k,e&&e.message||e);return null});
   this.loading.set(k,p);return p},
- sfx(name,o={}){if(!this.enabled)return false;const now=performance.now()/1000,gap=o.gap??.06,channel=o.channel||name;if(now-(this.last[channel]??-9)<gap)return false;this.last[channel]=now;this.played++;this.log.push(name);if(this.log.length>80)this.log.shift();
+ sfx(name,o={}){if(!this.enabled)return false;const now=performance.now()/1000,gap=o.gap??.06;if(now-(this.last[name]||-9)<gap)return false;this.last[name]=now;this.played++;this.log.push(name);if(this.log.length>80)this.log.shift();
   if(!this.set.sfx||!this.ready()||this.voices>=12)return false;const b=this.buf.get('sfx/'+name);if(!b){this.get('sfx',name);return false}
   const s=this.ctx.createBufferSource(),g=this.ctx.createGain();s.buffer=b;s.playbackRate.value=(o.rate||1)*(1+(Math.random()-.5)*(o.vary??.08));g.gain.value=o.vol??1;s.connect(g);g.connect(this.gs);this.voices++;s.onended=()=>{this.voices--;g.disconnect()};s.start(this.ctx.currentTime+(o.delay||0));return true},
  music(name){if(!this.enabled||!this.ctx||name===this.want)return;this.want=name;this.get('bgm',name).then(b=>{if(!b||this.want!==name||this.cur?.name===name)return;this.swap(name,b)})},
@@ -3956,25 +3956,10 @@ const SOUND={enabled:true,key:'spiritwar-sound',
   after('apUndo',{post:()=>S.sfx('cancel')});
   addEventListener('pointerdown',()=>S.inT=performance.now(),true);addEventListener('keydown',()=>S.inT=performance.now(),true);after('openRing',{pre:()=>S.vis('ring'),post:(r,was)=>{if(S.vis('ring')&&performance.now()-(S.inT||-1e9)<700)S.sfx(was?'ui-hover':'drum',{vol:was?.5:.9})}});
   after('apStart',{post:(r,_,order,g)=>{
-   if(order.kind!=='charge'||!apUnits(g).some(vis))return;
-   if(groups[g]?.type==='horse')S.sfx('charge-pass',{vol:.72,gap:2.1,channel:'crowd'});
-   else if(S.sfx('war-cry',{vol:.66,gap:2.1,channel:'crowd',vary:.16}))
-    S.sfx('armor-rattle',{vol:.38,delay:.10,gap:.6});
+   if(order.kind==='charge'&&apUnits(g).some(vis))S.sfx('charge-pass',{vol:.8,gap:2.1});
   }});
   after('resumeCombat',{pre:()=>state,post:(r,s0)=>{if(s0!=='playing'&&state==='playing')S.sfx('turn-start')}});
-  after('pfx',{pre:(k,x,y)=>!!PFX[k]&&onScreen(x,y),post:(r,ok,k)=>{
-   if(!ok)return;
-   if(k==='hit'){
-    const steel=Math.random()<.55;
-    S.sfx(steel?(Math.random()<.68?'steel-glance':'steel-heavy'):'impact-light',
-     {vol:steel?.54:.51,gap:.10,channel:'melee-contact',vary:.18});
-    return;
-   }
-   const effect={crit:'impact-heavy',blunt:'impact',parry:'shield-wood',slam:'gate-thud',
-    bolt:'magic-cast',heal:'heal',volley:'arrow-release'}[k];
-   if(effect)S.sfx(effect,{vol:k==='parry'?.68:.9,gap:.12});
-  }});
-  after('dramaRescue',{post:()=>S.sfx('war-cry-distant',{vol:.56,gap:2.1,channel:'crowd'})});
+  after('pfx',{pre:(k,x,y)=>!!PFX[k]&&onScreen(x,y),post:(r,ok,k)=>{if(!ok)return;const m={hit:Math.random()<.4?'metal-clash':'impact-light',crit:'impact-heavy',blunt:'impact',parry:'shield-block',slam:'gate-thud',bolt:'magic-cast',heal:'heal',volley:'arrow-release'}[k];if(m)S.sfx(m,{vol:k==='hit'?.55:.9,gap:k==='hit'?.07:.12})}});
   after('performAttack',{post:(r,_,u)=>{if(!vis(u))return;if(u.type==='bow'||u.type==='tower'){if(S.sfx('arrow-release',{vol:.62,gap:.11,vary:.16}))S.sfx('arrow-flight',{vol:.36,delay:.035,gap:.15,vary:.18})}else S.sfx('whoosh',{vol:.3,gap:.11,vary:.2})}});
   after('hit',{post:(r,_,u,d,tag)=>{if(tag==='charge'&&d>0&&vis(u))S.sfx('impact-heavy',{vol:.66,gap:.25})}});
   after('resolveSpell',{post:(r,_,kind)=>S.sfx(kind==='heal'?'heal':'magic-cast',{gap:.2})});

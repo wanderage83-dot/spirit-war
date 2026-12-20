@@ -1,6 +1,5 @@
 """Generate original game audio without any third-party samples."""
 import subprocess
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -40,55 +39,6 @@ def save(group, name, x, peak):
                         '-ac', str(2 if stereo else 1), '-i', 'pipe:0', '-c:a', codec,
                         *quality, str(root / group / f'{name}.{ext}')],
                        input=x.astype('<f4').tobytes(), check=True)
-
-def battlefield_foley():
-    for name, count, duration in [('war-cry', 14, 1.85), ('war-cry-distant', 23, 2.4)]:
-        bank = np.zeros(len(time(duration)))
-        distant = name.endswith('distant')
-        for i in range(count):
-            t = time(rng.uniform(.48, .88))
-            f0 = rng.uniform(87, 169)
-            f = f0 * (1 + .23*np.sin(np.pi*t/t[-1]) - .19*t/t[-1])
-            phase = np.cumsum(f + rng.uniform(2, 7)*np.sin(2*np.pi*t*rng.uniform(6, 11))) * 2*np.pi/RATE
-            harmonics = sum(np.sin(k*phase)/k**.69 for k in range(1, 30))
-            voice = harmonics + .22*noise(t, 240, 3800)
-            resonances = sum(g*sosfilt(butter(2, band, fs=RATE, btype='bandpass', output='sos'), voice)
-                             for band,g in [((310,520), .67), ((630,1000), 1), ((1250,1740), .62), ((2260,3100), .31)])
-            env = np.clip(np.sin(np.pi*t/t[-1]), 0, 1)**1.35 * (.89+.11*np.sin(2*np.pi*13*t+i))
-            layer(bank, .06+i*(.047 if distant else .061), resonances*env, rng.uniform(.38, .85))
-        for at in np.linspace(.02, duration-.21, 17):
-            layer(bank, at, contact(.17,(65,520),25), rng.uniform(.018,.09))
-        if distant:
-            reflection = bank.copy()
-            for delay,gain in [(.075,.25),(.139,.16),(.22,.12)]:
-                layer(bank,delay,reflection,gain)
-            bank = sosfilt(butter(2, 2400, fs=RATE, output='sos'),bank)
-        save('sfx',name,bank,.56)
-
-    for name, size, decay in [('steel-glance', 1.12, 20), ('steel-heavy', .79, 11),
-                              ('shield-wood', .67, 29), ('armor-rattle', 1.34, 39)]:
-        t = time(.48)
-        wood = name=='shield-wood'
-        scale = .24 if wood else .54
-        strike = contact(.13,(110,1000),32)
-        x = np.zeros_like(t)
-        layer(x,0,strike,.7 if wood else .33)
-        layer(x,.002,contact(.08,(1700,7300),74),.31)
-        partials = [685,1119,1633,2407,3161,4513,5911,7501]
-        ring = sum(np.sin(2*np.pi*f*size*t+rng.uniform(0,np.pi))*pulse(t, decay+j*2)
-                   / (1+j*.53) for j,f in enumerate(partials))
-        layer(x,.004,ring,scale)
-        layer(x,.022,contact(.125,(680,3100),32),.12)
-        if name=='armor-rattle':
-            for at in (.065,.105,.157,.203):
-                layer(x,at,ring,.23)
-        save('sfx',name,x,.49 if wood else .45)
-
-
-if __name__ == '__main__' and '--foley' in sys.argv:
-    battlefield_foley()
-    raise SystemExit
-
 
 for i, name in enumerate(('ui-click','ui-hover','confirm','cancel','menu-open','order-issued','denied')):
     x = np.zeros(len(time(.14 + i*.018)))
