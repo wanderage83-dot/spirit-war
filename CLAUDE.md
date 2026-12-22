@@ -1366,3 +1366,14 @@
 - 사용자 「무진(=서진) 3장은 적들이 일제히 총공격해야지, 아무것도 안 하고 8턴 다 간다. 12턴으로, 적도 총공격」. x3 `survive` 80→144(12턴), brief·사신기 「12턴 동안 적의 총공격을 버텨라」, `ev` 4턴 정예(북)·6턴 서 측면·7턴 동 측면·9턴 남 배후·11턴 정예(북)를 포위전(siege) 1~3턴 증원 뒤에 더함.
 - 장 데이터 `allin:1` → formInit(`ALLIN_ON`, false면 끔): 적 일반 부대 전부(적장·호위 고리·잠든 부대 제외)를 tag 'allin'으로 묶고 원래 tag의 행진 event를 지운 뒤 1초에 본진 앞(baseMain y−300)으로 진격하는 event 「적 총공격」. 측정(아군 가만히): 2턴 아군 500 안 적 9→29, 5턴 26→45. 저장 불변.
 - 같은 날: all-goals의 지키기 검사가 x7(12-19 추가된 DRAMA 포위 4턴)에서 전장 대화로 멈추고(paused) 포위 증원이 지점을 덮어 실패하던 것(이번 변경 전부터)을 고침: 턴마다 events·nextWave를 비우고 지점 900 안의 새 적을 치우며, 전장 대화가 열리면 btalkStop. 게임 코드는 그대로.
+
+## 진지 공격대·포위전/버티기 총공격 · 2026-12-22
+- 사용자 「보스 부대를 뺀 나머지 적 중 대기하며 수동적으로 반응하는 적의 1/2은 능동적으로 아군 진지를 노리게, 포위전·버티기 판은 미친 듯이 몰아치게」. formInit: `ALLIN_ON`·`PRESS_ON`. 적장·적장 호위 고리(boss-ring)·호위·잠듦·매복·잠행 제외(`ok`).
+- `battleCfg.crazy`=c.allin 또는 form siege 또는 c.survive(버티기): 그 적 전부 tag 'allin'으로 묶고 원래 tag 행진 event를 지운 뒤 1초에 진격 event 「적 총공격」. 증원 간격 26초(포위전 34·일반 max(46,…)보다 짧게), shaken에서 적(side 1) 사기 손실 ×.6.
+- 그 밖(야전·야습·튜토리얼 제외): hold 중인 적 부대를 본진에서 가까운 순으로 골라 인원 절반쯤(≤62%)을 `u.press`·tag 'press', 1초에 진격 event 「진지 공격대」. 남은 부대·관문 수비대는 그대로. rush 판(c2 부두)은 rush 태그를 빼고, 목적지는 부두 지점.
+- 진격 목적지: 아군 정문(door) 앞 200, 없으면 본진 앞 300(부두 판은 부두). 본진 안쪽을 목적지로 하면 관문 뒤에서 길을 못 찾아 멈췄다.
+- 적 관문은 적만 통과: `FOE_GATE_OUT`. fortBlocked가 살아 있는 `fence:'door'`를 막힘으로 보지 않고, doorFill이 그 둘레를 `foeGrid`(FINE)·`foeCellG`(길찾기 칸)에 표시해 walkSide!==1이면 walkable·findPath가 막는다(우리 정문 doorGrid의 거꾸로). buildBlock의 cellOK 계산은 walkSide=9(양쪽 정문 모두 열림)로 하고, 실제 통행은 walkSide별로 막는다. separateUnits와 이동 뒤 walkable 되돌림도 그 유닛의 walkSide로 판정(전에는 0이라 관문에 들어선 적을 밖으로 밀어냈다). 목책(wall)은 그대로 양쪽 막힘.
+- enemyAmbushInit은 press·allin 부대를 매복으로 옮기지 않는다.
+- 측정(아군 가만히 4턴): c3·c9 관문 판도 진지 공격대 전원 관문을 나옴, 26판 진격 비율 약 절반(포위전 전부).
+- 검사: gate-pass(절반 진격·남은 수비대 반격은 전진 거리 100 이상도 인정), crowd-pathing은 PRESS_ON=false, big-map은 유닛 편별 walkable, battle-drama는 대화 상자 등장 애니메이션이 끝난 뒤 잰다. walk-facing·third-drama는 이 작업 전 커밋(58da791)에서도 실패한다(따로 확인 필요).
+

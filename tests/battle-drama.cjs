@@ -8,7 +8,7 @@ const r=await p.evaluate(async()=>{for(const k in GCMD_X)delete GCMD_X[k];const 
  const out={};for(const id of['c10','c14','x9']){const c=await open(id),d=DRAMA[id],o=out[id]={};
   o.none0=!events.some(e=>e.drama)&&!btalkOn();
   while(ap.round<d.t&&state==='planning')turn();
-  o.round=ap.round;o.dirs=[...new Set(events.filter(e=>e.drama).map(e=>e.dir))].sort().join('');o.talk=btalkOn();o.alert=document.querySelector('#powerup').classList.contains('alert');await wait(400);
+  o.round=ap.round;o.dirs=[...new Set(events.filter(e=>e.drama).map(e=>e.dir))].sort().join('');o.talk=btalkOn();o.alert=document.querySelector('#powerup').classList.contains('alert');await wait(400);for(let k=0;k<20&&document.querySelector('#btalk .bt-box')?.getAnimations?.({subtree:true}).some(a=>a.playState==='running');k++)await wait(100);
   const bt=document.querySelector('#btalk'),box=bt.querySelector('.bt-box').getBoundingClientRect();o.box=[box.left,box.right,box.top,box.bottom,innerWidth,innerHeight];o.lines=BT.L.length;o.first=bt.querySelector('.bt-line').textContent;
   // 누르기로 넘김
   bt.click();o.i1=BT?.i;o.chip=document.querySelector('#dramachip')?.textContent||'';
