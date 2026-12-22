@@ -1361,3 +1361,7 @@
 ## 승리 결과 화면 환호 · 2026-12-22
 - ChatGPT 시험본(origin/audio/stadium-cheer-preview의 cheer-close.mp3) 중 가까운 환호를 `audio/sfx/cheer.ogg/.m4a`(끝 .8초 페이드)로. SOUND.SFX에 'cheer', showResult 후크가 승리면 reward 뒤 .35초에 cheer(vol .85), 패배는 그대로 gate-thud. 출처 표시 `audio/sfx/LICENSE-cheer.txt`(Gregor Quendel, CC BY 4.0 — 빼면 안 됨), README 효과음 줄. 먼 환호(cheer-distant)는 쓰지 않음. 같은 날 확인: ChatGPT의 병사 함성·무기 타격음(audio/battlefield-foley)은 main에 합쳐졌다가 그 쪽에서 되돌림(ba57301), 지금 게임에 없음. tests/audio.cjs 파일 86·해독 27·승리 환호.
 - 2026-12-22 후속(사용자 「소리 설정 창에 출처 넣어」): #sndpanel 아래 작은 줄 `small.credit` 「승리 환호: Gregor Quendel (CC BY 4.0) · 효과음 일부: Kenney (CC0)」. audio 검사가 출처 줄을 확인. 이날 ChatGPT 쪽 새 작업은 없음(battlefield-foley는 되돌린 상태, stadium-cheer-preview는 이번에 반영).
+
+## 현무 3장 총공격·12턴 · 2026-12-22
+- 사용자 「무진(=서진) 3장은 적들이 일제히 총공격해야지, 아무것도 안 하고 8턴 다 간다. 12턴으로, 적도 총공격」. x3 `survive` 80→144(12턴), brief·사신기 「12턴 동안 적의 총공격을 버텨라」, `ev` 4턴 정예(북)·6턴 서 측면·7턴 동 측면·9턴 남 배후·11턴 정예(북)를 포위전(siege) 1~3턴 증원 뒤에 더함.
+- 장 데이터 `allin:1` → formInit(`ALLIN_ON`, false면 끔): 적 일반 부대 전부(적장·호위 고리·잠든 부대 제외)를 tag 'allin'으로 묶고 원래 tag의 행진 event를 지운 뒤 1초에 본진 앞(baseMain y−300)으로 진격하는 event 「적 총공격」. 측정(아군 가만히): 2턴 아군 500 안 적 9→29, 5턴 26→45. 저장 불변.
