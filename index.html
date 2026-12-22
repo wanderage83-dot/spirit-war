@@ -3894,7 +3894,7 @@ setupBattleHUD();prepareBattlefield('cheong');reset();if(navigator.webdriver)bat
 // AUDIO_BEGIN — 배경음악·효과음(audio/bgm·audio/sfx, OGG + 사파리용 M4A). 끄려면 SOUND.enabled=false
 const SOUND={enabled:true,key:'spiritwar-sound',
  BGM_DUR:{title:25.263,town:21.818,exploration:23.415,planning:19.592,battle:15.238,tension:17.778,aftermath:28.657,"region-woods":32,"region-fort":32,"region-dry":32,"region-cold":32,"region-ruins":32,normal:64,war:64,urgent:64,sad:64},
- SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','arrow-flight','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud','drum'],
+ SFX:['ui-click','ui-hover','confirm','cancel','denied','menu-open','order-issued','reward','alert','turn-start','impact-light','impact','impact-heavy','whoosh','metal-clash','shield-block','arrow-release','arrow-flight','charge-pass','magic-cast','heal','step-gravel','hoofbeat','page-turn','gate-thud','drum','cheer'],
  set:{bgm:true,sfx:true,bv:.5,sv:.8},ctx:null,ext:'ogg',buf:new Map(),loading:new Map(),failed:new Set(),pos:{},last:{},voices:0,played:0,log:[],cur:null,want:null,tense:0,seen:{},
  init(){if(!this.enabled)return;try{Object.assign(this.set,JSON.parse(localStorage.getItem(this.key)||'{}'))}catch(e){}
   try{const a=document.createElement('audio');if(!a.canPlayType('audio/ogg; codecs="vorbis"'))this.ext='m4a'}catch(e){}
@@ -3968,7 +3968,7 @@ const SOUND={enabled:true,key:'spiritwar-sound',
   after('powerBanner',{post:(r,_,title)=>{if(!S.quiet)S.sfx(/⚠/.test(title||'')?'alert':'reward',{gap:.8})}});
   after('vnNext',{pre:()=>VN&&VN.i,post:(r,i0)=>{if(VN&&VN.i!==i0)S.sfx('page-turn',{vol:.3,gap:.15})}});
   after('vnPlay',{post:(r,_,lines)=>{S.vnSad=S.moodOf(lines);S.sfx('page-turn',{vol:.45})}});
-  after('showResult',{post:(r,_,win)=>S.sfx(win?'reward':'gate-thud',{delay:.1})});
+  after('showResult',{post:(r,_,win)=>(S.sfx(win?'reward':'gate-thud',{delay:.1}),win&&S.sfx('cheer',{delay:.35,vol:.85}))});
   after('equipItem',{post:()=>S.sfx('confirm')});
   after('chronSwap',{post:()=>S.sfx('page-turn')});
   after('launchRealmBattle',{post:()=>S.sfx('turn-start',{delay:.3})});

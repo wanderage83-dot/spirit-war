@@ -1,0 +1,6 @@
+cheer.ogg / cheer.m4a (승리 결과 화면 환호)
+원본: "Free Crowd Cheering Sounds" by Gregor Quendel
+https://opengameart.org/content/free-crowd-cheering-sounds
+라이선스: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+사용 트랙: 04 "Strong cheering - II - Short"
+변경: 발췌·EQ·음량 조정·압축·페이드(ChatGPT 시험본 cheer-close.mp3), 끝 0.8초 페이드 아웃, OGG/M4A 변환.
