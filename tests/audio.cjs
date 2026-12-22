@@ -41,6 +41,7 @@ r=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));SOUND
 assert.deepEqual(r,['ui-click','cancel','denied']);
 // 설정 저장·복원, 설정 창 무스크롤
 await p.evaluate(()=>{SOUND.panel();document.querySelector('#sndpanel .tg[data-k="bgm"]').click();const i=document.querySelector('#sndpanel input[data-v="sv"]');i.value=30;i.oninput()});
+const cr=await p.evaluate(()=>document.querySelector('#sndpanel .credit')?.textContent||'');assert.ok(/Gregor Quendel/.test(cr)&&/CC BY 4\.0/.test(cr),'효과음 출처 '+cr);
 r=await p.evaluate(()=>({set:JSON.parse(localStorage.getItem('spiritwar-sound')),gb:SOUND.gb.gain.value,gs:+SOUND.gs.gain.value.toFixed(2)}));assert.equal(r.set.bgm,false);assert.equal(r.gb,0);assert.equal(r.gs,.3);
 await p.reload();await p.waitForTimeout(1000);await p.mouse.click(4,400);await p.waitForTimeout(800);r=await p.evaluate(()=>({bgm:SOUND.set.bgm,sv:SOUND.set.sv,gb:SOUND.gb.gain.value}));assert.deepEqual(r,{bgm:false,sv:.3,gb:0});
 await p.evaluate(()=>localStorage.removeItem('spiritwar-sound'));assert.deepEqual(errs,[]);await p.close();

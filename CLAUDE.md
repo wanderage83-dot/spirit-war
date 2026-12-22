@@ -1360,3 +1360,4 @@
 
 ## 승리 결과 화면 환호 · 2026-12-22
 - ChatGPT 시험본(origin/audio/stadium-cheer-preview의 cheer-close.mp3) 중 가까운 환호를 `audio/sfx/cheer.ogg/.m4a`(끝 .8초 페이드)로. SOUND.SFX에 'cheer', showResult 후크가 승리면 reward 뒤 .35초에 cheer(vol .85), 패배는 그대로 gate-thud. 출처 표시 `audio/sfx/LICENSE-cheer.txt`(Gregor Quendel, CC BY 4.0 — 빼면 안 됨), README 효과음 줄. 먼 환호(cheer-distant)는 쓰지 않음. 같은 날 확인: ChatGPT의 병사 함성·무기 타격음(audio/battlefield-foley)은 main에 합쳐졌다가 그 쪽에서 되돌림(ba57301), 지금 게임에 없음. tests/audio.cjs 파일 86·해독 27·승리 환호.
+- 2026-12-22 후속(사용자 「소리 설정 창에 출처 넣어」): #sndpanel 아래 작은 줄 `small.credit` 「승리 환호: Gregor Quendel (CC BY 4.0) · 효과음 일부: Kenney (CC0)」. audio 검사가 출처 줄을 확인. 이날 ChatGPT 쪽 새 작업은 없음(battlefield-foley는 되돌린 상태, stadium-cheer-preview는 이번에 반영).
