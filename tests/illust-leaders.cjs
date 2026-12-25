@@ -38,10 +38,11 @@ const wichang=await p.evaluate(()=>{
  return out;
 });
 for(const [id,type,art] of wichang)assert.deepEqual([type,art],['horse','wichang'],id+' 망자 기병대장 기마 그림');
+await p.close();
 // 동작 줄이기: 다리 흔들기 없음
-const q=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await q.goto(URL);await q.waitForFunction(()=>illustArt.get('unhak')?.fr,null,{timeout:20000});const red=await q.evaluate(()=>{const old=ctx.drawImage;let n=0;ctx.drawImage=function(){n++};animUnit={vface:1,vmT:1,stp:.5};drawCompanionArt('o_un','bow',0,-13,-91,26,91);ctx.drawImage=old;animUnit=null;return n});assert.equal(red,1);
+const q=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await q.goto(URL);await q.waitForFunction(()=>illustArt.get('unhak')?.fr,null,{timeout:20000});const red=await q.evaluate(()=>{const old=ctx.drawImage;let n=0;ctx.drawImage=function(){n++};animUnit={vface:1,vmT:1,stp:.5};drawCompanionArt('o_un','bow',0,-13,-91,26,91);ctx.drawImage=old;animUnit=null;return n});assert.equal(red,1);await q.close();
 // 옛 도트 경로
-const px=await b.newPage();await px.goto(URL+'?pixel=1');await px.waitForTimeout(1500);assert.deepEqual(await px.evaluate(()=>[ILLUST_LEADERS,illustArt.size]),[false,0]);
+const px=await b.newPage();await px.goto(URL+'?pixel=1');await px.waitForTimeout(1500);assert.deepEqual(await px.evaluate(()=>[ILLUST_LEADERS,illustArt.size]),[false,0]);await px.close();
 // 3화면 실제 전투 렌더 오류 없음
-for(const[w,h]of[[390,844],[844,390],[1280,800]]){const v=await b.newPage({viewport:{width:w,height:h}}),e=[];v.on('pageerror',x=>e.push(String(x)));await v.goto(URL);await v.waitForFunction(()=>illustArt.size===21,null,{timeout:20000});await v.evaluate(()=>{CHAPTER_CARD=false;setRoute('xuan');newRealm();showRealm();const c=SAGA[0];R.saga.act=c.act;launchChapter(c);const hu=units.find(u=>!u.side&&u.type==='hero');centerOn(hu.x,hu.y);draw()});assert.deepEqual(e,[],w+'x'+h)}
-await b.close();console.log('PASS illust leaders: 84 loaded, per-direction art unmirrored, feet/head fixed across directions (91.2), coded leg swing (cavalry none), generic soldiers unaffected, dark/fallen, reduced motion, ?pixel=1 fallback, 3 viewports')})().catch(e=>{console.error(e);process.exit(1)});
+for(const[w,h]of[[390,844],[844,390],[1280,800]]){const v=await b.newPage({viewport:{width:w,height:h}}),e=[];v.on('pageerror',x=>e.push(String(x)));await v.goto(URL);await v.waitForFunction(()=>illustArt.size===21,null,{timeout:20000});await v.evaluate(()=>{CHAPTER_CARD=false;setRoute('xuan');newRealm();showRealm();const c=SAGA[0];R.saga.act=c.act;launchChapter(c);const hu=units.find(u=>!u.side&&u.type==='hero');centerOn(hu.x,hu.y);draw()});assert.deepEqual(e,[],w+'x'+h);await v.close()}
+await b.close();console.log('PASS illust leaders: 84 loaded, per-direction art unmirrored, feet/head fixed across directions (91.2), coded leg swing and Wichang hoof motion, generic soldiers unaffected, dark/fallen, reduced motion, ?pixel=1 fallback, 3 viewports')})().catch(e=>{console.error(e);process.exit(1)});
