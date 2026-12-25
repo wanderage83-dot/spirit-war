@@ -18,6 +18,8 @@ const copy=(src,dst)=>{for(const n of readdirSync(src)){if(skip(n))continue;cons
 copy(ROOT,OUT);
 
 let html=readFileSync(join(ROOT,'index.html'),'utf8');
+// 관리자 메뉴는 배포본에서 무조건 끈다(로컬 주소에서만 켜지는 원본 조건을 false로 바꿔 넣음).
+{const k=html.length;html=html.replace(/ADMIN_TOOLS=\{enabled:[^,]*?\/\*ADMIN_LOCAL\*\//,'ADMIN_TOOLS={enabled:false');if(html.length===k)throw new Error('ADMIN_TOOLS 끄기 실패');}
 const tmp=join(tmpdir(),'sw-dist-'+process.pid);mkdirSync(tmp,{recursive:true});
 let n=0;
 html=html.replace(/<script>([\s\S]*?)<\/script>/g,(m,js)=>{const a=join(tmp,`s${n}.js`),b=join(tmp,`s${n}.min.js`);n++;writeFileSync(a,js);

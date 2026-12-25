@@ -1387,3 +1387,16 @@
 - 원인: vnShow가 줄마다 무대 인물을 대본 순서로 다시 줄 세워, 새 화자가 끼면 남아 있는 인물끼리 자리가 바뀌었다(전체 대화에서 345번). 그 자리의 img는 src를 바꾸면 새 그림이 불러질 때까지 이전 인물 그림을 그대로 보여 주고 등장 애니메이션까지 다시 돌아, 「잠깐 다른 인물로 바뀌었다 돌아오는」 것처럼 보였다.
 - `vnSlots(cast)`(vnStageCast 결과를 받음, `VN.slots`에 지난 배치): 군주 시점 leftActor는 왼쪽 고정, 무대에 남는 인물은 지난 자리 그대로, 새 인물만 빈자리로. 자리 이동은 3인 무대가 2인으로 줄며 가운데 뒤 자리가 사라질 때만(5번). vnActor는 src를 바꿨는데 아직 안 불러졌으면 `.vn-load`(투명)로 숨겼다가 load/error 뒤 등장 애니메이션. `tests/vn-slots.cjs`.
 - 같이 고친 낡은 검사: dialogue-stage의 버티기 초 기대값 [80,90]→[144,90](x3 12턴), vn-novel은 c16 첫 서술 줄 수를 데이터에서 셈.
+
+## 플레이 테스트 보고 수정 · 2026-12-25
+- 보고서(1920×945 크롬): 지형 세로 줄무늬, 튜토리얼 과다, 글씨 겹침·잦은 카메라 전환·라벨 잘림, 그래픽 버튼 「끔」, 배포본 관리자 메뉴, 보고서 중복, 오타 확인. 공모전 기간이라 출시·스토어 UI는 넣지 않는다. 아트·전투 판정·음악/효과음은 그대로.
+- 줄무늬: 헤드리스(소프트웨어 렌더)에서는 재현되지 않았다. 지면 층 캐시(`groundLayer`)가 카메라가 움직이는 매 프레임 화면 크기 캔버스를 다시 굽고(배경 2400 그림의 삼각형 조각 확대 포함) 그 캔버스를 다음 프레임에 붙이는 구조라, GPU 캔버스가 굽기 도중 상태를 잃으면 깨진 캐시가 다음 계획 단계(화면을 다시 구울 때)까지 남을 수 있었다. 지금은 키가 바뀌는 동안(`GL_SETTLE`160ms)은 캐시 없이 화면에 바로 그리고, 멈춘 뒤에만 캐시를 쓰며, 같은 화면이어도 `GL_REFRESH`1초마다 다시 굽는다. 캐시·배경 캔버스의 contextlost/contextrestored에서 캐시를 버리고 배경을 다시 그린다. 결과 확인: 방향키 연속 이동·미니맵 점프·실행 중 적 부대 붕괴 세 경로 모두 줄무늬 검출 0.
+- 튜토리얼 10단계(`TUT_STEPS`): 고르기 → 공격(`tutAutoWait`: 나머지 부대 apMark 후 바로 실행 확인, 본진 턴 메뉴 생략) → 12초 실행 → 첫 교전 → 이동과 대기 → 병종 카드(`TUT_CARDS`·`tutCards`, #hmodal) → 본진 → 필살기 → 승리 조건. `tutStage`가 가장 가까운 적 일반 부대를 군주 위쪽 430으로 옮겨 1턴에 교전(`TUT.stage`). 안내 상자는 왼쪽 아래(`tutPlace`가 계획 막대·미니맵 단추와 겹치지 않게 bottom 계산). 글 1,033자 → 534자.
+- 글씨: `fxTextLayout`(fx 그리기 직전)이 dmg·impact·tagpop·flank를 160칸으로 묶어 자리당 `TXT_CAP`3, 우선순위 피해 > 사기(`txtPri`) > 그 밖, 종류별 고정 높이 `TXT_OY`와 같은 종류 쌓기 `TXT_STEP`(f.oy, 글씨만 옮기고 고리는 그대로). `SYS_CUE`에 걸리는 combatCue는 전장에 띄우지 않고 `cardCue`로 부대 카드 상태 칸에(3초), 선택 부대 이름표의 진행 상태(squadActionStatus)도 카드로 옮겼다. `vClamp`가 text·outlineText·정문 이름표를 화면 안으로 민다.
+- 카메라: 소리 창 「카메라」 자동 클로즈업/전장 전체 보기(`CINE_AUTO`, localStorage `spiritwar-autocam`, `camSet`/`camUI`). 끄면 cineEvent 없음, dramaShot·첫 장면 선회는 `shotStill()`(동작 줄이기와 같은 경로: 띠·글씨만). CINE_GAP 3.5→6초, 쿨다운 6→9초.
+- 그래픽 버튼: SOUND.panelSync·클릭 연결이 `.tg` 전체를 소리 켬/끔 단추로 다뤄 그래픽 버튼 글씨를 「끔」으로 덮었다 → `.tg[data-k]`만, 동기화 뒤 gfxUI.
+- 관리자 메뉴: `ADMIN_TOOLS.enabled`는 localhost·127.x·0.0.0.0·[::1]에서만 참(`/*ADMIN_LOCAL*/` 표식), build/dist.mjs가 배포본에서 무조건 false로 바꿔 넣는다(실패하면 빌드 중단).
+- 보고서 2쪽 중복: c1·c2·x1·튜토리얼에서 3번(단심)과 4번(빈 남는 칸) 부대 이름이 둘 다 「벽뢰 기병대」라 같은 마지막 기록을 두 줄로 보였다. apReport가 장수·병사·명중 없는 빈 부대를 빼고 같은 이름은 한 줄만.
+- 오타 「적어 누겠습니다」: 코드에는 「적어 두겠습니다」(장수 한마디)로 이미 맞다. 바꾸지 않음.
+- 검사 `tests/playtest-fixes.cjs`, `tests/tutorial.cjs` 새 흐름(1턴 교전·안내 상자가 고른 부대를 가리지 않음·병종 카드·글 700자 미만).
+- 이 작업 전 커밋(cbfd169)에서도 실패하는 검사(따로 확인 필요): battle-forms(원군 합류·회복), cine-alarm(슬로우모션 뒤 시간), recruit-join, plan-focus, rhythm(배치), waves-defense. 동시 실행 부하에서만 실패: faction-trail·game-speed·select-focus·vn-intro(단독 통과). real-device-flow 단독 통과.

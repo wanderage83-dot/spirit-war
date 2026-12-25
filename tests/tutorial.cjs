@@ -18,22 +18,35 @@ await p.waitForFunction(()=>!$('#tutcoach').hidden,null,{timeout:6000});
 const fit=async tag=>{const r=await p.evaluate(()=>{const c=$('#tutcoach').getBoundingClientRect(),st=$('#stage').getBoundingClientRect();return{top:c.top,bottom:c.bottom,left:c.left,right:c.right,sb:st.bottom,w:innerWidth}});assert(r.left>=0&&r.right<=r.w+1&&r.bottom<=r.sb+1,tag+' '+JSON.stringify(r))};
 await fit('step0');if(shotDir)await p.screenshot({path:`${shotDir}/tut-${vp.width}x${vp.height}.png`});
 await p.click('#tutcoach .go');assert.equal(await p.evaluate(()=>TUT.step),1);
-// 부대 고르기 → 원형 메뉴
-await p.evaluate(()=>{choose(1)});await p.waitForFunction(()=>TUT.step===2,null,{timeout:3000});
-// 이동 명령
-await p.evaluate(()=>{const u=apUnits(1)[0];selected=1;apAdd('move',{x:u.x,y:u.y-300});apCancelAdvance()});await p.waitForFunction(()=>TUT.step===3,null,{timeout:3000});
-// 공격 명령
-await p.evaluate(()=>{const e=units.find(u=>u.side===1&&u.hp>0&&isSoldier(u));selected=2;apAdd('engage',{target:e});apCancelAdvance()});await p.waitForFunction(()=>TUT.step===4,null,{timeout:3000});
-await fit('step4');
-// 실행
-await p.evaluate(()=>{for(const g of apPending()){selected=g;apSkip();apCancelAdvance()}apReadyClose();resumeCombat(true)});await p.waitForFunction(()=>TUT.step===5,null,{timeout:3000});
-// 12초 진행 → 다음 계획 턴
-await p.evaluate(()=>{let n=0;while(state==='playing'&&n++<2000)advancePhase(1/30)});await p.waitForFunction(()=>TUT.step===6,null,{timeout:3000});
+// 첫 턴부터 적이 군주 사거리 근처에 있다
+assert(await p.evaluate(()=>{const c=centroid(apUnits(0));return units.some(u=>u.side===1&&u.hp>0&&isSoldier(u)&&Math.hypot(u.x-c.x,u.y-c.y)<700)}),'enemy near lord on turn 1');
+// ① 부대 고르기 → 원형 메뉴
+await p.evaluate(()=>{choose(0)});await p.waitForFunction(()=>TUT.step===2,null,{timeout:3000});
+// 안내 상자가 고른 부대(화면 가운데)를 가리지 않는다
+assert(await p.evaluate(()=>{const c=$('#tutcoach').getBoundingClientRect(),cv=canvas.getBoundingClientRect(),q=centroid(apUnits(0)),s=project(q.x,q.y),x=cv.left+(s.x-camX)*viewScale,y=cv.top+(s.y-camY)*viewScale;return !(x>=c.left&&x<=c.right&&y>=c.top&&y<=c.bottom)}),'coach does not cover selected squad');
+// ② 공격 → 나머지 부대 자동 대기 + 실행 확인 창
+await p.evaluate(()=>{const e=units.find(u=>u.side===1&&u.hp>0&&isSoldier(u)&&u.squad===TUT.stage)||units.find(u=>u.side===1&&u.hp>0&&isSoldier(u));selected=0;apAdd('engage',{target:e})});await p.waitForFunction(()=>TUT.step===3,null,{timeout:3000});
+assert(await p.evaluate(()=>apPending().length===0&&!!apReady),'others auto-wait + ready dialog');
+await fit('step3');
+// ③ 실행
+await p.evaluate(()=>{apReadyClose();resumeCombat(true)});await p.waitForFunction(()=>TUT.step===4,null,{timeout:3000});
+// 12초 진행: 첫 턴에 교전이 일어난다 → 다음 계획 턴
+const hp0=await p.evaluate(()=>units.filter(u=>u.side===1&&u.squad===TUT.stage).reduce((a,u)=>a+Math.max(0,u.hp),0));
+await p.evaluate(()=>{let n=0;while(state==='playing'&&n++<2000)advancePhase(1/30)});await p.waitForFunction(()=>TUT.step===5,null,{timeout:3000});
+const hp1=await p.evaluate(()=>units.filter(u=>u.side===1&&u.squad===TUT.stage).reduce((a,u)=>a+Math.max(0,u.hp),0));
+assert(hp1<hp0,'clash on turn 1 '+hp0+'→'+hp1);
+assert.equal(await p.evaluate(()=>TUT_STEPS[TUT.step].t),'이동과 대기');await p.click('#tutcoach .go');
+// 병종 카드: 세 줄 요약 + 카드 창 + 넘기기
+assert.equal(await p.evaluate(()=>TUT_STEPS[TUT.step].t),'병종 카드');await fit('cards');
+await p.click('#tutcoach .cd');await p.waitForFunction(()=>$('#hmodal').classList.contains('on')&&$('#hmodal').textContent.includes('공병'));
+await p.evaluate(()=>closeHelp());await p.click('#tutcoach .go');
 // 본진 열기
-await p.evaluate(()=>openBase(0));await p.waitForFunction(()=>TUT.step===7,null,{timeout:3000});
+assert.equal(await p.evaluate(()=>TUT_STEPS[TUT.step].t),'본진');
+await p.evaluate(()=>openBase(0));await p.waitForFunction(()=>TUT_STEPS[TUT.step]?.t==='필살기',null,{timeout:3000});
 assert(await p.evaluate(()=>$('#tutcoach').classList.contains('mini')),'coach shrinks while base open');
 await p.evaluate(()=>$('#production').classList.add('hidden'));await p.waitForTimeout(300);
-assert.equal(await p.evaluate(()=>TUT_STEPS[TUT.step].t),'기병 쓰는 법');await fit('cavalry');await p.click('#tutcoach .go');assert.equal(await p.evaluate(()=>TUT_STEPS[TUT.step].t),'창병 정면 방패진');await fit('spear');await p.click('#tutcoach .go');assert.equal(await p.evaluate(()=>TUT_STEPS[TUT.step].t),'방패병 쓰는 법');await fit('shield');await p.click('#tutcoach .go');assert.equal(await p.evaluate(()=>TUT_STEPS[TUT.step].t),'궁병 쓰는 법');await fit('bow');await p.click('#tutcoach .go');assert.equal(await p.evaluate(()=>TUT_STEPS[TUT.step].t),'공병 쓰는 법');await fit('eng');await p.click('#tutcoach .go');await p.click('#tutcoach .go');await p.click('#tutcoach .go');assert.equal(await p.evaluate(()=>TUT.step),14);
+await p.click('#tutcoach .go');await p.click('#tutcoach .go');assert.equal(await p.evaluate(()=>TUT.step),10);
+assert(await p.evaluate(()=>TUT_STEPS.reduce((a,s)=>a+s.b.replace(/<[^>]+>/g,'').length,0))<700,'tutorial text compressed');
 assert(await p.evaluate(()=>$('#tutcoach').classList.contains('mini')),'mini after last');
 // 저장 안 함
 assert.equal(await p.evaluate(()=>Object.keys(localStorage).sort().join()),keys0,'no saves during tutorial');
@@ -62,4 +75,4 @@ await p.click('#titlescreen [data-t="cont"]');await p.waitForTimeout(600);assert
 await p.evaluate(()=>{closeModal();titleScreen()});await p.click('#titlescreen [data-t="new"]');
 assert(!await p.getByRole('button',{name:'튜토리얼부터',exact:true}).isVisible().catch(()=>false),'no ask after done');
 assert.deepEqual(errs,[]);await p.close()}
-console.log('PASS title+tutorial: title new/continue/tutorial fit+order, first-new ask, no-save practice battle, 9 steps advanced by real actions, base/mini coach, win→story start, quit restores progress, 3 viewports');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+console.log('PASS title+tutorial: title new/continue/tutorial fit+order, first-new ask, no-save practice battle, 10 steps: select→attack→run (others auto-wait), turn-1 clash, unit card, corner coach, base/mini coach, win→story start, quit restores progress, 3 viewports');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
