@@ -1400,3 +1400,6 @@
 - 오타 「적어 누겠습니다」: 코드에는 「적어 두겠습니다」(장수 한마디)로 이미 맞다. 바꾸지 않음.
 - 검사 `tests/playtest-fixes.cjs`, `tests/tutorial.cjs` 새 흐름(1턴 교전·안내 상자가 고른 부대를 가리지 않음·병종 카드·글 700자 미만).
 - 이 작업 전 커밋(cbfd169)에서도 실패하는 검사(따로 확인 필요): battle-forms(원군 합류·회복), cine-alarm(슬로우모션 뒤 시간), recruit-join, plan-focus, rhythm(배치), waves-defense. 동시 실행 부하에서만 실패: faction-trail·game-speed·select-focus·vn-intro(단독 통과). real-device-flow 단독 통과.
+
+## 화공 불길을 빛무리로 · 2026-12-25
+- 사용자 「불 효과를 2d 그림보다 빛무리의 연속처럼」. `drawStratFlames`의 불꽃 도형(2차 곡선)·연기 원을 없애고, `FIRE_GLOW`(64px 방사 그라데이션 캔버스 셋: 흰빛·주황·붉은빛, 처음 한 번 만듦)를 가산 합성(lighter)으로 겹쳐 그린다. 불 한 곳에 점 f.r/20개, 점마다 바닥 붉은 빛 하나와 빛무리 4개(동작 줄이기 2)가 차례로 피어올라 흰빛→주황→붉은빛으로 식으며 작아지고 흔들리며 오른다. 불티 2개(동작 줄이기면 없음). 시간은 performance.now라 계획 중에도 일렁인다. `drawStratGround`의 불 바닥은 진한 테두리 두 줄을 없애고 가산 합성 부드러운 빛(반지름 f.r×1.15)으로. 피해·번짐·바람·저장 불변.
