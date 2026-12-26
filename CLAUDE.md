@@ -1418,3 +1418,6 @@
 - 사용자 zip(spirit-war-grand: 01-battle·02-conspiracy·03-peace, 각 96초)을 `audio/bgm/{grand,conspiracy,peace}.ogg/.m4a`로. 전투·음모 원본이 약 −26 LUFS라 loudnorm I −17(vorbis q3·AAC 112k). BGM_DUR 96.
 - SOUND.pick: 12초 실행 중 `grandFight()`(장 데이터 big·huge·final, c3·c6·c9·c12·c15·c16·x3·x6·x9·x10)면 grand, 그 밖 war. 대화는 `vnMood`(vnPlay 후크): `sadMap`이 장면별 'sad'(SAD_SCENES)·'conspiracy'(`CONSP_SCENES` c2 pre·c3 pov·c5 pov·c8 pov·c10 pre/post·c12 pov·x1 post·x8 pre/pov, 슬픔이 우선)를 돌려주고, 해당 없으면 제목이 「둘만의 이야기」·「인연」으로 시작하면 peace, 아니면 normal. tests/audio.cjs 파일 92·음모·평화·대전투 확인.
 - 2026-12-26 후속(두 번째 zip spirit-war-final): 01~03은 지난 곡과 같은 곡(평화는 소리 상관 .985, 전투·음모는 다시 믹싱한 것)이라 넣지 않고, 새 곡 05-battle-fierce-bright(88초)만 `audio/bgm/fierce.ogg/.m4a`(loudnorm I −17). 12초 실행 중 `fierceFight()`(battleCfg.crazy=적 총공격 판(allin·포위전·버티기) 또는 기세 총공격 rhy.allOut 중)면 fierce, 그다음 grand, 그 밖 war. 급박(crisis)이 가장 먼저. audio 검사 파일 94.
+
+## 화공 약화 · 2026-12-26
+- 사용자 「화공이 너무 강하다, 범위는 좁게 위력은 약하게」. stratTick 앞 상수: 반경 `FIRE_R`150(옛 210)·번진 불 `FIRE_R2`125(옛 180), 0.5초마다 최대 체력 `FIRE_DMG`3.5%(옛 7%)·장수 `FIRE_LEAD`1.2%(옛 2.5%), 번짐 `FIRE_GEN`2대(옛 4)·전체 `FIRE_MAX`6개(옛 14)·번지는 거리 `FIRE_STEP`150(옛 190), 지속 12초(옛 15)·번진 불 9초(옛 11), 숨은 부대 `FIRE_HIDDEN`2배(옛 3). 우리 화공·적 화공(foeFireRound) 공통. README 동기화.
