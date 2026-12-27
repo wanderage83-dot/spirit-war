@@ -15,6 +15,6 @@ const r=await p.evaluate(()=>{const o={};const go=c=>{setRoute('qing');newRealm(
  return o});
 console.log(JSON.stringify(r));assert.equal(r.turn,12);assert.match(r.runLabel,/12초/);
 assert.ok(r.tree.whole===0&&r.tree.fail/r.tree.tot<=.5,'trees '+JSON.stringify(r.tree));
-assert.ok(r.tiers.stand<r.tiers.rush&&r.tiers.rush<r.tiers.charge,'tiers');assert.equal(r.tiers.stand,.6);assert.equal(r.tiers.rush,1.6);assert.equal(r.tiers.charge,3.2);assert.equal(r.rushTag,'charge');
+assert.ok(r.tiers.stand<r.tiers.rush&&r.tiers.rush<r.tiers.charge,'tiers');assert.equal(r.tiers.stand,.6);assert.equal(r.tiers.rush,2.1);assert.equal(r.tiers.charge,4.2);assert.equal(r.rushTag,'charge');
 assert.ok(r.hr.charge>0&&r.hr.rush>0,'hit and run '+JSON.stringify(r.hr));assert.deepEqual(r.cost,[1,1,2]);assert.equal(r.rate,1.35);assert.deepEqual(errors,[]);
 console.log('PASS 12s turns, tree passing, cavalry charge/re-charge/stand tiers with hit-and-run, 1-AP shield strikes');await b.close()})();

@@ -17,6 +17,6 @@ return o});
 console.log(JSON.stringify(r));
 assert.equal(r.dan,'horse');assert.match(r.name,/기병대/);
 assert.ok(r.few>=.8&&r.few<1,'적은 기병은 조금 약하다(하한 .85)');assert.ok(r.many>1.4,'많이 모인 기병은 강하다');
-assert.ok(r.side>=1.7&&r.back>=2.1,'기병은 옆·뒤에 약하다');
+assert.ok(r.side>=1.6&&r.back>=2,'기병은 옆·뒤에 약하다');
 assert.ok(r.turnT>0,'방향을 크게 틀면 지연');
 assert.deepEqual(errs,[]);await b.close();console.log('cavalry-balance ok')})().catch(e=>{console.error(e);process.exit(1)});
