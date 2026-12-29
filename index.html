@@ -3980,7 +3980,9 @@ const SOUND={enabled:true,key:'spiritwar-sound',
  pick(){if(typeof titleOn==='function'&&titleOn())return 'title';if(this.vis('prologue'))return 'title';if(this.vis('vn'))return this.vnMood||'normal';
   if(state==='ending'||state==='over')return pendingWin?'aftermath':'sad';if(state==='realm')return document.querySelector('#rmodal.on .chapter-prep')?'planning':'exploration';
   if(state==='paused'&&resumeState!=='playing'&&resumeState!=='planning')return this.want;
-  if(this.crisis())return 'urgent';return state==='playing'||state==='paused'&&resumeState==='playing'?(this.fierceFight()?'fierce':this.grandFight()?'grand':'war'):this.battleTrack(regionMap())},
+  if(this.crisis())return 'urgent';return state==='playing'||state==='paused'&&resumeState==='playing'?(this.fierceFight()?this.FIERCE_TRACK:this.grandFight()?'grand':'war'):this.battleTrack(regionMap())},
+ // 2026-12-29 사용자 「돌격 때 음악이 평화롭다」: fierce.ogg는 평화(peace)와 소리 상관 .97로 거의 같은 곡이라 총공격·총공격 판에는 가장 빠르고 격렬한 urgent(136bpm)를 쓴다
+ FIERCE_TRACK:'urgent',
  fierceFight(){return !!((typeof rhy!=='undefined'&&rhy&&rhy.allOut>time)||battleCfg?.crazy)},
  grandFight(){const sc=battleCfg?.campaign?.saga;if(!sc||typeof sagaCh!=='function')return false;const c=typeof sc==='string'?sagaCh(sc):sc;return !!(c&&(c.big||c.huge||c.final))},
  crisis(){if(!['playing','planning','paused'].includes(state))return false;

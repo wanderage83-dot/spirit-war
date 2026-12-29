@@ -33,7 +33,7 @@ const flow=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,
  log();end(true);for(let i=0;i<60&&state!=='over';i++)await wait(100);o.over=state;o.after=await now();o.winSfx=log();
  showRealm();o.back=await now();
  launchChapter(c);hideBattleVoice();await wait(800);end(false);for(let i=0;i<60&&state!=='over';i++)await wait(100);o.lose=await now();showRealm();return o});
-assert.equal(flow.realm,'exploration');assert.equal(flow.prep,'planning','출진 준비');assert.equal(flow.vn,'normal','대화');assert.equal(flow.vnSad,'sad','슬픈 장면');assert.equal(flow.vnConsp,'conspiracy','음모 장면');assert.equal(flow.vnPeace,'peace','둘만의 이야기');assert.equal(flow.grand,'grand','대규모 판 전투');assert.equal(flow.fierce,'fierce','총공격 판 전투');assert.ok(flow.vnSfx.includes('page-turn'),'대사 넘김 '+flow.vnSfx);
+assert.equal(flow.realm,'exploration');assert.equal(flow.prep,'planning','출진 준비');assert.equal(flow.vn,'normal','대화');assert.equal(flow.vnSad,'sad','슬픈 장면');assert.equal(flow.vnConsp,'conspiracy','음모 장면');assert.equal(flow.vnPeace,'peace','둘만의 이야기');assert.equal(flow.grand,'grand','대규모 판 전투');assert.equal(flow.fierce,'urgent','총공격 판 전투');assert.ok(flow.vnSfx.includes('page-turn'),'대사 넘김 '+flow.vnSfx);
 assert.equal(flow.plan,'region-fort','작전');assert.ok(flow.startSfx.includes('turn-start'),'전투 시작 '+flow.startSfx);
 assert.ok(flow.moveSfx.includes('order-issued')&&flow.moveSfx.includes('step-gravel'),'이동 명령 '+flow.moveSfx);assert.ok(flow.undoSfx.includes('cancel'),'취소 '+flow.undoSfx);
 assert.equal(flow.state,'playing');assert.ok(flow.runSfx.includes('turn-start'),'실행 '+flow.runSfx);assert.equal(flow.battle,'war');
