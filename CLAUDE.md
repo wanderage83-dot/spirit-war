@@ -1444,3 +1444,6 @@
 
 ## 새 전투 곡 「격전」(clash) · 2026-12-29
 - 사용자 「격렬한 새 전투 곡 하나 더」(vidIQ 음악 생성 25크레딧, 동양풍 타이코·현악·얼후·금관 150박, 87초)+「초반에 빰빰만 빼자」. 첫 7.47초(타격 뒤 끊기는 도입)를 잘라 마디(1.6초)×48 = 76.8초, loudnorm I −17, `audio/bgm/clash.ogg/.m4a`. BGM_DUR clash 76.8, `GRAND_TRACK`='clash'(넓은 판·대규모 판·최종장 실행 곡). 총공격·기세·위기는 그대로 urgent. tests/audio 파일 96.
+
+## 빛과 그림자 통일 · 2027-01-01
+- 사용자 「그래픽 획기적으로 일신」→ 제안 ①(빛·그림자 통일, 코드만). drawHD 앞 블록: `LIGHT_ON`·`LIGHT_SET`(테마별 sun 월드 방향·el 고도·tint·ta·sh 그림자색·sa·warm/cool)·`lightCfg()`(테마·날씨·틀 캐시, 비 .5·안개 .72·눈 .85)·`lightOn()`·`hull2`·`shadowList()`(화면 안 인물·수레·관문·목책·성벽/시설/망루(직사각형)·나무/바위·3D 풍경·STRUCTS·보급소)·`drawCastShadows()`(drawStructures 뒤 지면층: 1/3 크기 `shCv`에 지면 변환으로 그림자 스프라이트(64px 방사 그라데이션 `L.spr`)를 해 반대쪽으로 길이 높이×1/tan(고도)×`LIGHT_LEN`1.5 늘여 찍고, 발밑 접촉 그림자 하나 더, 직사각형 구조물은 바닥 사각형과 옮긴 사각형의 볼록 껍질, 한 번에 알파 min(.86, sa×`LIGHT_SA`1.8)로 합성)·`drawLightGrade()`(objs 뒤·drawHD 앞 화면 공간: 해 쪽 warm→반대쪽 cool 선형 그라데이션 soft-light + tint soft-light)·`m3dSun()`(m3dFrame 첫머리, 3D 모델 해 위치를 같은 해로, 바뀌면 굽기 캐시 비움). drawHD의 옛 HD_GRADE 색 보정은 LIGHT_ON이면 0. 그래픽 낮음·HD.lite면 그림자 없음(직접 그리기는 소프트웨어에서 더 느려 뺐다). 판정·저장 불변. 측정(헤드리스 소프트웨어, c7): 한 장 그리기 +16ms(대부분 전체 화면 합성, GPU에선 가벼움). `tests/light-shadow.cjs`.
