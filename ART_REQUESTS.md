@@ -923,7 +923,7 @@ Canva 크레딧이 없어 `tools/pixel-walk.py`로 장수 20명×4방향×4동�
 - Claude가 `python3 tools/action-frames.py <폴더>/*.png`를 돌린다: 칸 나누기·흰 배경 지우기·같은 상자로 자르기·몸 높이 384px 맞춤·발 위치 측정 → `characters/actions/<soldier|walk|atk>/<이름>/<방향>-<n>.webp`와 `characters/actions/manifest.json`. 게임은 manifest만 읽으므로 코드는 고치지 않는다. 그 뒤 전장에서 크기·발 위치를 눈으로 확인한다.
 - ChatGPT·Codex에 한 번에 맡길 영어 지시서: `art-requests/request-13-brief.md`.
 
-## 요청 14 · 귀왕 망자군 병사 동작 그림(공격·걷기) — 상태: 요청(2027-01-01), 게임 연결 준비 완료
+## 요청 14 · 귀왕 망자군 병사 동작 그림(공격·걷기) — 상태: 게임 적용 완료(2027-01-01, 32장 → 프레임 112장)
 - 귀왕군 적 병사(방패·창·활·기병)는 전용 그림이라 요청 13의 동작 그림을 쓰지 않았다. 같은 방식으로 공격 3장 16장·걷기 4장 16장.
 - 영어 지시서: `art-requests/request-14-brief.md`. 붙일 그림: `characters/soldier-gui/<병종>/<방향>.webp`(원본 PNG는 `raw/`).
 - 파일명 `gui-<병종>-<방향>-attack.png`·`-walk.png`, 브랜치의 `art-requests/request-14-gui-actions/`에 올리면 된다.

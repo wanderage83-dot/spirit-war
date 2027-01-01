@@ -1471,3 +1471,7 @@
 - 사용자 「발이 너무 빨리 움직여 어색」: 걸음 위상 stp의 한 걸음 거리를 병사 13→28·장수 19→42·기병 20→42·장수 기병 26→52로(걷기 그림 프레임·코드 다리 흔들기·발 먼지가 모두 이 값을 따름). 그림이 바뀌는 간격이 약 2.2배 길어졌다.
 - 사용자 「귀왕 쪽도 동작 그림」: 그림은 ChatGPT 몫이라 요청 14(`art-requests/request-14-brief.md`, 망자군 4병종×4방향 공격 3장·걷기 4장)를 쓰고, 연결을 먼저 했다. manifest 종류 `guiatk`·`guiwalk`(병종 이름), drawUnitArt의 망자군 분기가 공격·걷기 프레임을 먼저 쓰고 없으면 지금 그림, hasWalk는 guiwalk가 있으면 참, castPreload가 귀왕 판 적 병사 프레임을 미리 받는다. `tools/action-frames.py`가 `gui-<병종>-<방향>-attack|walk.png`를 받는다(몸 높이 130, 정지 그림 characters/soldier-gui 기준). `tests/gui-action.cjs`.
 - walk-facing의 방향 깜박임(.216>.2)은 이 변경 전부터 실패.
+
+## 귀왕 망자군 동작 그림 적용·공격 잘 보이게 · 2027-01-01
+- ChatGPT가 `art/request-14-gui-actions`로 보낸 32장(`art-requests/request-14-gui-actions/`)을 병합하고 `tools/action-frames.py`로 `characters/actions/guiatk|guiwalk/<병종>/` 112프레임. 창병 공격은 창대를 수평으로 찔러 몸 높이를 작게 재서 약 1.15배 크게 나와, 도구의 `SCALE_FIX{('guiatk','spear'):.87}`로 줄인다(다시 돌려도 유지). gui-soldier 검사: 망자군도 걷기 프레임이 있다(hasWalk 참).
+- 사용자 「공격 모션이 있어도 티가 안 난다」: 공격 3장을 고르게 나누던 것을 준비 24%·타격 50%·마무리 26%(`ATK_CUT`)로 바꿔 때리는 그림을 오래 보이고, 내미는 거리 14→`ATK_LUNGE`24·위 7, 타격 순간 크기 ×(1+`ATK_POP`.18, 세로 .6배), 근접 칼자국(slash) 반지름 32→46(강타 46→64)·굵기 6→9·수명 .22→.3초. 판정·공격 시간(.68초) 불변.

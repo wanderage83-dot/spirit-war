@@ -29,6 +29,7 @@ OUT = os.path.join(ROOT, 'characters', 'actions')
 MAN = os.path.join(OUT, 'manifest.json')
 SOLDIERS = ('shield', 'bow', 'spear', 'horse', 'eng')
 LEADERS = set(os.listdir(os.path.join(ROOT, 'characters', 'illust', 'dir')))
+SCALE_FIX = {('guiatk', 'spear'): .87}
 TARGET = {'soldier': 130, 'walk': 190, 'atk': 190, 'guiatk': 130, 'guiwalk': 130}   # 저장 그림의 몸 높이(px)
 BODY_ROW = .35   # 줄 폭이 가장 넓은 줄의 이 비율 이상이면 몸으로 본다
 
@@ -155,6 +156,9 @@ def main(files):
             cv.save(os.path.join(d, f'{k}-{j + 1}.webp'), 'WEBP', quality=76, alpha_quality=60, method=4)
         ref = sref * (body / sb) * sc          # 화면 기준 높이를 저장 그림 px로
         mm = [round(fxp / W, 4), round(fy / H, 4), round(fy / H - ref / H, 4)]
+        f = SCALE_FIX.get((kind, name), 1)   # 수평 창대 때문에 몸 높이를 작게 잰 시트 보정(눈으로 맞춘 값)
+        if f != 1:
+            mm[2] = round(mm[1] - (mm[1] - mm[2]) / f, 4)
         man.setdefault(kind, {}).setdefault(name, {})[k] = {'n': n, 'm': mm}
         print(f'{kind}/{name}/{k}', (W, H), mm)
     os.makedirs(OUT, exist_ok=True)
