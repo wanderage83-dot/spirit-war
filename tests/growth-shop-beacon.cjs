@@ -2,7 +2,7 @@
 // 봉화 올리기(확보→단추→원군·숨은 적 드러남·재사용 4턴), 천하도 새 안내판(상점·장수·출진 준비)과 창 무스크롤(4화면).
 // Requires Playwright and Chromium. Serve the repository and pass its URL.
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),errs=[],URL=process.argv[2]||'http://127.0.0.1:8782/';
-const p=await b.newPage({viewport:{width:1280,height:800}});p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(1200);
+const p=await b.newPage({viewport:{width:1280,height:800}});p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(1200);await p.evaluate(()=>{BENT_ON=false});
 const r=await p.evaluate(async()=>{GEAR_ON=true;const wait=t=>new Promise(r=>setTimeout(r,t)),o={};const fresh=()=>{closeModal();CHRON=false;setRoute('qing');newRealm();storyState().intro=true;showRealm()};
 // 레벨
 fresh();{const h=sagaHero('o_muk');o.l0=[h.lv,'pt' in h,'st' in h];const up=gainXp(h,xpNeed(1)+xpNeed(2)+5);o.l1=[up,h.lv,'pt' in h,h.xp];gainXp(h,1e6);o.cap=[h.lv,LV_MAX];
