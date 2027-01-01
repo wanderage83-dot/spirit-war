@@ -866,3 +866,57 @@ Canva 크레딧이 없어 `tools/pixel-walk.py`로 장수 20명×4방향×4동�
 - `dansim-ride.png` → `characters/dansim-ride.webp`(대화 전신, COMPANIONS `o_dan.sprite` 교체). 이미 청룡 남색이라 `fc/` 재채색은 하지 않는다(`FC_NAMES`에서 이 그림은 빼거나 같은 그림을 둔다).
 - 네 방향 → `tools/illust-leaders.py`로 잘라 `characters/illust/dir/dansim/<fr|fl|br|bl>.webp` 덮어쓰기, `ILLUST_META.dansim` 다시 재고 `ILLUST_CAV`에 `dansim` 추가(코드 걸음 대신 기병 한 장 그림).
 - 함께 고칠 것: 단심 소개(bio)의 「창병 지휘관」 문구를 기병 지휘관에 맞게.
+
+---
+
+## 요청 13 · 동작 그림(병사 공격·장수 공격·장수 걷기) — 상태: 게임 연결 준비 완료(2027-01-01), 그림 대기
+
+### 왜 필요한가
+지금 전장 인물은 멈춘 그림 한 장을 코드로 움직인다. 걷기는 다리 부분만 비틀고, 공격은 그림을 앞으로 살짝 내밀 뿐이다. 칼을 휘두르고 활을 당기는 그림이 있으면 전투가 훨씬 살아 보인다. 게임은 이미 그림을 받을 준비가 되어 있다(`tools/action-frames.py` → `characters/actions/`). 그림이 없는 것은 지금처럼 코드로 움직인다. 일부만 와도 그 부분만 바뀐다.
+
+### 공통 규칙
+- **같은 방향의 기존 그림을 꼭 첨부**한다(아래 경로). 같은 인물·같은 병사여야 한다: 얼굴·머리·옷·무기·색·SD 비율 동일.
+- 화풍: 기존 전장 그림과 같은 귀여운 SD 애니메이션 일러스트, 짙은 갈색 외곽선, 부드러운 셀 셰이딩. 도트·사진풍·3D 금지.
+- 배경 **완전 투명**(안 되면 흰 단색). 그림자·바닥·글자·테두리·효과선(섬광·잔상) 없음.
+- 한 장에 **가로 한 줄**, 칸 너비 모두 같게. 모든 칸에서 **발 높이가 같고 몸 크기가 같게**(무기만 움직임). 발·말발굽·무기 끝이 칸 밖으로 잘리지 않게 칸을 넉넉히.
+- 45도 대각선 시점, 살짝 위에서. **좌우 반전 금지**: 무기 든 손이 첨부 그림과 같은 손.
+- 방향 fr(앞-오른쪽)·fl(앞-왼쪽)·br(뒤-오른쪽)·bl(뒤-왼쪽). 첨부 그림의 방향 그대로 그린다.
+
+### 13-1. 병사 공격 3칸 — 20장 (5병종 × 4방향) ★ 먼저
+전장에 가장 많이 보이는 그림이라 효과가 가장 크다. 칸 순서: **1 준비(무기를 뒤로) · 2 공격(휘두름·찌름·발사의 정점) · 3 마무리(앞으로 뻗은 뒤)**.
+
+| 병종 | 첨부(fr) | 첨부(fl·br·bl) | 동작 |
+|---|---|---|---|
+| shield 방패병 | `shield.webp` | `characters/soldier-dir/shield/<방향>.webp` | 방패를 앞으로 밀고 칼로 내려침 |
+| spear 창병 | `spear.webp` | `characters/soldier-dir/spear/<방향>.webp` | 창을 뒤로 당겼다 앞으로 길게 찌름 |
+| bow 궁병 | `bow.webp` | `characters/soldier-dir/bow/<방향>.webp` | 활시위를 당김 → 쏨 → 활을 내림 |
+| horse 기병 | `horse.webp` | `characters/soldier-dir/horse/<방향>.webp` | 말 위에서 창을 휘두름(말은 앞발을 살짝 듦) |
+| eng 공병 | `eng.webp` | `characters/soldier-dir/eng/<방향>.webp` | 망치를 들어 올려 내려침 |
+
+저장: `<병종>-<방향>-attack.png` (예: `spear-fl-attack.png`).
+
+### 13-2. 장수 공격 3칸 — 84장 (21명 × 4방향)
+칸 순서는 13-1과 같다. 첨부: `characters/illust/dir/<이름>/<방향>.webp`(네 방향 모두 있음). 이름은 그 폴더 이름 그대로: baekryun bai-ruler biyeon dansim dogyeom eunrang gui-ruler haerin hero heukcheol hongyeom hoyeon mujin mukcheol sayul seolhwa unhak wichang xuan-ruler yeonbaek zhu-ruler. 동작은 각자 든 무기로(활을 든 인물은 쏘기, 기병은 말 위에서 휘두르기).
+
+저장: `<이름>-<방향>-attack.png` (예: `hero-br-attack.png`).
+
+### 13-3. 장수 걷기 4칸 — 84장 (21명 × 4방향) · 선택
+지금은 코드로 다리를 흔들어 걷는다. 그림이 오면 그것을 쓴다. 칸 순서: **1 오른발 앞 · 2 모음 · 3 왼발 앞 · 4 모음**. 기병은 말의 네 다리 걸음. 첨부는 13-2와 같다.
+
+저장: `<이름>-<방향>-walk.png`.
+
+### 프롬프트(첨부 1장 + 한 장마다)
+> A {N}-frame {ACTION} animation sheet of the same character as the attached image, facing the same direction as the attachment. {N} poses side by side in equal cells, left to right: {POSES}. Same character size, same ground line and same foot position in every cell; only the body and weapon move. Same face, hairstyle, outfit, armor, weapon, colors and cute chibi SD proportions as the reference; the weapon stays in the same hand (do not mirror). If the character rides a horse, the whole horse is visible. Clean dark-brown outlines, soft cel shading, anime illustration (not pixel art). Transparent background, no shadow, no ground, no motion lines, no text, nothing cropped.
+
+- 공격: `{N}`=3, `{ACTION}`=attack, `{POSES}`=`wind-up with the weapon drawn back, the strike at full extension, follow-through`
+- 걷기: `{N}`=4, `{ACTION}`=walk cycle, `{POSES}`=`right foot forward, feet together, left foot forward, feet together`
+
+### 확인 기준
+- [ ] 칸 너비가 같고 발 높이가 모든 칸에서 같다
+- [ ] 무기 든 손이 첨부와 같다(좌우 반전 없음), 방향이 첨부와 같다
+- [ ] 투명(또는 흰 단색) 배경, 잘린 곳 없음
+
+### 게임에 넣기(그림이 오면 Claude가 처리)
+- PNG를 저장소 `art-requests/request-13-actions/`(아무 폴더도 됨)에 올리고 알려 준다.
+- Claude가 `python3 tools/action-frames.py <폴더>/*.png`를 돌린다: 칸 나누기·흰 배경 지우기·같은 상자로 자르기·몸 높이 384px 맞춤·발 위치 측정 → `characters/actions/<soldier|walk|atk>/<이름>/<방향>-<n>.webp`와 `characters/actions/manifest.json`. 게임은 manifest만 읽으므로 코드는 고치지 않는다. 그 뒤 전장에서 크기·발 위치를 눈으로 확인한다.
+- ChatGPT·Codex에 한 번에 맡길 영어 지시서: `art-requests/request-13-brief.md`.

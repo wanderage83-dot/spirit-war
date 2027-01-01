@@ -1447,3 +1447,9 @@
 
 ## 빛과 그림자 통일 되돌림 · 2027-01-01
 - 사용자 「난잡하다」로 bd3273c(지역별 해·땅 그림자·화면 색·3D 모델 조명)를 전부 되돌렸다. 같은 방식의 그림자·색 보정을 다시 넣지 않는다.
+
+## 동작 그림 연결 준비(요청 13) · 2027-01-01
+- 사용자 그래픽 일신 제안 중 ④(인물 동작 그림). 그림은 ChatGPT·Codex 몫이라 요청서(ART_REQUESTS 요청 13, 영어 지시서 `art-requests/request-13-brief.md`)와 게임 연결만 먼저 했다. 지금 화면은 그대로다.
+- `characters/actions/manifest.json`({soldier|walk|atk:{이름:{방향:{n,m:[발x,발선y,몸 위y 비율]}}}}, 지금 `{}`)을 `loadActionFrames`(loadDirArt에서)가 읽어 `ACT.soldier/walk/atk`에 넣는다. 병사 공격 3장은 drawUnitArt의 걷기 분기 앞(`atkFrameOf`, 진영색 tinted), 장수 공격 3장·걷기 4장은 `illustOf`가 `illustFrame`으로 골라 `drawIllust`가 `drawActFrame`(몸 높이=h×ILLUST_BODY, 발 기준, 반전 상쇄)으로 그린다. 공격 프레임은 attackAnim(.68초)의 진행 비율(`atkIdx`), 걷기는 stp. 공격이 걷기보다 먼저. 귀왕 망자군 병사 전용 그림은 그 분기가 먼저라 동작 그림을 쓰지 않는다.
+- 그림이 오면 `python3 tools/action-frames.py <폴더>/*.png`: 시트를 칸으로 나누고(흰 배경은 unwhite) 공통 상자로 자른 뒤 가장 낮은 칸 높이를 몸 높이 384px로 맞추고 발 x를 재서 `characters/actions/<kind>/<이름>/<방향>-<n>.webp`와 manifest를 쓴다. index.html은 고치지 않는다. 넣은 뒤 전장에서 크기·발 위치를 눈으로 확인한다.
+- `tests/action-frames.cjs`(가짜 프레임: 병사 공격 순서·실제 그리기, 장수 걷기·공격 우선). walk-facing은 이 변경 전에도 실패(깜박임 .216 > .2, 따로 확인 필요).
