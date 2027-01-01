@@ -1458,3 +1458,10 @@
 - ChatGPT가 `art/request-13-soldier-attacks` 브랜치로 보낸 188장(병사 공격 20·장수 공격 84·장수 걷기 84, `art-requests/request-13-actions/`)을 `tools/action-frames.py`로 648장(`characters/actions/`, 8.7MB)으로 넣었다. 시트 칸 너비가 제각각이라 도구는 투명한 세로 틈으로 칸을 나누고(운학처럼 지팡이 틈이 있으면 좁은 틈부터 합침), 칸마다 발 x·발선을 같은 자리에 맞춘 한 크기 캔버스로 만든다. 크기는 같은 방향 정지 그림과 「몸 높이」(폭이 가장 넓은 줄의 35% 이상인 줄 맨 위~발, 창·칼 같은 가는 부분 제외)가 같게 m[2]를 정한다(병사 정지 그림은 전체 높이=h, 장수는 ILLUST_META 머리~발). 저장 크기 몸 높이 병사 130·장수 190px, webp 품질 76·알파 60.
 - 게임은 부팅 때 manifest만 읽고(`ACT.man`), 그 병종·장수가 처음 그려질 때 `actReq`로 그 인물 네 방향 프레임만 받는다(`actGet`·`actHas`). 받기 전에는 지금 그림(코드 걸음·내밀기). 기병 장수도 걷기 그림이 생겨 hasWalk가 참(코드 도약 작게).
 - illust-leaders 검사는 옛 코드 걸음을 재므로 시작 때 ACT.man·맵을 비운다.
+
+## 전장 그림은 필요한 만큼만·전투 준비 한 번 · 2027-01-01
+- 사용자 「무대 그림 불러오는 게 너무 느리다, 게임 시작 중에 불러와지는 듯」+「공격 모션이 안 보인다」. 측정(실기기 흉내: webdriver 숨김·20Mbps·CPU 4배 느림, c2): 전투 하나 시작에 24.3MB를 받아 지형 그림이 11.5초 뒤에야 다 왔고, 전투 준비 계산이 2.2초였다.
+- 받는 양: HD 지형은 그 판 지역 종류 묶음만(`hdWant(t)`·`hdThemeOf(place)`·`HD_SHARED` 공용은 늘, 귀왕 지역 gui-*·그 밖 qing-*), prepareBattlefield와 openChapter에서 부른다(부팅 때 reset의 prepareBattlefield는 battleAssets.done 전이라 받지 않음). 바닥 질감 `loadBattleGroundArt(kinds)`는 forest·field+그 판 설정(city·hall·sand)만. 장수 일러스트는 `illReq(n)`로 나오는 인물만(`castPreload`: 출진 준비 때 편성+군주, 전투 배치 뒤 지휘관·군주·적장), illustOf가 없으면 요청. 병사 걷기 `loadSoldierWalk(type)` 병종별, 망자군 병사 그림은 귀왕 적이 그려질 때만(`loadGuiSoldier` 한 번). 동작 그림은 castPreload가 전투 시작 때 그 병종·장수만 미리 받는다(첫 공격부터 보이게; 전에는 첫 공격 순간에야 받기 시작). 지형 그림 fetchPriority high, 병사 걷기·효과 시트 low. 자동 검사 브라우저(navigator.webdriver)에서는 예전처럼 전부 받는다(검사가 전부 있다고 가정).
+- 전투 준비 한 번: prepareBattlefield가 기억 키를 계산한 뒤에 battleRegion을 바꿔, 키의 레이아웃이 옛 지역 것이라 reset에서 같은 지형(buildBlock·background)을 또 만들었다. 키 계산 전에 battleRegion을 먼저 바꾼다.
+- 결과(같은 조건): 전투 시작 24.3→16.8MB, 지형 그림 11.5초→약 4.5초, 전투 준비 2.2→1.2초, real-device-flow 긴 멈춤 합 약 250ms. 귀왕 망자군 병사는 전용 그림이라 동작 그림이 없다(코드 움직임 그대로).
+- real-device-flow 기대값: 출진 준비 뒤 장수 그림 3~10명(예전 10명 이상).

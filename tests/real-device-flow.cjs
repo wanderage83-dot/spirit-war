@@ -25,7 +25,7 @@ assert.equal(await p.evaluate(()=>state),'realm');await lt();
 assert.ok(await tapText('#rpanel button',/출진 준비/),'출진 준비 단추');await p.waitForTimeout(600);
 assert.ok(await p.evaluate(()=>!!document.querySelector('#rmodal.on .chapter-prep')),'출진 준비 창');
 await p.waitForTimeout(7000);const L=await lt();
-assert.ok(await p.evaluate(()=>hdArt.size>20&&illustArt.size>10),'출진 준비 뒤 전투 그림 도착');
+assert.ok(await p.evaluate(()=>hdArt.size>20&&illustArt.size>=3&&illustArt.size<=10),'출진 준비 뒤 전투 그림 도착(나오는 인물만)');
 assert.ok(L.max<700,'그림 도착 중 한 번에 멈추는 시간 '+L.max+'ms');
 assert.ok(L.total<7000,'그림 도착 중 멈춘 시간 합 '+L.total+'ms');
 assert.equal(await p.evaluate(()=>state),'realm');
