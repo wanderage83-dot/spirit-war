@@ -1465,3 +1465,9 @@
 - 전투 준비 한 번: prepareBattlefield가 기억 키를 계산한 뒤에 battleRegion을 바꿔, 키의 레이아웃이 옛 지역 것이라 reset에서 같은 지형(buildBlock·background)을 또 만들었다. 키 계산 전에 battleRegion을 먼저 바꾼다.
 - 결과(같은 조건): 전투 시작 24.3→16.8MB, 지형 그림 11.5초→약 4.5초, 전투 준비 2.2→1.2초, real-device-flow 긴 멈춤 합 약 250ms. 귀왕 망자군 병사는 전용 그림이라 동작 그림이 없다(코드 움직임 그대로).
 - real-device-flow 기대값: 출진 준비 뒤 장수 그림 3~10명(예전 10명 이상).
+
+## 첫 턴 빨리감기 끔·걸음 느리게·귀왕 동작 그림 준비 · 2027-01-01
+- 사용자 「첫 턴에 왜 갑자기 빠르지」: 적이 멀면 저절로 2.5배속이 걸리던 자동 빨리감기(FF_AUTO)를 1로 껐다(let, lite-play 검사는 2.5로 켜서 확인). 수동 「⏩ ×2」는 그대로.
+- 사용자 「발이 너무 빨리 움직여 어색」: 걸음 위상 stp의 한 걸음 거리를 병사 13→28·장수 19→42·기병 20→42·장수 기병 26→52로(걷기 그림 프레임·코드 다리 흔들기·발 먼지가 모두 이 값을 따름). 그림이 바뀌는 간격이 약 2.2배 길어졌다.
+- 사용자 「귀왕 쪽도 동작 그림」: 그림은 ChatGPT 몫이라 요청 14(`art-requests/request-14-brief.md`, 망자군 4병종×4방향 공격 3장·걷기 4장)를 쓰고, 연결을 먼저 했다. manifest 종류 `guiatk`·`guiwalk`(병종 이름), drawUnitArt의 망자군 분기가 공격·걷기 프레임을 먼저 쓰고 없으면 지금 그림, hasWalk는 guiwalk가 있으면 참, castPreload가 귀왕 판 적 병사 프레임을 미리 받는다. `tools/action-frames.py`가 `gui-<병종>-<방향>-attack|walk.png`를 받는다(몸 높이 130, 정지 그림 characters/soldier-gui 기준). `tests/gui-action.cjs`.
+- walk-facing의 방향 깜박임(.216>.2)은 이 변경 전부터 실패.

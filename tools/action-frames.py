@@ -29,7 +29,7 @@ OUT = os.path.join(ROOT, 'characters', 'actions')
 MAN = os.path.join(OUT, 'manifest.json')
 SOLDIERS = ('shield', 'bow', 'spear', 'horse', 'eng')
 LEADERS = set(os.listdir(os.path.join(ROOT, 'characters', 'illust', 'dir')))
-TARGET = {'soldier': 130, 'walk': 190, 'atk': 190}   # 저장 그림의 몸 높이(px)
+TARGET = {'soldier': 130, 'walk': 190, 'atk': 190, 'guiatk': 130, 'guiwalk': 130}   # 저장 그림의 몸 높이(px)
 BODY_ROW = .35   # 줄 폭이 가장 넓은 줄의 이 비율 이상이면 몸으로 본다
 
 
@@ -94,6 +94,10 @@ def load(path):
 
 def still_ref(kind, name, k, meta):
     """정지 그림에서 (몸 높이 px, 화면 기준 높이 px)."""
+    if kind in ('guiatk', 'guiwalk'):
+        im = Image.open(os.path.join(ROOT, 'characters', 'soldier-gui', name, f'{k}.webp')).convert('RGBA')
+        t, b = body_span(alpha(im))
+        return b - t, im.height          # 망자군 병사도 그림 전체 높이가 h
     if kind == 'soldier':
         p = os.path.join(ROOT, f'{name}.webp') if k == 'fr' else os.path.join(ROOT, 'characters', 'soldier-dir', name, f'{k}.webp')
         im = Image.open(p).convert('RGBA')
@@ -114,7 +118,10 @@ def main(files):
         if not m:
             print('이름 규칙과 다름, 건너뜀:', f); continue
         name, k, act = m.groups()
-        if name in SOLDIERS and act == 'attack':
+        if name.startswith('gui-') and name[4:] in ('shield', 'bow', 'spear', 'horse'):
+            name = name[4:]
+            kind, n = ('guiwalk', 4) if act == 'walk' else ('guiatk', 3)
+        elif name in SOLDIERS and act == 'attack':
             kind, n = 'soldier', 3
         elif name in LEADERS and name in meta:
             kind, n = ('walk', 4) if act == 'walk' else ('atk', 3)
