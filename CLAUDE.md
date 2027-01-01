@@ -1453,3 +1453,8 @@
 - `characters/actions/manifest.json`({soldier|walk|atk:{이름:{방향:{n,m:[발x,발선y,몸 위y 비율]}}}}, 지금 `{}`)을 `loadActionFrames`(loadDirArt에서)가 읽어 `ACT.soldier/walk/atk`에 넣는다. 병사 공격 3장은 drawUnitArt의 걷기 분기 앞(`atkFrameOf`, 진영색 tinted), 장수 공격 3장·걷기 4장은 `illustOf`가 `illustFrame`으로 골라 `drawIllust`가 `drawActFrame`(몸 높이=h×ILLUST_BODY, 발 기준, 반전 상쇄)으로 그린다. 공격 프레임은 attackAnim(.68초)의 진행 비율(`atkIdx`), 걷기는 stp. 공격이 걷기보다 먼저. 귀왕 망자군 병사 전용 그림은 그 분기가 먼저라 동작 그림을 쓰지 않는다.
 - 그림이 오면 `python3 tools/action-frames.py <폴더>/*.png`: 시트를 칸으로 나누고(흰 배경은 unwhite) 공통 상자로 자른 뒤 가장 낮은 칸 높이를 몸 높이 384px로 맞추고 발 x를 재서 `characters/actions/<kind>/<이름>/<방향>-<n>.webp`와 manifest를 쓴다. index.html은 고치지 않는다. 넣은 뒤 전장에서 크기·발 위치를 눈으로 확인한다.
 - `tests/action-frames.cjs`(가짜 프레임: 병사 공격 순서·실제 그리기, 장수 걷기·공격 우선). walk-facing은 이 변경 전에도 실패(깜박임 .216 > .2, 따로 확인 필요).
+
+## 동작 그림 적용(요청 13) · 2027-01-01
+- ChatGPT가 `art/request-13-soldier-attacks` 브랜치로 보낸 188장(병사 공격 20·장수 공격 84·장수 걷기 84, `art-requests/request-13-actions/`)을 `tools/action-frames.py`로 648장(`characters/actions/`, 8.7MB)으로 넣었다. 시트 칸 너비가 제각각이라 도구는 투명한 세로 틈으로 칸을 나누고(운학처럼 지팡이 틈이 있으면 좁은 틈부터 합침), 칸마다 발 x·발선을 같은 자리에 맞춘 한 크기 캔버스로 만든다. 크기는 같은 방향 정지 그림과 「몸 높이」(폭이 가장 넓은 줄의 35% 이상인 줄 맨 위~발, 창·칼 같은 가는 부분 제외)가 같게 m[2]를 정한다(병사 정지 그림은 전체 높이=h, 장수는 ILLUST_META 머리~발). 저장 크기 몸 높이 병사 130·장수 190px, webp 품질 76·알파 60.
+- 게임은 부팅 때 manifest만 읽고(`ACT.man`), 그 병종·장수가 처음 그려질 때 `actReq`로 그 인물 네 방향 프레임만 받는다(`actGet`·`actHas`). 받기 전에는 지금 그림(코드 걸음·내밀기). 기병 장수도 걷기 그림이 생겨 hasWalk가 참(코드 도약 작게).
+- illust-leaders 검사는 옛 코드 걸음을 재므로 시작 때 ACT.man·맵을 비운다.
