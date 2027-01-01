@@ -3,7 +3,7 @@
 const{chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');(async()=>{const exe=['/usr/bin/chromium','/opt/pw-browsers/chromium'].find(p=>fs.existsSync(p)),b=await chromium.launch(exe?{executablePath:exe}:{}),URL=process.argv[2]||'http://127.0.0.1:8782/';const p=await b.newPage({viewport:{width:1280,height:800}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForTimeout(800);
 const res=await p.evaluate(async()=>{const wait=t=>new Promise(r=>setTimeout(r,t));const out=[];
 const force=(c)=>{const g=c.goal,s=goalState,boss=units.find(u=>u.type==='boss');if(!g){if(battleCfg.survive){time=battleCfg.survive+.1;return'survive'}boss.hp=0;return'boss'}
- switch(g.t){case'rout':for(let i=0;i<g.n;i++)s.routed.add('x'+i);return'rout';
+ switch(g.t){case'rout':for(let i=0;i<g.n;i++)s.routed.add('x'+i);return'rout';case'heroes':for(const u of units)if(u.side===1&&u.commander&&s.heroIds.includes(u.commander))u.hp=0;return'heroes';
  case'hold':s.k=Math.floor(time/AP_TURN);s.cnt=false;s.n=g.turns-1;s.ok=AP_TURN*HOLD_TURN-.05;for(const u of units)if(u.side&&u.hp>0&&Math.hypot(u.x-s.spot.x,u.y-s.spot.y)<700){u.x+=1600;u.y-=1600}{const h=apUnits(1)[0];h.x=s.spot.x;h.y=s.spot.y}return'hold';
  case'holdAll':supplySites.forEach(d=>d.capture=1);capture=1;return'holdAll';
  case'reach':{const h=units.find(u=>u.type==='hero'&&u.hp>0);h.x=s.spot.x;h.y=s.spot.y;return'reach'}
