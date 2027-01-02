@@ -1514,3 +1514,7 @@
 - ChatGPT의 `art/request-15-16`(원본 `art-requests/request-15-icons/` 50장, `request-16-fx/` 10장)을 병합. `tools/icons-pack.py` → `icons/*.webp` 50개(96px, 392KB)·manifest, `tools/fx-paint.py` → `fx/paint/*.webp` 10개·manifest.
 - 효과 원본 중 poof·poofgui·slam은 칸 전체에 거의 흰 연무가 불투명하게 깔려 있어 전장에서 흰 네모로 보였다. fx-paint.py가 칸마다 ① `dewhite`(밝고 채도 낮은 색의 알파를 걷음, 앞쪽 절반 프레임은 가운데 섬광 보존) ② `feather`(타원 가장자리 흐림 + 옅은 알파 걷기, `HAZE` 문턱) ③ 시트 전체 뒤에 옅은 어두운 번짐(밝은 땅에서도 보이게)을 굽는다. 원본을 다시 받으면 같은 도구로 다시 만든다.
 - 게임: 손그림 효과는 옛 도트용 어두운 고리(`PFX_READABILITY`·drawImpactMark)를 그리지 않고, 크기는 manifest sc × `PAINT_SC`1.3.
+
+## 아이콘이 메뉴 규칙에 걸려 생긴 검은 띠·세로로 길어진 카드 · 2027-01-02
+- 사용자 「전투 중 가운데 블랙박스, 일부 메뉴가 세로로 길쭉」. 원인: 아이콘을 `<span class="ico"><i>이모지</i></span>`로 바꿔 넣었더니 기존 CSS의 자식 태그 규칙이 걸렸다. `#letterbox i`(큰 장면 위아래 검은 띠, position absolute·left/right 0·검정)가 큰 장면 글씨 속 이모지의 `<i>`를 화면 가로 검은 띠로 만들었고, `#production.bw .trainrow span{display:block}`·`.card span` 등이 아이콘을 줄마다 쪼개 충원 카드가 세로로 길어졌다(휴대폰 350→428px).
+- 아이콘은 이제 기존 CSS가 모르는 전용 태그 `sw-t`(줄 묶음, inline)·`sw-i`(그림, inline-block 1.2em)·`sw-e`(숨은 이모지 글자, 글자 크기 0)로 넣고, 크기·배경·위치를 !important로 고정한다. 새 CSS를 쓸 때 `sw-*` 태그를 겨냥하지 않는다. 숨은 이모지 글자는 남아 있어 textContent·검사는 그대로. art-hooks가 큰 장면 띠·충원 카드에서 아이콘 모양이 그대로인지 확인한다.
