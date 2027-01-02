@@ -1509,3 +1509,8 @@
 - 2: `ICO`(이름→이모지 50개)·`loadIcons()`(부팅 때 `icons/manifest.json` 이름 배열만 읽음, 지금 `[]`)·`icoStart`/`icoSwap`(MutationObserver가 글자 속 그 이모지를 `<img class="ico">`로, canvas·입력칸·select 제외)·`drawIco(e,x,y,size)`(goalObjs 전장 목표 표식). 요청서 ART_REQUESTS 요청 15·`art-requests/request-15-brief.md`, 넣기 `tools/icons-pack.py <폴더>`(96px webp·manifest 갱신).
 - 3: `fx/paint/manifest.json`(지금 `{}`)에 있는 PFX 키는 loadPfx가 `fx/paint/<키>.webp`로 바꾸고(`PFX_PAINT`, 옛 시트가 늦게 와도 덮지 않음) drawPfx가 부드럽게·`m.sc` 배율로 그린다. 요청서 요청 16·`request-16-brief.md`, 넣기 `tools/fx-paint.py <폴더>`(칸 나눔·여백 자르기·기준점·옛 크기 맞춤 sc).
 - `tests/art-hooks.cjs`(가짜 그림으로 아이콘 교체·다시 씀·전장 아이콘·효과 시트·부드러운 경계 판정 동일).
+
+## 그린 아이콘·손그림 효과 적용(요청 15·16) · 2027-01-02
+- ChatGPT의 `art/request-15-16`(원본 `art-requests/request-15-icons/` 50장, `request-16-fx/` 10장)을 병합. `tools/icons-pack.py` → `icons/*.webp` 50개(96px, 392KB)·manifest, `tools/fx-paint.py` → `fx/paint/*.webp` 10개·manifest.
+- 효과 원본 중 poof·poofgui·slam은 칸 전체에 거의 흰 연무가 불투명하게 깔려 있어 전장에서 흰 네모로 보였다. fx-paint.py가 칸마다 ① `dewhite`(밝고 채도 낮은 색의 알파를 걷음, 앞쪽 절반 프레임은 가운데 섬광 보존) ② `feather`(타원 가장자리 흐림 + 옅은 알파 걷기, `HAZE` 문턱) ③ 시트 전체 뒤에 옅은 어두운 번짐(밝은 땅에서도 보이게)을 굽는다. 원본을 다시 받으면 같은 도구로 다시 만든다.
+- 게임: 손그림 효과는 옛 도트용 어두운 고리(`PFX_READABILITY`·drawImpactMark)를 그리지 않고, 크기는 manifest sc × `PAINT_SC`1.3.

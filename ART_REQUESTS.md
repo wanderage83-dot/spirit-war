@@ -929,12 +929,12 @@ Canva 크레딧이 없어 `tools/pixel-walk.py`로 장수 20명×4방향×4동�
 - 파일명 `gui-<병종>-<방향>-attack.png`·`-walk.png`, 브랜치의 `art-requests/request-14-gui-actions/`에 올리면 된다.
 - 넣기: `python3 tools/action-frames.py art-requests/request-14-gui-actions/*.png` → `characters/actions/guiatk|guiwalk/<병종>/`·manifest. 게임은 귀왕 판 적 병사에 바로 쓴다(`tests/gui-action.cjs`).
 
-## 요청 15 · 그린 아이콘 한 벌(이모지 교체) — 상태: 요청서 작성, 게임 연결 완료(그림 대기)
+## 요청 15 · 그린 아이콘 한 벌(이모지 교체) — 상태: 게임 적용 완료(2027-01-02, 50개)
 - 영어 지시서: `art-requests/request-15-brief.md`. 256×256 투명 PNG, 인물 그림과 같은 채색 일러스트체(짙은 갈색 외곽선·부드러운 명암), 20px에서도 읽히는 단순한 모양, 글자·테두리·배경 원 없음.
 - 아이콘 48개(파일 이름 = 게임의 `ICO` 키): food 🌾·attack ⚔·shield 🛡·ult ✦·mist 🌫·destroy ✖·water 💧·flood 🌊·fire 🔥·flag ⚑·banner 🚩·goal 🏁·cannon 💣·rescue 🆘·rock 🪨·ambush 🍃·horn 📣·gift 🎁·box 📦·fast ⏩·skip ⏭·mission 📜·dove 🕊·eye 👁·bolt ⚡·gate 🚪·hammer ⚒·cart 🛒·castle 🏯·camp ⛺·crown 👑·rain 🌧·leaf 🍂·snow ❄·moon 🌙·wall 🧱·bow 🏹·sword 🗡·horse 🐎·trophy 🏆·pin 📍·compass 🧭·anchor ⚓·time ⏱·boom 💥·heart ♥·dragon 🐉·turtle 🐢·bait 🎣·warn ⚠.
 - 넣기: `python3 tools/icons-pack.py <폴더>` → `icons/<이름>.webp`(96px)·`icons/manifest.json`. 일부만 와도 된다(없는 것은 이모지 그대로).
 
-## 요청 16 · 손그림 전투 효과 시트 — 상태: 요청서 작성, 게임 연결 완료(그림 대기)
+## 요청 16 · 손그림 전투 효과 시트 — 상태: 게임 적용 완료(2027-01-02, 10종)
 - 영어 지시서: `art-requests/request-16-brief.md`. 가로 한 줄 같은 폭 칸, 투명 배경, 칸당 약 256px, 인물 그림체에 맞는 채색 효과(도트 아님), 인물·무기·땅·글자 없음.
 - 효과 10종: hit 6칸·crit 8·blunt 6·parry 6·poof 8·poofgui 8·bolt 8·heal 8·slam 8·volley 8(지금 도트 효과와 같은 이름·쓰임).
 - 넣기: `python3 tools/fx-paint.py <폴더>` → `fx/paint/<이름>.webp`·`fx/paint/manifest.json`(칸 크기·기준점·재생 속도·옛 효과와 비슷한 화면 크기 배율 sc). 넣은 뒤 전장에서 크기·위치를 눈으로 확인한다.

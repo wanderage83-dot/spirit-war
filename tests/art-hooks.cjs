@@ -2,8 +2,8 @@
 const assert=require('assert'),{chromium}=require('playwright');const URL=process.argv[2]||'http://127.0.0.1:8782/';
 (async()=>{const b=await chromium.launch();const errors=[];
 // 1) 그림이 없으면 지금 그대로
-let p=await b.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(URL);await p.waitForTimeout(1500);
-let r=await p.evaluate(()=>({n:document.querySelectorAll('img.ico').length,ico:Object.keys(ICO_BY).length,paint:Object.keys(PFX_PAINT).length}));assert.deepEqual(r,{n:0,ico:0,paint:0},JSON.stringify(r));await p.close();
+let p=await b.newPage();p.on('pageerror',e=>errors.push(e.message));await p.route('**/icons/manifest.json',r=>r.fulfill({contentType:'application/json',body:'[]'}));await p.route('**/fx/paint/manifest.json',r=>r.fulfill({contentType:'application/json',body:'{}'}));await p.goto(URL);await p.waitForTimeout(1500);
+let r=await p.evaluate(()=>({n:document.querySelectorAll('.ico').length,ico:Object.keys(ICO_BY).length,paint:Object.keys(PFX_PAINT).length}));assert.deepEqual(r,{n:0,ico:0,paint:0},JSON.stringify(r));await p.close();
 // 2) 가짜 아이콘·효과
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAGUlEQVR4nGP4z8DwnxLMMGrAqAGjBgwXAwAwxP4QHCfkAAAAAElFTkSuQmCC','base64');
 p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errors.push(e.message));
@@ -12,7 +12,7 @@ await p.route('**/icons/*.webp',r=>r.fulfill({contentType:'image/png',body:png})
 await p.route('**/fx/paint/manifest.json',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({hit:{w:8,h:8,n:1,c:1,px:4,py:6,fps:24}})}));
 await p.route('**/fx/paint/*.webp',r=>r.fulfill({contentType:'image/png',body:png}));
 await p.goto(URL);await p.waitForTimeout(1800);
-r=await p.evaluate(async()=>{startNewRealm('qing',true);await new Promise(r=>setTimeout(r,300));launchChapter(SAGA.find(c=>c.id==='c1'));await new Promise(r=>setTimeout(r,1500));const d=document.createElement('div');d.id='icotest';d.textContent='🌾 군량 ⚔ 공격 🔥 불';document.body.appendChild(d);await new Promise(r=>setTimeout(r,80));const imgs=[...d.querySelectorAll('img.ico')].map(i=>i.alt),txt=d.textContent;d.textContent='📜 다시';await new Promise(r=>setTimeout(r,80));const again=d.querySelectorAll('img.ico').length;
+r=await p.evaluate(async()=>{startNewRealm('qing',true);await new Promise(r=>setTimeout(r,300));launchChapter(SAGA.find(c=>c.id==='c1'));await new Promise(r=>setTimeout(r,1500));const d=document.createElement('div');d.id='icotest';d.textContent='🌾 군량 ⚔ 공격 🔥 불';document.body.appendChild(d);await new Promise(r=>setTimeout(r,80));const imgs=[...d.querySelectorAll('.ico')].map(i=>i.textContent),txt=[...d.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('');d.textContent='📜 다시';await new Promise(r=>setTimeout(r,80));const again=d.querySelectorAll('.ico').length;
  // 전장 목표 표식: 그린 아이콘이면 drawImage
  let di=0;const o=ctx.drawImage;ctx.drawImage=function(im,...a){if(im===ICO_IMG.crown)di++;return o.call(this,im,...a)};const ok=drawIco('👑',0,0,40);ctx.drawImage=o;
  return {imgs,txt,again,ok,di,paint:!!PFX.hit.paint,img:pfxImg.hit===undefined?0:pfxImg.hit.src.includes('fx/paint/')}});
