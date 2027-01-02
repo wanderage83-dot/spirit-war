@@ -1502,3 +1502,10 @@
 ## 출진 창 오류·청명과 현무의 맞대결은 장수 둘 퇴각 · 2027-01-01
 - 사용자 화면 제보(출진 준비 창): 같은 「장수」 단추 둘 → 「? 도움말」(openHelp(0))·「장수 목록」. 안개 판에서 계절 날씨(봄 안개)와 짙은 안개가 겹쳐 「🌫 짙은 안개 · 시야 좁음」 하나로. 편성 카드는 이름 옆 성향 아이콘(`.pk-b`)·「병종 · Lv」·특성 이름(`.pk-t`) 각 한 줄, 줄바꿈·자간 벌어짐 없이 말줄임. 「장수 4/4」가 군주를 빼고 세어 카드 5장과 달랐던 것 → `S.party.length+1`/`c.slots+1`「(군주 포함)」, 초과 안내도 군주 포함 수.
 - goal `heroes`(c3·x2, 「현무/청룡 장수 2명 퇴각」): `goalInit`이 `heroSpread()`(적 장수 부대끼리 `HEROES_GAP`900 안이면 가장 먼 일반 부대와 자리를 맞바꿈, 적장 호위 고리 제외)로 떼어 놓고 `goalState.heroIds`(적장 뺀 이름 있는 적 장수)를 기록, `heroDowns()`가 살아 있지 않은 수를 센다. 적장 격파로는 끝나지 않음. 목표 표식 ⚔. c3 연백·설화가 113 거리로 붙어 있던 것 → 약 2500. brief·운학 대사·사신기 동기화. battle-goals·all-goals 검사 갱신.
+
+## 지형 경계 부드럽게·그린 아이콘·손그림 효과 연결 · 2027-01-02
+- 사용자 「그래픽 일신」 제안 중 2(이모지→그린 아이콘)·3(손그림 효과)·4(지형 경계). 2·3은 그림 요청서와 연결만, 4는 코드.
+- 4: `SOFT_EDGE`(false면 옛 32칸 네모 칠). HD·설정 지역 배경에서 `softGrid()`(150×150 칸의 terrainAt)로 `softFill(c,kind,pat,col,alpha,G)`가 plain·bamboo 칸 가면을 400px로 부드럽게 늘린 뒤 값 잡음(`softNoise`)으로 경계를 불규칙하게 하고 2400 캔버스에서 바닥 무늬를 destination-in으로 칠한다. 길(path)은 둥근 끝·넓은 옅은 그늘 세 겹(도성 제외). `groundDecals(c,setting,R,G)`: 지형 경계 칸과 battleRoads 양옆에 풀 덤불·자갈·들꽃(사막은 자갈만, 도성·궁 안 없음, 물·절벽·관문길·습지 제외). 사막 판의 길 테두리가 녹색 팔레트(P.shadow·pathDark)로 그려지던 것을 갈색으로. 판정·통행·저장 불변. 배경 만들기 약 +80~180ms(헤드리스).
+- 2: `ICO`(이름→이모지 50개)·`loadIcons()`(부팅 때 `icons/manifest.json` 이름 배열만 읽음, 지금 `[]`)·`icoStart`/`icoSwap`(MutationObserver가 글자 속 그 이모지를 `<img class="ico">`로, canvas·입력칸·select 제외)·`drawIco(e,x,y,size)`(goalObjs 전장 목표 표식). 요청서 ART_REQUESTS 요청 15·`art-requests/request-15-brief.md`, 넣기 `tools/icons-pack.py <폴더>`(96px webp·manifest 갱신).
+- 3: `fx/paint/manifest.json`(지금 `{}`)에 있는 PFX 키는 loadPfx가 `fx/paint/<키>.webp`로 바꾸고(`PFX_PAINT`, 옛 시트가 늦게 와도 덮지 않음) drawPfx가 부드럽게·`m.sc` 배율로 그린다. 요청서 요청 16·`request-16-brief.md`, 넣기 `tools/fx-paint.py <폴더>`(칸 나눔·여백 자르기·기준점·옛 크기 맞춤 sc).
+- `tests/art-hooks.cjs`(가짜 그림으로 아이콘 교체·다시 씀·전장 아이콘·효과 시트·부드러운 경계 판정 동일).
